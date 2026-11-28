@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 
 import java.time.Duration;
+import java.time.LocalDateTime;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -73,6 +74,33 @@ class EstimatedWaitConfigurationTest {
                     assertEquals(6, calculator.estimateWaitMinutes(1, ONE_OPEN_COUNTER, twoSamples));
                     assertEquals(4, calculator.estimateWaitMinutes(1, ONE_OPEN_COUNTER, zeroLengthSampleIncluded));
                 });
+    }
+
+    @Test
+    void earliestCountedFinishTime_withoutProperties_usesFourteenDays() {
+        contextRunner.run(context -> {
+            EstimatedWaitCalculator calculator = context.getBean(EstimatedWaitCalculator.class);
+            LocalDateTime now = LocalDateTime.of(2026, 11, 29, 9, 30);
+            assertEquals(LocalDateTime.of(2026, 11, 15, 9, 30), calculator.earliestCountedFinishTime(now));
+        });
+    }
+
+    @Test
+    void earliestCountedFinishTime_withConfiguredMaxAgeDays_usesConfiguredDays() {
+        contextRunner
+                .withPropertyValues("dor.estimated-wait.max-age-days=3")
+                .run(context -> {
+                    EstimatedWaitCalculator calculator = context.getBean(EstimatedWaitCalculator.class);
+                    LocalDateTime now = LocalDateTime.of(2026, 11, 29, 9, 30);
+                    assertEquals(LocalDateTime.of(2026, 11, 26, 9, 30), calculator.earliestCountedFinishTime(now));
+                });
+    }
+
+    @Test
+    void createBean_withMaxAgeDaysBelowOne_failsToStart() {
+        contextRunner
+                .withPropertyValues("dor.estimated-wait.max-age-days=0")
+                .run(context -> assertNotNull(context.getStartupFailure()));
     }
 
     @Test

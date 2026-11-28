@@ -4,6 +4,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.time.Duration;
+import java.time.LocalDateTime;
 import java.util.Arrays;
 import java.util.List;
 
@@ -15,7 +16,10 @@ class EstimatedWaitCalculatorTest {
 
     private static final int ONE_OPEN_COUNTER = 1;
 
-    private final EstimatedWaitCalculator defaultSettings = new EstimatedWaitCalculator(5, 10, 3, 30, 60);
+    private static final int MAX_AGE_DAYS = 14;
+
+    private final EstimatedWaitCalculator defaultSettings =
+            new EstimatedWaitCalculator(5, 10, 3, 30, 60, MAX_AGE_DAYS);
 
     private static List<Duration> minutes(long... minuteValues) {
         return Arrays.stream(minuteValues).mapToObj(Duration::ofMinutes).toList();
@@ -74,7 +78,7 @@ class EstimatedWaitCalculatorTest {
 
     @Test
     void estimateWaitMinutes_withNegativeDurationAndShortestZero_ignoresIt() {
-        EstimatedWaitCalculator shortestZero = new EstimatedWaitCalculator(5, 10, 3, 0, 60);
+        EstimatedWaitCalculator shortestZero = new EstimatedWaitCalculator(5, 10, 3, 0, 60, MAX_AGE_DAYS);
 
         assertEquals(10, shortestZero.estimateWaitMinutes(1, ONE_OPEN_COUNTER, minutes(10, 10, 10, -5)));
     }
@@ -94,7 +98,7 @@ class EstimatedWaitCalculatorTest {
 
     @Test
     void estimateWaitMinutes_withConfiguredSettings_usesConfiguredNumbers() {
-        EstimatedWaitCalculator configured = new EstimatedWaitCalculator(8, 4, 2, 0, 30);
+        EstimatedWaitCalculator configured = new EstimatedWaitCalculator(8, 4, 2, 0, 30, MAX_AGE_DAYS);
 
         assertEquals(16, configured.estimateWaitMinutes(2, ONE_OPEN_COUNTER, minutes(40)));
         assertEquals(6, configured.estimateWaitMinutes(1, ONE_OPEN_COUNTER, minutes(6, 6)));
@@ -143,56 +147,77 @@ class EstimatedWaitCalculatorTest {
 
     @Test
     void recentTicketCount_withConfiguredSettings_returnsConfiguredNumber() {
-        assertEquals(4, new EstimatedWaitCalculator(8, 4, 2, 0, 30).recentTicketCount());
+        assertEquals(4, new EstimatedWaitCalculator(8, 4, 2, 0, 30, MAX_AGE_DAYS).recentTicketCount());
+    }
+
+    @Test
+    void earliestCountedFinishTime_withConfiguredDays_returnsNowMinusDays() {
+        LocalDateTime now = LocalDateTime.of(2026, 11, 29, 9, 30);
+
+        assertEquals(LocalDateTime.of(2026, 11, 22, 9, 30),
+                new EstimatedWaitCalculator(5, 10, 3, 30, 60, 7).earliestCountedFinishTime(now));
     }
 
     @Test
     void create_withMinimumSamplesEqualToRecentCount_isAllowed() {
-        assertEquals(3, new EstimatedWaitCalculator(5, 3, 3, 30, 60).recentTicketCount());
+        assertEquals(3, new EstimatedWaitCalculator(5, 3, 3, 30, 60, MAX_AGE_DAYS).recentTicketCount());
     }
 
     @Test
     void create_withShortestZero_isAllowed() {
-        assertEquals(10, new EstimatedWaitCalculator(5, 10, 3, 0, 60).recentTicketCount());
+        assertEquals(10, new EstimatedWaitCalculator(5, 10, 3, 0, 60, MAX_AGE_DAYS).recentTicketCount());
     }
 
     @Test
     void create_withDefaultMinutesBelowOne_throwsIllegalArgument() {
-        assertThrows(IllegalArgumentException.class, () -> new EstimatedWaitCalculator(0, 10, 3, 30, 60));
+        assertThrows(IllegalArgumentException.class,
+                () -> new EstimatedWaitCalculator(0, 10, 3, 30, 60, MAX_AGE_DAYS));
     }
 
     @Test
     void create_withRecentCountBelowOne_throwsIllegalArgument() {
-        assertThrows(IllegalArgumentException.class, () -> new EstimatedWaitCalculator(5, 0, 1, 30, 60));
+        assertThrows(IllegalArgumentException.class,
+                () -> new EstimatedWaitCalculator(5, 0, 1, 30, 60, MAX_AGE_DAYS));
     }
 
     @Test
     void create_withMinimumSamplesBelowOne_throwsIllegalArgument() {
-        assertThrows(IllegalArgumentException.class, () -> new EstimatedWaitCalculator(5, 10, 0, 30, 60));
+        assertThrows(IllegalArgumentException.class,
+                () -> new EstimatedWaitCalculator(5, 10, 0, 30, 60, MAX_AGE_DAYS));
     }
 
     @Test
     void create_withMinimumSamplesAboveRecentCount_throwsIllegalArgument() {
-        assertThrows(IllegalArgumentException.class, () -> new EstimatedWaitCalculator(5, 3, 4, 30, 60));
+        assertThrows(IllegalArgumentException.class,
+                () -> new EstimatedWaitCalculator(5, 3, 4, 30, 60, MAX_AGE_DAYS));
     }
 
     @Test
     void create_withNegativeShortestSeconds_throwsIllegalArgument() {
-        assertThrows(IllegalArgumentException.class, () -> new EstimatedWaitCalculator(5, 10, 3, -1, 60));
+        assertThrows(IllegalArgumentException.class,
+                () -> new EstimatedWaitCalculator(5, 10, 3, -1, 60, MAX_AGE_DAYS));
     }
 
     @Test
     void create_withLongestEqualToShortest_throwsIllegalArgument() {
-        assertThrows(IllegalArgumentException.class, () -> new EstimatedWaitCalculator(5, 10, 3, 60, 1));
+        assertThrows(IllegalArgumentException.class,
+                () -> new EstimatedWaitCalculator(5, 10, 3, 60, 1, MAX_AGE_DAYS));
     }
 
     @Test
     void create_withLongestBelowShortest_throwsIllegalArgument() {
-        assertThrows(IllegalArgumentException.class, () -> new EstimatedWaitCalculator(5, 10, 3, 120, 1));
+        assertThrows(IllegalArgumentException.class,
+                () -> new EstimatedWaitCalculator(5, 10, 3, 120, 1, MAX_AGE_DAYS));
     }
 
     @Test
     void create_withLongestZero_throwsIllegalArgument() {
-        assertThrows(IllegalArgumentException.class, () -> new EstimatedWaitCalculator(5, 10, 3, 0, 0));
+        assertThrows(IllegalArgumentException.class,
+                () -> new EstimatedWaitCalculator(5, 10, 3, 0, 0, MAX_AGE_DAYS));
+    }
+
+    @Test
+    void create_withMaxAgeDaysBelowOne_throwsIllegalArgument() {
+        assertThrows(IllegalArgumentException.class, () -> new EstimatedWaitCalculator(5, 10, 3, 30, 60, 0));
     }
 }

@@ -180,6 +180,15 @@ public class TicketTestHelper {
         return ticketRepository.save(ticket);
     }
 
+    public void createFinishedTicketDaysAgoForRegisteredStudent(
+            String email, ServiceType service, int number, Counter counter, int daysAgo, Duration serviceDuration) {
+        LocalDateTime finishedAt = LocalDateTime.now().minusDays(daysAgo);
+        Ticket ticket = createFinishedTicketForRegisteredStudent(
+                email, service, number, counter, finishedAt.minus(serviceDuration), finishedAt);
+        ticket.setTicketDate(finishedAt.toLocalDate());
+        ticketRepository.save(ticket);
+    }
+
     public Ticket createCalledTicketOnDateForRegisteredStudent(
             String email, ServiceType service, int number, Counter counter, LocalDate ticketDate) {
         Ticket ticket = createCalledTicketForRegisteredStudent(email, service, number, counter);

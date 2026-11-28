@@ -258,7 +258,7 @@ Response `200` for a waiting ticket:
 
 An open counter is a counter that is on, of a service that is on. The server does not know if a staff member is really at the counter.
 
-The average service time is the average of the latest finished (`DONE`) tickets of the same service today. The service time of a ticket is measured from the call to Done. Services shorter than 30 seconds or longer than 60 minutes are ignored. Until there are 3 usable tickets, the default of 5 minutes per person is used. The server calculates the number. The screen only shows it.
+The average service time is the average of the latest finished (`DONE`) tickets of the same service from the last 14 days. The service time of a ticket is measured from the call to Done. Services shorter than 30 seconds or longer than 60 minutes are ignored. Until there are 3 usable tickets, the default of 5 minutes per person is used. The server calculates the number. The screen only shows it.
 
 The numbers can be changed with these properties:
 
@@ -269,6 +269,7 @@ The numbers can be changed with these properties:
 | `dor.estimated-wait.minimum-samples` | `3` | How many usable tickets are needed before the average is used. At least 1 and not more than `recent-count`. |
 | `dor.estimated-wait.shortest-service-seconds` | `30` | Services shorter than this are ignored. Not negative. |
 | `dor.estimated-wait.longest-service-minutes` | `60` | Services longer than this are ignored. Must be longer than the shortest service. |
+| `dor.estimated-wait.max-age-days` | `14` | Only tickets finished within this many days before now are read. At least 1. |
 
 The server does not start when a property is not valid.
 

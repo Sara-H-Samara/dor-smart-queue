@@ -12,6 +12,7 @@ import org.springframework.data.jpa.repository.QueryHints;
 import org.springframework.data.repository.query.Param;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -75,12 +76,14 @@ public interface TicketRepository extends JpaRepository<Ticket, Long> {
     long countWaitingTicketsOfDay(@Param("date") LocalDate date);
 
     @Query("select new com.sara.backend.repositories.FinishedTicketRow(t.calledAt, t.finishedAt)"
-            + " from Ticket t where t.serviceType.id = :serviceId and t.ticketDate = :date"
+            + " from Ticket t where t.serviceType.id = :serviceId and t.finishedAt >= :earliestFinishTime"
             + " and t.status = com.sara.backend.entities.TicketStatus.DONE"
             + " and t.calledAt is not null and t.finishedAt is not null"
             + " order by t.finishedAt desc, t.id desc")
     List<FinishedTicketRow> findRecentFinishedTicketRowsOfService(
-            @Param("serviceId") Long serviceId, @Param("date") LocalDate date, Pageable pageable);
+            @Param("serviceId") Long serviceId,
+            @Param("earliestFinishTime") LocalDateTime earliestFinishTime,
+            Pageable pageable);
 
     @Query("select max(t.number) from Ticket t where t.serviceType.id = :serviceId and t.ticketDate = :date")
     Integer findHighestNumberForDay(@Param("serviceId") Long serviceId, @Param("date") LocalDate date);

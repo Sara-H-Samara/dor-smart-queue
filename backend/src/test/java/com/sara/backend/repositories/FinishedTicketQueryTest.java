@@ -20,7 +20,6 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.time.Duration;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -35,6 +34,7 @@ class FinishedTicketQueryTest {
 
     private static final String STUDENT_EMAIL = "a@example.com";
     private static final Pageable FIRST_TEN = PageRequest.of(0, 10);
+    private static final int MAX_AGE_DAYS = 14;
 
     @Autowired
     private MockMvc mockMvc;
@@ -87,7 +87,7 @@ class FinishedTicketQueryTest {
 
     private List<FinishedTicketRow> findRowsOfRegistration(Pageable pageable) {
         return ticketRepository.findRecentFinishedTicketRowsOfService(
-                registration.getId(), LocalDate.now(), pageable);
+                registration.getId(), LocalDateTime.now().minusDays(MAX_AGE_DAYS), pageable);
     }
 
     @Test
@@ -153,10 +153,28 @@ class FinishedTicketQueryTest {
     }
 
     @Test
-    void findRecentFinishedTicketRowsOfService_withTicketOfEarlierDay_ignoresIt() {
-        Ticket yesterday = finishedTicket(registration, 1, Duration.ofMinutes(7));
-        yesterday.setTicketDate(LocalDate.now().minusDays(1));
-        ticketRepository.save(yesterday);
+    void findRecentFinishedTicketRowsOfService_withTicketFinishedYesterday_returnsIt() {
+        testHelper.createFinishedTicketDaysAgoForRegisteredStudent(
+                STUDENT_EMAIL, registration, 1, deskOne, 1, Duration.ofMinutes(7));
+
+        List<FinishedTicketRow> rows = findRowsOfRegistration(FIRST_TEN);
+
+        assertEquals(1, rows.size());
+        assertEquals(Duration.ofMinutes(7), rows.get(0).serviceDuration());
+    }
+
+    @Test
+    void findRecentFinishedTicketRowsOfService_withTicketFinishedInsideMaxAge_returnsIt() {
+        testHelper.createFinishedTicketDaysAgoForRegisteredStudent(
+                STUDENT_EMAIL, registration, 1, deskOne, MAX_AGE_DAYS - 1, Duration.ofMinutes(7));
+
+        assertEquals(1, findRowsOfRegistration(FIRST_TEN).size());
+    }
+
+    @Test
+    void findRecentFinishedTicketRowsOfService_withTicketFinishedBeforeEarliestFinishTime_ignoresIt() {
+        testHelper.createFinishedTicketDaysAgoForRegisteredStudent(
+                STUDENT_EMAIL, registration, 1, deskOne, MAX_AGE_DAYS + 1, Duration.ofMinutes(7));
 
         assertTrue(findRowsOfRegistration(FIRST_TEN).isEmpty());
     }

@@ -4,6 +4,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import java.time.Duration;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Component
@@ -16,13 +17,15 @@ public class EstimatedWaitCalculator {
     private final int minimumSamples;
     private final int shortestServiceSeconds;
     private final int longestServiceMinutes;
+    private final int maxAgeDays;
 
     public EstimatedWaitCalculator(
             @Value("${dor.estimated-wait.default-minutes:5}") int defaultMinutesPerPerson,
             @Value("${dor.estimated-wait.recent-count:10}") int recentTicketCount,
             @Value("${dor.estimated-wait.minimum-samples:3}") int minimumSamples,
             @Value("${dor.estimated-wait.shortest-service-seconds:30}") int shortestServiceSeconds,
-            @Value("${dor.estimated-wait.longest-service-minutes:60}") int longestServiceMinutes) {
+            @Value("${dor.estimated-wait.longest-service-minutes:60}") int longestServiceMinutes,
+            @Value("${dor.estimated-wait.max-age-days:14}") int maxAgeDays) {
         if (defaultMinutesPerPerson < 1) {
             throw new IllegalArgumentException("The default minutes per person must be at least 1.");
         }
@@ -38,15 +41,23 @@ public class EstimatedWaitCalculator {
             throw new IllegalArgumentException(
                     "The shortest service time must not be negative and must be below the longest service time.");
         }
+        if (maxAgeDays < 1) {
+            throw new IllegalArgumentException("The maximum history age must be at least 1 day.");
+        }
         this.defaultMinutesPerPerson = defaultMinutesPerPerson;
         this.recentTicketCount = recentTicketCount;
         this.minimumSamples = minimumSamples;
         this.shortestServiceSeconds = shortestServiceSeconds;
         this.longestServiceMinutes = longestServiceMinutes;
+        this.maxAgeDays = maxAgeDays;
     }
 
     public int recentTicketCount() {
         return recentTicketCount;
+    }
+
+    public LocalDateTime earliestCountedFinishTime(LocalDateTime now) {
+        return now.minusDays(maxAgeDays);
     }
 
     public int estimateWaitMinutes(int position, int openCounterCount, List<Duration> recentServiceDurations) {

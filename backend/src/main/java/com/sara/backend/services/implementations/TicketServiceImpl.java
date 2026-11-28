@@ -27,6 +27,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.time.Duration;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -153,7 +154,7 @@ public class TicketServiceImpl implements TicketService {
         List<Duration> recentServiceDurations = ticketRepository
                 .findRecentFinishedTicketRowsOfService(
                         ticket.getServiceType().getId(),
-                        ticket.getTicketDate(),
+                        estimatedWaitCalculator.earliestCountedFinishTime(LocalDateTime.now()),
                         PageRequest.of(0, estimatedWaitCalculator.recentTicketCount()))
                 .stream()
                 .map(FinishedTicketRow::serviceDuration)
