@@ -485,6 +485,78 @@ class MyTicketControllerTest {
     }
 
     @Test
+    @DisplayName("Finished tickets of yesterday set the wait on a new day")
+    void getActiveTicket_withFinishedTicketsFromYesterday_returnsAverageTimesPosition() throws Exception {
+        ServiceType registration = createService("Registration", "R");
+        Counter window = testHelper.createCounter("Window 1", registration);
+        testHelper.registerStudentAndLogin("done@example.com");
+        for (int number = 1; number <= 3; number++) {
+            testHelper.createFinishedTicketDaysAgoForRegisteredStudent(
+                    "done@example.com", registration, number, window, 1, Duration.ofMinutes(10));
+        }
+        ticketFor("a@example.com", registration, 1, LocalDate.now(), TicketStatus.WAITING);
+
+        me("a@example.com")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.estimatedWaitMinutes").value(10));
+    }
+
+    @Test
+    @DisplayName("Finished tickets older than the maximum age keep the default wait")
+    void getActiveTicket_withFinishedTicketsOlderThanMaxAge_returnsDefaultMinutesTimesPosition() throws Exception {
+        ServiceType registration = createService("Registration", "R");
+        Counter window = testHelper.createCounter("Window 1", registration);
+        testHelper.registerStudentAndLogin("done@example.com");
+        for (int number = 1; number <= 3; number++) {
+            testHelper.createFinishedTicketDaysAgoForRegisteredStudent(
+                    "done@example.com", registration, number, window, 15, Duration.ofMinutes(10));
+        }
+        ticketFor("a@example.com", registration, 1, LocalDate.now(), TicketStatus.WAITING);
+
+        me("a@example.com")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.estimatedWaitMinutes").value(5));
+    }
+
+    @Test
+    @DisplayName("Only the latest ten finished tickets set the wait, also across days")
+    void getActiveTicket_withMoreThanTenFinishedTicketsAcrossDays_usesOnlyTheLatestTen() throws Exception {
+        ServiceType registration = createService("Registration", "R");
+        Counter window = testHelper.createCounter("Window 1", registration);
+        testHelper.registerStudentAndLogin("done@example.com");
+        testHelper.createFinishedTicketDaysAgoForRegisteredStudent(
+                "done@example.com", registration, 1, window, 3, Duration.ofMinutes(50));
+        for (int number = 1; number <= 10; number++) {
+            testHelper.createFinishedTicketForRegisteredStudent(
+                    "done@example.com", registration, number, window, Duration.ofMinutes(10));
+        }
+        ticketFor("a@example.com", registration, 11, LocalDate.now(), TicketStatus.WAITING);
+
+        me("a@example.com")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.estimatedWaitMinutes").value(10));
+    }
+
+    @Test
+    @DisplayName("Finished tickets of today and yesterday are averaged together")
+    void getActiveTicket_withTodayAndYesterdayFinishedTickets_averagesBoth() throws Exception {
+        ServiceType registration = createService("Registration", "R");
+        Counter window = testHelper.createCounter("Window 1", registration);
+        testHelper.registerStudentAndLogin("done@example.com");
+        testHelper.createFinishedTicketDaysAgoForRegisteredStudent(
+                "done@example.com", registration, 1, window, 1, Duration.ofMinutes(16));
+        for (int number = 1; number <= 2; number++) {
+            testHelper.createFinishedTicketForRegisteredStudent(
+                    "done@example.com", registration, number, window, Duration.ofMinutes(10));
+        }
+        ticketFor("a@example.com", registration, 3, LocalDate.now(), TicketStatus.WAITING);
+
+        me("a@example.com")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.estimatedWaitMinutes").value(12));
+    }
+
+    @Test
     @DisplayName("Too few finished tickets keep the default wait")
     void getActiveTicket_withTwoFinishedTickets_returnsDefaultMinutesTimesPosition() throws Exception {
         ServiceType registration = createService("Registration", "R");
