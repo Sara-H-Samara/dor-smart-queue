@@ -35,14 +35,15 @@ A university Student Affairs office with several services (for example course re
 - Open counters: a counter counts as open when an admin has turned it on and its service is on. The system does not know if a staff member is really at the counter. Admins should turn off counters that have no staff, because an open counter without staff makes the estimated wait too short and the alert too early.
 - Staff desk: choose a counter, call next, see the current student and the waiting list, mark done or no-show.
 - Admin screen: create, edit, turn on and turn off services and counters.
+- Admin users screen at `/admin/users`: see all users, search them by name or email, and change a user's role (student, staff or admin). An admin cannot change their own role.
+- Admin daily statistics screen at `/admin/statistics`: for today or an earlier day, the tickets served, the no-shows, the cancelled tickets and the average wait from taking a ticket to being called. It does not refresh by itself.
 - Waiting screen at `/waiting-room` (no login) showing who is served at each open counter and the next tickets.
 - Live updates on the student ticket screen, the waiting list of the staff desk, the waiting screen and the admin screen. They refresh when the server sends an event. While the live connection is not open, they ask the server every 5 seconds instead.
 
 **Planned (not built; do not present as existing):**
-- Early alerts and statistics (Release 2).
-- Admin user management from the screen (Release 2).
+- Early alerts (Release 2).
 
-**Technical:** Angular frontend; Java 21 Spring Boot backend with Spring Security (JWT); PostgreSQL. Planned, not set up yet: Flyway migrations, Docker Compose, GitHub Actions. Staff and admin accounts are seeded in the database. Admin user management from the screen is planned for Release 2.
+**Technical:** Angular frontend; Java 21 Spring Boot backend with Spring Security (JWT); PostgreSQL. Planned, not set up yet: Flyway migrations, Docker Compose, GitHub Actions. The first staff and admin accounts are seeded in the database. Other staff and admin accounts are made by an admin, who changes the role of a registered user on the users screen.
 
 **Terminology:** service, counter, ticket; ticket states WAITING, CALLED, DONE, NO_SHOW, CANCELLED.
 
