@@ -95,7 +95,7 @@ A ticket code is the service code, a dash and the number with three digits, for 
 | POST | `/api/tickets/{ticketId}/no-show` | Mark a called ticket as no-show |
 | GET | `/api/staff/stream` | Live updates for the staff desk |
 
-### Admin (11)
+### Admin (12)
 
 | Method | Path | Purpose |
 |---|---|---|
@@ -110,6 +110,7 @@ A ticket code is the service code, a dash and the number with three digits, for 
 | PATCH | `/api/admin/counters/{id}/active` | Turn a counter on or off |
 | GET | `/api/admin/users` | List users, with search and pages |
 | PATCH | `/api/admin/users/{id}/role` | Change the role of a user |
+| GET | `/api/admin/statistics/daily` | Statistics of one day |
 
 ## Public endpoints
 
@@ -554,6 +555,53 @@ At least one admin always remains, because an admin cannot change their own role
 After a role change, the old token of the changed user gets `401` on the next request (see [Authentication](#authentication)). The user must sign in again to get a token with the new role.
 
 A role change sends no live update event.
+
+## Admin: statistics
+
+Only `ADMIN` can use this endpoint.
+
+### GET /api/admin/statistics/daily
+
+Query parameters:
+
+| Parameter | Default | Rule |
+|---|---|---|
+| `date` | today | Optional. The day to count, in the form `YYYY-MM-DD`. "Today" is the date of the server, the same date that new tickets get. |
+
+All numbers count only the tickets of that day (the ticket date):
+
+| Field | Meaning |
+|---|---|
+| `date` | The day that was counted |
+| `servedCount` | Tickets with status `DONE` |
+| `noShowCount` | Tickets with status `NO_SHOW` |
+| `cancelledCount` | Tickets with status `CANCELLED` |
+| `averageWaitSeconds` | The average time from taking the ticket to being called, in whole seconds (rounded). Only called tickets count (status `CALLED`, `DONE` or `NO_SHOW`). `null` when no ticket was called that day. |
+
+Response `200`:
+
+```json
+{
+  "date": "2026-11-29",
+  "servedCount": 42,
+  "noShowCount": 3,
+  "cancelledCount": 5,
+  "averageWaitSeconds": 734
+}
+```
+
+A day without tickets answers `200` with `0` for every count and `null` for `averageWaitSeconds`.
+
+Errors:
+
+| Status | When | Message |
+|---|---|---|
+| `400` | `date` is empty, not in the form `YYYY-MM-DD`, or not a real date (for example `2026-02-30`) | `Date must be a real date in the form YYYY-MM-DD.` |
+| `400` | `date` is after today | `The date cannot be in the future.` |
+| `401` | No token or an invalid token | no body |
+| `403` | A student or staff token | no body |
+
+The statistics do not refresh by themselves. No live update event is sent for them.
 
 ## Live updates
 

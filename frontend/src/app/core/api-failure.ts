@@ -1,6 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 
 export const NO_CONNECTION_MESSAGE = 'Could not reach the server. Check your connection and try again.';
+export const ACCESS_DENIED_MESSAGE = 'You do not have access to this page. Please sign in again.';
 
 export const UNAUTHORIZED_STATUS = 401;
 export const FORBIDDEN_STATUS = 403;

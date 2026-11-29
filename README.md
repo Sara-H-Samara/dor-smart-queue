@@ -25,6 +25,7 @@ Dor is a digital queue for a university Student Affairs office. Paper queue numb
 - Create, edit, turn on and turn off services (a name and a code of 1 or 2 letters).
 - Create, edit, turn on and turn off counters. Each counter belongs to one service.
 - See all users, search them by name or email, and change a user's role (student, staff or admin). An admin cannot change their own role.
+- See the statistics of one day on the Daily statistics screen (`/admin/statistics`): tickets served, no-shows, cancelled tickets and the average wait from taking a ticket to being called. The screen opens on today, and any earlier day can be chosen. It does not refresh by itself.
 
 **Waiting screen** (`/waiting-room`, no login)
 
@@ -34,7 +35,7 @@ Dor is a digital queue for a university Student Affairs office. Paper queue numb
 
 The student ticket screen, the waiting screen, the staff waiting list and the admin lists refresh when the server sends a live update. While the live connection is not open, they ask the server every 5 seconds instead. The login and register screens do not refresh by themselves.
 
-**Planned for Release 2:** early alerts, statistics, and admin user management (changing roles from the screen).
+**Planned for Release 2:** early alerts.
 
 ## Tech stack
 
@@ -191,7 +192,7 @@ Protected endpoints need the header `Authorization: Bearer <token>`. See [API.md
 - Live updates work with one server only. The open streams are kept in the memory of that server, so a second server would not tell the screens connected to the first.
 - A live stream sends only a signal that something changed. The screen must ask the server for the data. Events that came while a screen was disconnected are not sent again.
 - If the heartbeat interval of the live streams is raised above about 50 seconds, the silence limit in `stream-live-update-watch.ts` must be raised too. Otherwise a healthy stream looks silent and reconnects every time the tab is shown.
-- There is no user management on the screen. Staff and admin accounts come only from the seed.
+- Staff and admin accounts cannot be created directly. A new person registers as a student, and an admin then changes the role on the users screen. The seed creates the first admin and staff accounts.
 
 ## Screenshots
 

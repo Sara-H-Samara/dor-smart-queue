@@ -1,0 +1,72 @@
+<div class="admin-screen">
+  <app-page-header [showSignOut]="true" (signOutRequested)="signOut()" />
+
+  <main class="admin-main">
+    <a class="back-link" routerLink="/admin">← Services and counters</a>
+    <h1>Daily statistics</h1>
+    <p class="lede">How the queue went on one day.</p>
+
+    <div class="date-row">
+      <div class="field date-field">
+        <label for="statistics-date">Date</label>
+        <input
+          id="statistics-date"
+          type="date"
+          [formControl]="dateControl"
+          [attr.max]="serverToday()"
+        />
+      </div>
+      <button class="btn btn-quiet btn-sm today-button" type="button" (click)="showToday()">
+        Today
+      </button>
+    </div>
+
+    @if (loadErrorMessage(); as message) {
+      <div class="load-error">
+        <p class="alert" role="alert">{{ message }}</p>
+        <button class="btn btn-quiet btn-sm retry-button" type="button" (click)="retryLoading()">
+          Try again
+        </button>
+      </div>
+    } @else if (statistics(); as dayStatistics) {
+      @if (dayHasNoTickets()) {
+        <div class="empty-state" [class.is-refreshing]="isLoading()">
+          <p class="empty-state-title">
+            No tickets on {{ dayStatistics.date | date: 'EEEE d MMMM y' }}.
+          </p>
+        </div>
+      } @else {
+        <dl
+          class="statistic-tiles"
+          [class.is-refreshing]="isLoading()"
+          [attr.aria-busy]="isLoading()"
+        >
+          <div class="statistic-tile served-tile">
+            <dt>Served</dt>
+            <dd>{{ dayStatistics.servedCount }}</dd>
+          </div>
+          <div class="statistic-tile no-show-tile">
+            <dt>No-show</dt>
+            <dd>{{ dayStatistics.noShowCount }}</dd>
+          </div>
+          <div class="statistic-tile cancelled-tile">
+            <dt>Cancelled</dt>
+            <dd>{{ dayStatistics.cancelledCount }}</dd>
+          </div>
+          <div class="statistic-tile average-wait-tile">
+            <dt>Average wait</dt>
+            @if (hasAverageWait()) {
+              <dd>{{ averageWaitText() }}</dd>
+            } @else {
+              <dd>
+                <span role="img" aria-label="No data">{{ averageWaitText() }}</span>
+              </dd>
+            }
+          </div>
+        </dl>
+      }
+    } @else {
+      <p class="notice" role="status">Loading statistics…</p>
+    }
+  </main>
+</div>

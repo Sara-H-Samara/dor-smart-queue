@@ -20,9 +20,10 @@
   text-wrap: pretty;
 }
 
-.users-link {
+.users-link,
+.statistics-link {
   display: inline-block;
-  margin-bottom: var(--space-6);
+  margin: 0 var(--space-5) var(--space-6) 0;
   color: var(--color-link);
 }
 

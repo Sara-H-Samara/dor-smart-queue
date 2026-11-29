@@ -42,6 +42,14 @@ export const routes: Routes = [
       import('./features/admin/user-roles-page/user-roles-page').then((m) => m.UserRolesPage),
   },
   {
+    path: 'admin/statistics',
+    canActivate: [authGuard, roleGuard('ADMIN')],
+    loadComponent: () =>
+      import('./features/admin/daily-statistics-page/daily-statistics-page').then(
+        (m) => m.DailyStatisticsPage,
+      ),
+  },
+  {
     path: 'waiting-room',
     loadComponent: () =>
       import('./features/waiting-screen/waiting-screen-page/waiting-screen-page').then(

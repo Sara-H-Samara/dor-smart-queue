@@ -69,6 +69,15 @@ describe('AdminHome', () => {
     expect(usersLink?.getAttribute('href')).toBe('/admin/users');
   });
 
+  it('shows a link to the daily statistics page', () => {
+    const statisticsLink = (fixture.nativeElement as HTMLElement).querySelector<HTMLAnchorElement>(
+      'a.statistics-link',
+    );
+
+    expect(statisticsLink?.textContent?.trim()).toBe('Daily statistics →');
+    expect(statisticsLink?.getAttribute('href')).toBe('/admin/statistics');
+  });
+
   it('sends no request when no refresh is requested', () => {
     httpTesting.expectNone(servicesUrl);
     httpTesting.expectNone(countersUrl);

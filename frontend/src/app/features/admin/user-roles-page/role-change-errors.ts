@@ -1,6 +1,11 @@
 import { HttpErrorResponse } from '@angular/common/http';
 
-import { NO_CONNECTION_MESSAGE, isHttpStatus, serverMessageOf } from '../../../core/api-failure';
+import {
+  ACCESS_DENIED_MESSAGE,
+  NO_CONNECTION_MESSAGE,
+  isHttpStatus,
+  serverMessageOf,
+} from '../../../core/api-failure';
 
 export const CONFLICT_FALLBACK_MESSAGE = 'This role cannot be changed right now.';
 export const GENERIC_ROLE_CHANGE_MESSAGE = 'Something went wrong. Please try again.';
@@ -20,7 +25,7 @@ export function roleChangeErrorMessage(error: unknown): string {
     case 400:
       return 'This role is not valid. Choose Student, Staff or Admin.';
     case 403:
-      return 'You do not have access to this page. Please sign in again.';
+      return ACCESS_DENIED_MESSAGE;
     case 404:
       return 'This user no longer exists. The list is refreshed.';
     case 409:

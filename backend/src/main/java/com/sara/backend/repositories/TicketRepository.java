@@ -94,4 +94,12 @@ public interface TicketRepository extends JpaRepository<Ticket, Long> {
             @Param("serviceId") Long serviceId,
             @Param("date") LocalDate date,
             @Param("ticketNumber") int ticketNumber);
+
+    @Query("select new com.sara.backend.repositories.StatusCountRow(t.status, count(t))"
+            + " from Ticket t where t.ticketDate = :date group by t.status")
+    List<StatusCountRow> countTicketsByStatusOfDay(@Param("date") LocalDate date);
+
+    @Query("select avg((t.calledAt - t.createdAt) by second) from Ticket t where t.ticketDate = :date"
+            + " and t.calledAt is not null")
+    Double findAverageWaitSecondsOfDay(@Param("date") LocalDate date);
 }
