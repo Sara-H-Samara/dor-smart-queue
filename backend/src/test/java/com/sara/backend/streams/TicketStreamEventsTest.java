@@ -29,7 +29,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static com.sara.backend.support.StreamTestHelper.CONFIGURATION_CHANGED_EVENT;
-import static com.sara.backend.support.StreamTestHelper.EVENT_WAIT_MILLIS;
 import static com.sara.backend.support.StreamTestHelper.PUBLIC_STREAM_PATH;
 import static com.sara.backend.support.StreamTestHelper.STUDENT_STREAM_PATH;
 import static com.sara.backend.support.StreamTestHelper.TICKET_CHANGED_EVENT;
@@ -123,7 +122,7 @@ class TicketStreamEventsTest {
 
         ticketTestHelper.takeTicket(studentToken, registration.getId()).andExpect(status().isCreated());
 
-        assertEquals(TICKET_CHANGED_EVENT, streams.publicStream().awaitEvent(EVENT_WAIT_MILLIS));
+        assertEquals(TICKET_CHANGED_EVENT, streamTestHelper.awaitEventSkippingHeartbeats(streams.publicStream()));
         streamTestHelper.assertNoEventReceived(streams.adminStream());
     }
 
@@ -144,7 +143,7 @@ class TicketStreamEventsTest {
 
         ticketTestHelper.cancelMyTicket(studentToken).andExpect(status().isNoContent());
 
-        assertEquals(TICKET_CHANGED_EVENT, streams.publicStream().awaitEvent(EVENT_WAIT_MILLIS));
+        assertEquals(TICKET_CHANGED_EVENT, streamTestHelper.awaitEventSkippingHeartbeats(streams.publicStream()));
         streamTestHelper.assertNoEventReceived(streams.adminStream());
     }
 
@@ -158,7 +157,7 @@ class TicketStreamEventsTest {
 
         for (OpenStreamConnection stream :
                 List.of(streams.publicStream(), streams.studentStream(), streams.staffStream())) {
-            assertEquals(CONFIGURATION_CHANGED_EVENT, stream.awaitEvent(EVENT_WAIT_MILLIS));
+            assertEquals(CONFIGURATION_CHANGED_EVENT, streamTestHelper.awaitEventSkippingHeartbeats(stream));
             streamTestHelper.assertNoEventReceived(stream);
         }
     }
@@ -176,7 +175,7 @@ class TicketStreamEventsTest {
         ticketTestHelper.takeTicket(studentToken, registration.getId()).andExpect(status().isCreated());
 
         for (OpenStreamConnection openStream : openStreams) {
-            assertEquals(TICKET_CHANGED_EVENT, openStream.awaitEvent(EVENT_WAIT_MILLIS));
+            assertEquals(TICKET_CHANGED_EVENT, streamTestHelper.awaitEventSkippingHeartbeats(openStream));
         }
     }
 

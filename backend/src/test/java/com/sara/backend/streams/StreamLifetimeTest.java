@@ -21,7 +21,6 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
 import static com.sara.backend.support.StreamTestHelper.ADMIN_STREAM_PATH;
-import static com.sara.backend.support.StreamTestHelper.EVENT_WAIT_MILLIS;
 import static com.sara.backend.support.StreamTestHelper.PUBLIC_STREAM_PATH;
 import static com.sara.backend.support.StreamTestHelper.READY_EVENT;
 import static com.sara.backend.support.StreamTestHelper.STAFF_STREAM_PATH;
@@ -138,12 +137,12 @@ class StreamLifetimeTest {
         OpenStreamConnection secondConnection = streamTestHelper.openStream(port, STUDENT_STREAM_PATH, studentToken);
 
         assertEquals(200, secondConnection.statusCode());
-        assertEquals(READY_EVENT, secondConnection.awaitEvent(EVENT_WAIT_MILLIS));
+        assertEquals(READY_EVENT, streamTestHelper.awaitEventSkippingHeartbeats(secondConnection));
     }
 
     private void assertStreamEndsCleanly(OpenStreamConnection connection) {
         assertEquals(200, connection.statusCode());
-        assertEquals(READY_EVENT, connection.awaitEvent(EVENT_WAIT_MILLIS));
+        assertEquals(READY_EVENT, streamTestHelper.awaitEventSkippingHeartbeats(connection));
         assertTrue(connection.awaitEnd(STREAM_END_WAIT_MILLIS), "The stream did not end after its lifetime.");
         assertTrue(connection.endedCleanly(), "The stream ended with an error instead of a clean end.");
     }

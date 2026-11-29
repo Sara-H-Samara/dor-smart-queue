@@ -24,7 +24,6 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
-import static com.sara.backend.support.StreamTestHelper.EVENT_WAIT_MILLIS;
 import static com.sara.backend.support.StreamTestHelper.TICKET_CHANGED_EVENT;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -115,7 +114,7 @@ class StaffDeskStreamEventsTest {
 
         ticketTestHelper.callNext(staffToken, deskOne.getId()).andExpect(status().isOk());
 
-        assertEquals(TICKET_CHANGED_EVENT, streams.publicStream().awaitEvent(EVENT_WAIT_MILLIS));
+        assertEquals(TICKET_CHANGED_EVENT, streamTestHelper.awaitEventSkippingHeartbeats(streams.publicStream()));
         streamTestHelper.assertNoEventReceived(streams.adminStream());
     }
 
@@ -159,7 +158,7 @@ class StaffDeskStreamEventsTest {
 
         ticketTestHelper.markDone(staffToken, calledTicket.getId()).andExpect(status().isOk());
 
-        assertEquals(TICKET_CHANGED_EVENT, streams.publicStream().awaitEvent(EVENT_WAIT_MILLIS));
+        assertEquals(TICKET_CHANGED_EVENT, streamTestHelper.awaitEventSkippingHeartbeats(streams.publicStream()));
         streamTestHelper.assertNoEventReceived(streams.adminStream());
     }
 
@@ -194,7 +193,7 @@ class StaffDeskStreamEventsTest {
 
         ticketTestHelper.markNoShow(staffToken, calledTicket.getId()).andExpect(status().isOk());
 
-        assertEquals(TICKET_CHANGED_EVENT, streams.publicStream().awaitEvent(EVENT_WAIT_MILLIS));
+        assertEquals(TICKET_CHANGED_EVENT, streamTestHelper.awaitEventSkippingHeartbeats(streams.publicStream()));
         streamTestHelper.assertNoEventReceived(streams.adminStream());
     }
 
