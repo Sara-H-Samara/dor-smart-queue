@@ -16,4 +16,6 @@ public interface StaffDeskService {
     CalledTicketResponse markTicketDone(Long ticketId);
 
     CalledTicketResponse markTicketNoShow(Long ticketId);
+
+    boolean markTicketNoShowIfStillCalled(Long ticketId);
 }

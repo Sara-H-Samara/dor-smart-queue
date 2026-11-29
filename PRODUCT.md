@@ -34,11 +34,12 @@ A university Student Affairs office with several services (for example course re
 - Turn alert: when taking a ticket the student chooses near, medium or far. The student ticket screen shows an alert when the number of people ahead reaches 1 (near), 3 (medium) or 6 (far), times the number of open counters of the service. There is no alert and no alert promise when no counter is open or when the ticket is called.
 - Open counters: a counter counts as open when an admin has turned it on and its service is on. The system does not know if a staff member is really at the counter. Admins should turn off counters that have no staff, because an open counter without staff makes the estimated wait too short and the alert too early.
 - Staff desk: choose a counter, call next, see the current student and the waiting list, mark done or no-show.
+- Automatic no-show: a called student who does not come is marked no-show 2 minutes after the call, and the counter is free for the next student. The first check after a deploy also turns older called tickets, including tickets of earlier days, into no-shows. The statistics count automatic and staff no-shows together.
 - Admin screen: create, edit, turn on and turn off services and counters.
 - Admin users screen at `/admin/users`: see all users, search them by name or email, and change a user's role (student, staff or admin). An admin cannot change their own role.
 - Admin daily statistics screen at `/admin/statistics`: for today or an earlier day, the tickets served, the no-shows, the cancelled tickets and the average wait from taking a ticket to being called. It does not refresh by itself.
 - Waiting screen at `/waiting-room` (no login) showing who is served at each open counter and the next tickets.
-- Live updates on the student ticket screen, the waiting list of the staff desk, the waiting screen and the admin screen. They refresh when the server sends an event. While the live connection is not open, they ask the server every 5 seconds instead.
+- Live updates on the student ticket screen, the current student and the waiting list of the staff desk, the waiting screen and the admin screen. They refresh when the server sends an event. While the live connection is not open, they ask the server every 5 seconds instead.
 
 **Planned (not built; do not present as existing):**
 - Early alerts (Release 2).

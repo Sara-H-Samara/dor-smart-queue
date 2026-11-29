@@ -9,6 +9,7 @@ import com.sara.backend.repositories.CounterRepository;
 import com.sara.backend.repositories.ServiceTypeRepository;
 import com.sara.backend.repositories.TicketRepository;
 import com.sara.backend.repositories.UserRepository;
+import com.sara.backend.services.AutoNoShowService;
 import com.sara.backend.support.OpenStreams;
 import com.sara.backend.support.StreamTestHelper;
 import com.sara.backend.support.TicketTestHelper;
@@ -23,6 +24,8 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
+
+import java.time.LocalDateTime;
 
 import static com.sara.backend.support.StreamTestHelper.TICKET_CHANGED_EVENT;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -65,6 +68,9 @@ class StaffDeskStreamEventsTest {
 
     @Autowired
     private QueueChangeAnnouncer queueChangeAnnouncer;
+
+    @Autowired
+    private AutoNoShowService autoNoShowService;
 
     private TicketTestHelper ticketTestHelper;
     private StreamTestHelper streamTestHelper;
@@ -207,6 +213,49 @@ class StaffDeskStreamEventsTest {
         queueChangeAnnouncer.announceConfigurationChanged();
 
         streamTestHelper.assertConfigurationChangedReceivedOnceByEveryAudience(streams);
+    }
+
+    @Test
+    @DisplayName("An automatic no-show tells the public, student and staff streams after the change is saved")
+    void markExpiredCalledTicketsNoShow_withExpiredTicket_sendsTicketChangedToPublicStudentAndStaff()
+            throws Exception {
+        Ticket expiredTicket = createTicketCalledThreeMinutesAgo();
+        OpenStreams streams = openStreamOfEveryAudience();
+
+        autoNoShowService.markExpiredCalledTicketsNoShow(LocalDateTime.now());
+
+        streamTestHelper.assertTicketChangedReceivedByPublicStudentAndStaff(streams);
+        assertEquals(TicketStatus.NO_SHOW,
+                ticketRepository.findById(expiredTicket.getId()).orElseThrow().getStatus());
+    }
+
+    @Test
+    @DisplayName("An automatic no-show is not sent to the admin stream")
+    void markExpiredCalledTicketsNoShow_withExpiredTicket_doesNotSendToAdmin() throws Exception {
+        createTicketCalledThreeMinutesAgo();
+        OpenStreams streams = openStreamOfEveryAudience();
+
+        autoNoShowService.markExpiredCalledTicketsNoShow(LocalDateTime.now());
+
+        assertEquals(TICKET_CHANGED_EVENT, streamTestHelper.awaitEventSkippingHeartbeats(streams.publicStream()));
+        streamTestHelper.assertNoEventReceived(streams.adminStream());
+    }
+
+    @Test
+    @DisplayName("When no called ticket has expired, the job sends nothing")
+    void markExpiredCalledTicketsNoShow_withNoExpiredTicket_sendsNothing() throws Exception {
+        ticketTestHelper.createCalledTicketForRegisteredStudent(STUDENT_EMAIL, registration, 1, deskOne);
+        OpenStreams streams = openStreamOfEveryAudience();
+
+        autoNoShowService.markExpiredCalledTicketsNoShow(LocalDateTime.now());
+        queueChangeAnnouncer.announceConfigurationChanged();
+
+        streamTestHelper.assertConfigurationChangedReceivedOnceByEveryAudience(streams);
+    }
+
+    private Ticket createTicketCalledThreeMinutesAgo() {
+        return ticketTestHelper.createCalledTicketCalledAtForRegisteredStudent(
+                STUDENT_EMAIL, registration, 1, deskOne, LocalDateTime.now().minusMinutes(3));
     }
 
     private OpenStreams openStreamOfEveryAudience() throws Exception {

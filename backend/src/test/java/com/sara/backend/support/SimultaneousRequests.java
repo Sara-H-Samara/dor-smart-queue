@@ -16,24 +16,23 @@ public final class SimultaneousRequests {
     private SimultaneousRequests() {
     }
 
-    public static List<MockHttpServletResponse> runAtTheSameTime(List<Callable<MockHttpServletResponse>> requests)
-            throws Exception {
-        ExecutorService executor = Executors.newFixedThreadPool(requests.size());
+    public static <T> List<T> runAtTheSameTime(List<Callable<T>> tasks) throws Exception {
+        ExecutorService executor = Executors.newFixedThreadPool(tasks.size());
         CountDownLatch startSignal = new CountDownLatch(1);
         try {
-            List<Future<MockHttpServletResponse>> pendingResponses = new ArrayList<>();
-            for (Callable<MockHttpServletResponse> request : requests) {
-                pendingResponses.add(executor.submit(() -> {
+            List<Future<T>> pendingResults = new ArrayList<>();
+            for (Callable<T> task : tasks) {
+                pendingResults.add(executor.submit(() -> {
                     startSignal.await();
-                    return request.call();
+                    return task.call();
                 }));
             }
             startSignal.countDown();
-            List<MockHttpServletResponse> responses = new ArrayList<>();
-            for (Future<MockHttpServletResponse> pendingResponse : pendingResponses) {
-                responses.add(getOrRethrow(pendingResponse));
+            List<T> results = new ArrayList<>();
+            for (Future<T> pendingResult : pendingResults) {
+                results.add(getOrRethrow(pendingResult));
             }
-            return responses;
+            return results;
         } finally {
             executor.shutdownNow();
         }
@@ -43,12 +42,11 @@ public final class SimultaneousRequests {
         return responses.stream().map(MockHttpServletResponse::getStatus).sorted().toList();
     }
 
-    private static MockHttpServletResponse getOrRethrow(Future<MockHttpServletResponse> pendingResponse)
-            throws Exception {
+    private static <T> T getOrRethrow(Future<T> pendingResult) throws Exception {
         try {
-            return pendingResponse.get();
+            return pendingResult.get();
         } catch (ExecutionException failure) {
-            throw new AssertionError("A concurrent request failed", failure.getCause());
+            throw new AssertionError("A concurrent task failed", failure.getCause());
         }
     }
 }

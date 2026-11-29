@@ -19,6 +19,7 @@ Dor is a digital queue for a university Student Affairs office. Paper queue numb
 - Call the next student.
 - See the current student and the waiting list (the first 20 tickets).
 - Mark the current student as done or no-show.
+- A called student who does not come is marked no-show automatically 2 minutes after the call. The counter is then free for the next student. The time is set with the `dor.auto-no-show.*` properties (see `API.md`).
 
 **Admin**
 
@@ -33,7 +34,7 @@ Dor is a digital queue for a university Student Affairs office. Paper queue numb
 - Shows the next 3 tickets and how many more are waiting.
 - Built for a TV screen.
 
-The student ticket screen, the waiting screen, the staff waiting list and the admin lists refresh when the server sends a live update. While the live connection is not open, they ask the server every 5 seconds instead. The login and register screens do not refresh by themselves.
+The student ticket screen, the waiting screen, the staff desk (current student and waiting list) and the admin lists refresh when the server sends a live update. While the live connection is not open, they ask the server every 5 seconds instead. The login and register screens do not refresh by themselves.
 
 **Planned for Release 2:** early alerts.
 
@@ -140,7 +141,7 @@ npm test
 3. Open `http://localhost:4200/waiting-room` on another screen or tab.
 4. Register as a student and log in. Choose the service and take a ticket. The ticket shows the people ahead and the estimated wait. The waiting screen shows the ticket under the next tickets.
 5. As staff, press **Call next**. The student's ticket changes to called and shows the counter. The waiting screen shows the ticket at that counter.
-6. As staff, press **Done**, or **No-show** if the student does not come.
+6. As staff, press **Done**, or **No-show** if the student does not come. If staff press nothing, the ticket becomes no-show by itself about 2 minutes after the call.
 
 ## Test accounts
 
@@ -185,7 +186,9 @@ Protected endpoints need the header `Authorization: Bearer <token>`. See [API.md
 - There is no rate limit on login and register.
 - Staff are not tied to a counter. Any staff member can use any counter and can mark any ticket as done or no-show.
 - When an admin turns a service off, the tickets already waiting stay waiting. They disappear from the waiting screen and cannot be called. The student still sees the ticket and can leave the queue. If the service is turned on again, they come back.
-- There is no end-of-day close. Tickets belong to a date, and old waiting tickets are simply ignored the next day.
+- There is no end-of-day close. Tickets belong to a date, and old waiting tickets are simply ignored the next day. Old called tickets become no-shows automatically.
+- The automatic no-show check has no date limit. The first check after the server starts or after a deploy turns every ticket that is still called and was called more than 2 minutes ago into a no-show. This includes tickets of earlier days, and students who were served while the server was down but were not marked done.
+- The statistics count automatic no-shows and no-shows marked by staff together. They cannot be told apart.
 - "Today" is the date of the server, so the server time zone decides when the ticket numbers start again.
 - The estimated wait is the position times the average service time of the latest finished tickets of the same service from the last 14 days. The service time is measured from the call to Done, so it includes the walk to the counter. Services shorter than 30 seconds or longer than 60 minutes are ignored. Until there are 3 usable tickets, 5 minutes per person is used. The result is divided by the number of open counters of the service. The numbers are set with the `dor.estimated-wait.*` properties (see `API.md`).
 - Live updates have no limit on the number of open streams, in total or for one user.

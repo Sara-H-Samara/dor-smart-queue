@@ -501,7 +501,7 @@ describe('StaffDeskPage', () => {
     expect(textOf(fixture, '.waiting-count')).toBe('1 waiting for Document requests');
   });
 
-  describe('live refresh of the waiting list', () => {
+  describe('live refresh of the desk', () => {
     afterEach(() => vi.useRealTimers());
 
     function requestRefresh(fixture: ComponentFixture<StaffDeskPage>): void {
@@ -551,13 +551,112 @@ describe('StaffDeskPage', () => {
       expect(fetchWaitingList).toHaveBeenCalledTimes(1);
     });
 
-    it('does not ask for the called student or the counters when a refresh is requested', async () => {
+    it('asks for the called student again but not for the counters when a refresh is requested', async () => {
       const fixture = await createPage();
 
       requestRefresh(fixture);
 
-      expect(fetchCurrentStudent).toHaveBeenCalledTimes(1);
+      expect(fetchCurrentStudent).toHaveBeenCalledTimes(2);
+      expect(fetchCurrentStudent).toHaveBeenLastCalledWith(2);
       expect(listAvailableCounters).toHaveBeenCalledTimes(1);
+    });
+
+    it('removes the student card and enables Call next when a refresh finds nobody called', async () => {
+      fetchCurrentStudent.mockReturnValue(of(calledStudent));
+      const fixture = await createPage();
+      fetchCurrentStudent.mockReturnValue(of(null));
+
+      requestRefresh(fixture);
+
+      expect(buttonWithText(fixture, 'Served')).toBeUndefined();
+      expect(buttonWithText(fixture, 'No-show')).toBeUndefined();
+      expect(buttonWithText(fixture, 'Call next')?.disabled).toBe(false);
+    });
+
+    it('shows the student card when a refresh finds a newly called student', async () => {
+      const fixture = await createPage();
+      fetchCurrentStudent.mockReturnValue(of(calledStudent));
+
+      requestRefresh(fixture);
+
+      expect(buttonWithText(fixture, 'Served')?.disabled).toBe(false);
+      expect(buttonWithText(fixture, 'Call next')?.disabled).toBe(true);
+    });
+
+    it('keeps the student card and still shows the new list when the called student request fails', async () => {
+      fetchCurrentStudent.mockReturnValue(of(calledStudent));
+      const fixture = await createPage();
+      fetchCurrentStudent.mockReturnValue(failingRequestWithStatus(500));
+      fetchWaitingList.mockReturnValue(of(oneWaitingList));
+
+      requestRefresh(fixture);
+
+      expect(buttonWithText(fixture, 'Served')).toBeDefined();
+      expect(textOf(fixture, '.waiting-count')).toBe('1 waiting for Course registration');
+      expect(pageElement(fixture).querySelector('.alert')).toBeNull();
+    });
+
+    it('uses only the newest called student when refreshes are requested close together', async () => {
+      const slowAnswer = new Subject<CalledStudent | null>();
+      const fixture = await createPage();
+      fetchCurrentStudent.mockReturnValueOnce(slowAnswer);
+      fetchCurrentStudent.mockReturnValueOnce(of(null));
+
+      requestRefresh(fixture);
+      requestRefresh(fixture);
+      slowAnswer.next(calledStudent);
+      fixture.detectChanges();
+
+      expect(buttonWithText(fixture, 'Served')).toBeUndefined();
+    });
+
+    it('ignores a late called student answer after a staff action reloaded the desk', async () => {
+      const lateAnswer = new Subject<CalledStudent | null>();
+      fetchCurrentStudent.mockReturnValue(of(calledStudent));
+      markTicketDone.mockReturnValue(of({ ...calledStudent, status: 'DONE' }));
+      const fixture = await createPage();
+      fetchCurrentStudent.mockReturnValueOnce(lateAnswer);
+      requestRefresh(fixture);
+      fetchCurrentStudent.mockReturnValue(of(null));
+
+      await clickAndSettle(fixture, buttonWithText(fixture, 'Served'));
+      lateAnswer.next(calledStudent);
+      fixture.detectChanges();
+
+      expect(buttonWithText(fixture, 'Served')).toBeUndefined();
+      expect(buttonWithText(fixture, 'Call next')?.disabled).toBe(false);
+    });
+
+    it('ignores a late called student answer after a staff action started', async () => {
+      const lateAnswer = new Subject<CalledStudent | null>();
+      fetchCurrentStudent.mockReturnValue(of(calledStudent));
+      markTicketNoShow.mockReturnValue(new Subject<CalledStudent>());
+      const fixture = await createPage();
+      fetchCurrentStudent.mockReturnValueOnce(lateAnswer);
+      requestRefresh(fixture);
+
+      await clickAndSettle(fixture, buttonWithText(fixture, 'No-show'));
+      lateAnswer.next(null);
+      fixture.detectChanges();
+
+      expect(buttonWithText(fixture, 'Served')).toBeDefined();
+    });
+
+    it('ignores a late called student answer for the old counter after the counter changes', async () => {
+      const lateAnswer = new Subject<CalledStudent | null>();
+      const fixture = await createPage();
+      fetchCurrentStudent.mockReturnValueOnce(lateAnswer);
+      requestRefresh(fixture);
+
+      await clickAndSettle(fixture, buttonWithText(fixture, 'Change counter'));
+      const counterButton = Array.from(
+        pageElement(fixture).querySelectorAll<HTMLButtonElement>('.counter-option'),
+      ).find((button) => button.textContent?.includes('Counter 3'));
+      await clickAndSettle(fixture, counterButton);
+      lateAnswer.next(calledStudent);
+      fixture.detectChanges();
+
+      expect(buttonWithText(fixture, 'Served')).toBeUndefined();
     });
 
     it('uses only the newest answer when refreshes are requested close together', async () => {
@@ -608,6 +707,7 @@ describe('StaffDeskPage', () => {
       requestRefresh(fixture);
 
       expect(fetchWaitingList).toHaveBeenCalledTimes(1);
+      expect(fetchCurrentStudent).toHaveBeenCalledTimes(1);
     });
 
     it('sends no request when no counter is chosen', async () => {

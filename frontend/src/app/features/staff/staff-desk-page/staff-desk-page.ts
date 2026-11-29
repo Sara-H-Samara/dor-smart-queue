@@ -17,6 +17,7 @@ import {
   Subscription,
   catchError,
   ignoreElements,
+  merge,
   switchMap,
   takeUntil,
   tap,
@@ -91,7 +92,7 @@ export class StaffDeskPage {
   );
 
   private waitingListRequest: Subscription | null = null;
-  private readonly waitingListReplaced = new Subject<void>();
+  private readonly deskReloaded = new Subject<void>();
 
   constructor() {
     this.loadAfterStreamIsReadyAndRefreshWaitingListOnLiveUpdates();
@@ -207,23 +208,51 @@ export class StaffDeskPage {
       .subscribe(() => this.loadDesk());
     liveUpdateWatch.refreshRequests
       .pipe(
-        switchMap(() => this.refreshWaitingListWhenDeskIsIdle()),
+        switchMap(() => this.refreshDeskWhenIdle()),
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe();
   }
 
-  private refreshWaitingListWhenDeskIsIdle(): Observable<void> {
+  private refreshDeskWhenIdle(): Observable<void> {
     const counterId = this.chosenCounterId();
-    if (counterId === null || this.screenState() !== 'ready' || this.isSubmitting()) {
+    if (counterId === null || !this.isDeskIdleAt(counterId)) {
       return EMPTY;
     }
     this.cancelWaitingListRequest();
-    return this.staffDeskService.fetchWaitingList(counterId).pipe(
-      takeUntil(this.waitingListReplaced),
-      tap((waitingList) => this.waitingList.set(waitingList)),
+    return merge(
+      this.applyWhenDeskIsIdle(
+        this.staffDeskService.fetchCurrentStudent(counterId),
+        counterId,
+        (student) => this.currentStudent.set(student),
+      ),
+      this.applyWhenDeskIsIdle(
+        this.staffDeskService.fetchWaitingList(counterId),
+        counterId,
+        (waitingList) => this.waitingList.set(waitingList),
+      ),
+    ).pipe(takeUntil(this.deskReloaded));
+  }
+
+  private applyWhenDeskIsIdle<T>(
+    request: Observable<T>,
+    counterId: number,
+    applyAnswer: (answer: T) => void,
+  ): Observable<void> {
+    return request.pipe(
+      tap((answer) => {
+        if (this.isDeskIdleAt(counterId)) {
+          applyAnswer(answer);
+        }
+      }),
       catchError(() => EMPTY),
       ignoreElements(),
+    );
+  }
+
+  private isDeskIdleAt(counterId: number): boolean {
+    return (
+      this.chosenCounterId() === counterId && this.screenState() === 'ready' && !this.isSubmitting()
     );
   }
 
@@ -237,7 +266,7 @@ export class StaffDeskPage {
   private cancelWaitingListRequest(): void {
     this.waitingListRequest?.unsubscribe();
     this.waitingListRequest = null;
-    this.waitingListReplaced.next();
+    this.deskReloaded.next();
   }
 
   private discardWaitingList(): void {

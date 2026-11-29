@@ -37,6 +37,10 @@ public interface TicketRepository extends JpaRepository<Ticket, Long> {
     @Query("select t from Ticket t where t.id = :id")
     Optional<Ticket> findByIdWithWriteLock(@Param("id") Long id);
 
+    @Query("select t.id from Ticket t where t.status = com.sara.backend.entities.TicketStatus.CALLED"
+            + " and t.calledAt < :cutoff order by t.calledAt asc, t.id asc")
+    List<Long> findIdsOfCalledTicketsCalledBefore(@Param("cutoff") LocalDateTime cutoff);
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select t from Ticket t where t.student.id = :studentId and t.ticketDate = :ticketDate"
             + " and t.status in :statuses")
