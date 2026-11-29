@@ -90,9 +90,9 @@ public class StreamTestHelper {
     }
 
     public void assertTicketChangedReceivedByPublicStudentAndStaff(OpenStreams streams) {
-        assertEquals(TICKET_CHANGED_EVENT, streams.publicStream().awaitEvent(EVENT_WAIT_MILLIS));
-        assertEquals(TICKET_CHANGED_EVENT, streams.studentStream().awaitEvent(EVENT_WAIT_MILLIS));
-        assertEquals(TICKET_CHANGED_EVENT, streams.staffStream().awaitEvent(EVENT_WAIT_MILLIS));
+        assertEquals(TICKET_CHANGED_EVENT, awaitEventSkippingHeartbeats(streams.publicStream()));
+        assertEquals(TICKET_CHANGED_EVENT, awaitEventSkippingHeartbeats(streams.studentStream()));
+        assertEquals(TICKET_CHANGED_EVENT, awaitEventSkippingHeartbeats(streams.staffStream()));
     }
 
     public void assertHeartbeatsReceived(OpenStreamConnection stream, int heartbeatCount) {
@@ -192,7 +192,7 @@ public class StreamTestHelper {
 
     private OpenStreamConnection confirmReady(OpenStreamConnection connection) {
         assertEquals(200, connection.statusCode());
-        assertEquals(READY_EVENT, connection.awaitEvent(EVENT_WAIT_MILLIS));
+        assertEquals(READY_EVENT, awaitEventSkippingHeartbeats(connection));
         return connection;
     }
 
