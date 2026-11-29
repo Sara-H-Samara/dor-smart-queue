@@ -10,7 +10,7 @@
     <p class="alert" role="alert">{{ failureText }}</p>
   }
 
-  @if (isLoading()) {
+  @if (isLoading() && counters().length === 0) {
     <p class="notice" role="status">Loading…</p>
   } @else if (counters().length > 0) {
     <ul class="counter-list list-group">

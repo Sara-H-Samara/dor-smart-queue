@@ -87,6 +87,15 @@ describe('CurrentStudentCard', () => {
     expect(cardElement.querySelectorAll('.ticket-stub button')).toHaveLength(2);
   });
 
+  it('styles the No-show button as destructive', () => {
+    fixture.componentRef.setInput('student', calledStudent);
+
+    fixture.detectChanges();
+
+    expect(buttonWithText('No-show')?.classList).toContain('btn-destructive');
+    expect(buttonWithText('Served')?.classList).not.toContain('btn-destructive');
+  });
+
   it('shows no buttons when nobody is called', () => {
     fixture.componentRef.setInput('student', null);
 

@@ -1,32 +1,5 @@
 @use '../../../shared/styles/empty-state';
-
-:host {
-  --page-width: var(--page-width-admin);
-
-  display: block;
-  min-height: 100vh;
-  min-height: 100dvh;
-}
-
-.admin-main {
-  width: 100%;
-  max-width: var(--page-width);
-  margin: 0 auto;
-  padding: var(--space-5) var(--page-gutter) var(--space-7);
-}
-
-.back-link {
-  display: inline-block;
-  margin-bottom: var(--space-4);
-  color: var(--color-link);
-}
-
-.lede {
-  max-width: 46ch;
-  margin: 0 0 var(--space-6);
-  color: var(--color-text-muted);
-  text-wrap: pretty;
-}
+@use '../../../shared/styles/admin-page';
 
 .date-row {
   display: flex;
@@ -53,7 +26,7 @@
 
 .statistic-tiles {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-4);
   margin: 0;
 
@@ -83,7 +56,9 @@
   }
 }
 
-.is-refreshing {
-  opacity: 0.5;
-  transition: opacity 150ms ease;
+.updating-status {
+  margin: 0;
+  padding-bottom: var(--space-3);
+  font-size: var(--fs-small);
+  color: var(--color-text-muted);
 }

@@ -106,12 +106,50 @@ describe('DailyStatisticsPage', () => {
     answerRequest(request, busyDay);
   });
 
+  it('shows a back link to the admin page', () => {
+    loadToday();
+
+    const backLink = pageElement.querySelector<HTMLAnchorElement>('a.back-link')!;
+    expect(backLink.textContent?.trim()).toBe('← Admin');
+    expect(backLink.getAttribute('href')).toBe('/admin');
+  });
+
   it('shows a loading notice while the statistics load', () => {
-    expect(textOf('[role="status"]')).toBe('Loading statistics…');
+    expect(textOf('.notice[role="status"]')).toBe('Loading statistics…');
 
     loadToday();
 
-    expect(pageElement.querySelector('[role="status"]')).toBeNull();
+    expect(pageElement.querySelector('.notice')).toBeNull();
+    expect(textOf('.updating-status')).toBe('');
+  });
+
+  it('shows Updating… while a new day loads', () => {
+    loadToday();
+
+    chooseDate('2026-11-20');
+
+    expect(pageElement.querySelector('.updating-status')?.getAttribute('role')).toBe('status');
+    expect(textOf('.updating-status')).toBe('Updating…');
+    answerRequest(expectStatisticsRequest(), { ...busyDay, date: '2026-11-20' });
+  });
+
+  it('clears the Updating text when the day has loaded', () => {
+    loadToday();
+    chooseDate('2026-11-20');
+
+    answerRequest(expectStatisticsRequest(), { ...busyDay, date: '2026-11-20' });
+
+    expect(textOf('.updating-status')).toBe('');
+  });
+
+  it('keeps the tiles at full contrast while a new day loads', () => {
+    loadToday();
+
+    chooseDate('2026-11-20');
+
+    expect(pageElement.querySelector('.statistic-tiles')?.getAttribute('aria-busy')).toBe('true');
+    expect(pageElement.querySelector('.is-refreshing')).toBeNull();
+    answerRequest(expectStatisticsRequest(), { ...busyDay, date: '2026-11-20' });
   });
 
   it('shows served, no-show, cancelled and average wait', () => {
@@ -192,6 +230,28 @@ describe('DailyStatisticsPage', () => {
     answerRequest(newerRequest, { ...busyDay, date: '2026-11-21' });
   });
 
+  it('sends no request while the year is incomplete', () => {
+    loadToday();
+
+    chooseDate('0002-11-20');
+    chooseDate('0020-11-20');
+    chooseDate('0202-11-20');
+
+    expectNoStatisticsRequest();
+    chooseDate('2026-11-20');
+    answerRequest(expectStatisticsRequest(), { ...busyDay, date: '2026-11-20' });
+  });
+
+  it('sends no request for a date after the server today', () => {
+    loadToday();
+
+    chooseDate('2026-11-30');
+
+    expectNoStatisticsRequest();
+    chooseDate(SERVER_TODAY);
+    answerRequest(expectStatisticsRequest(), busyDay);
+  });
+
   it('sends no request when the date field is cleared', () => {
     loadToday();
 
@@ -214,7 +274,7 @@ describe('DailyStatisticsPage', () => {
   });
 
   it('shows the server message when the date is not valid', () => {
-    loadToday();
+    failRequest(expectStatisticsRequest(), 500);
 
     chooseDate('2026-11-30');
     failRequest(expectStatisticsRequest(), 400, 'The date cannot be in the future.');

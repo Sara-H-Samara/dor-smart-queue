@@ -1,0 +1,41 @@
+@mixin link-tap-target {
+  @media (pointer: coarse) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+}
+
+:host {
+  --page-width: var(--page-width-admin);
+
+  display: block;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.admin-main {
+  width: 100%;
+  max-width: var(--page-width);
+  margin: 0 auto;
+  padding: var(--space-5) var(--page-gutter) var(--space-7);
+
+  @media (min-width: 48rem) {
+    padding-top: var(--space-6);
+  }
+}
+
+.lede {
+  max-width: 46ch;
+  margin: 0 0 var(--space-6);
+  color: var(--color-text-muted);
+  text-wrap: pretty;
+}
+
+.back-link {
+  display: inline-block;
+  margin-bottom: var(--space-4);
+  color: var(--color-link);
+
+  @include link-tap-target;
+}

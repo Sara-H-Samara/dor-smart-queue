@@ -12,7 +12,10 @@ import { AuthService } from '../../../core/services/auth.service';
 import { ChosenCounterStorage } from '../../../core/services/chosen-counter-storage';
 import { StaffCounterService } from '../../../core/services/staff-counter.service';
 import { StaffDeskService } from '../../../core/services/staff-desk.service';
-import { installDialogSupport } from '../../../testing/dialog-support';
+import {
+  installDialogSupport,
+  installDialogSupportThatFocusesFirstControl,
+} from '../../../testing/dialog-support';
 import { FakeLiveUpdateService } from '../../../testing/fake-live-update-service';
 import { failingRequestWithMessage, failingRequestWithStatus } from '../../../testing/http-failure';
 import { StaffDeskPage } from './staff-desk-page';
@@ -770,6 +773,44 @@ describe('StaffDeskPage', () => {
       fakeLiveUpdateService.liveUpdateWatch.requestRefresh();
 
       expect(fetchWaitingList).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('focus in the counter picker', () => {
+    let attachedPageElement: HTMLElement | null = null;
+
+    beforeAll(() => installDialogSupportThatFocusesFirstControl());
+
+    afterAll(() => installDialogSupport());
+
+    afterEach(() => {
+      attachedPageElement?.remove();
+      attachedPageElement = null;
+    });
+
+    async function createPageInDocument(): Promise<ComponentFixture<StaffDeskPage>> {
+      const fixture = await createPage();
+      attachedPageElement = pageElement(fixture);
+      document.body.appendChild(attachedPageElement);
+      return fixture;
+    }
+
+    it('puts focus on the first counter when the picker opens', async () => {
+      const fixture = await createPageInDocument();
+
+      await clickAndSettle(fixture, buttonWithText(fixture, 'Change counter'));
+
+      expect(document.activeElement?.textContent).toContain('Counter 2');
+    });
+
+    it('keeps focus inside the counter picker while the counter list reloads', async () => {
+      const fixture = await createPageInDocument();
+      listAvailableCounters.mockReturnValue(new Subject<AvailableCounter[]>());
+
+      await clickAndSettle(fixture, buttonWithText(fixture, 'Change counter'));
+
+      const counterPicker = pageElement(fixture).querySelector('dialog')!;
+      expect(counterPicker.contains(document.activeElement)).toBe(true);
     });
   });
 

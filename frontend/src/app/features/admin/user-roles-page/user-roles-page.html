@@ -2,13 +2,14 @@
   <app-page-header [showSignOut]="true" (signOutRequested)="signOut()" />
 
   <main class="admin-main">
-    <a class="back-link" routerLink="/admin">← Services and counters</a>
+    <a class="back-link" routerLink="/admin">← Admin</a>
     <h1>Users</h1>
     <p class="lede">See every account and change its role.</p>
 
     <div class="field search-field">
       <label for="user-search">Search by name or email</label>
       <input
+        #searchInput
         id="user-search"
         type="search"
         maxlength="100"
