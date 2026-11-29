@@ -105,20 +105,34 @@ public class StaffDeskServiceImpl implements StaffDeskService {
                 ticketId, TicketStatus.NO_SHOW, "Only a called ticket can be marked as no-show.");
     }
 
+    @Override
+    @Transactional
+    public boolean markTicketNoShowIfStillCalled(Long ticketId) {
+        return ticketRepository.findByIdWithWriteLock(ticketId)
+                .flatMap(lockedTicket -> changeStatusIfCalled(lockedTicket, TicketStatus.NO_SHOW))
+                .isPresent();
+    }
+
     private CalledTicketResponse changeStatusOfCalledTicket(
             Long ticketId, TicketStatus newStatus, String rejectionMessage) {
-        Ticket ticket = ticketRepository.findByIdWithWriteLock(ticketId)
+        Ticket lockedTicket = ticketRepository.findByIdWithWriteLock(ticketId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Ticket not found."));
-        if (!ticket.getStatus().canChangeTo(newStatus)) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, rejectionMessage);
-        }
-        ticket.setStatus(newStatus);
-        if (newStatus == TicketStatus.DONE) {
-            ticket.setFinishedAt(LocalDateTime.now());
-        }
-        Ticket changedTicket = ticketRepository.save(ticket);
-        queueChangeAnnouncer.announceTicketChanged();
+        Ticket changedTicket = changeStatusIfCalled(lockedTicket, newStatus)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.CONFLICT, rejectionMessage));
         return CalledTicketResponse.from(changedTicket);
+    }
+
+    private Optional<Ticket> changeStatusIfCalled(Ticket lockedTicket, TicketStatus newStatus) {
+        if (!lockedTicket.getStatus().canChangeTo(newStatus)) {
+            return Optional.empty();
+        }
+        lockedTicket.setStatus(newStatus);
+        if (newStatus == TicketStatus.DONE) {
+            lockedTicket.setFinishedAt(LocalDateTime.now());
+        }
+        Ticket changedTicket = ticketRepository.save(lockedTicket);
+        queueChangeAnnouncer.announceTicketChanged();
+        return Optional.of(changedTicket);
     }
 
     private ResponseStatusException counterNotFound() {

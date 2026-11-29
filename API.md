@@ -58,6 +58,21 @@ A body that is not valid JSON returns `400` with the message `The request body i
 | `CALLED` | `DONE`, `NO_SHOW` |
 | `DONE`, `NO_SHOW`, `CANCELLED` | nothing |
 
+### Automatic no-show
+
+A called ticket becomes `NO_SHOW` by itself when the student does not come. The server checks every 10 seconds for tickets that are still `CALLED` and were called more than 2 minutes ago, and marks them `NO_SHOW`. A ticket called exactly 2 minutes ago is not marked yet. The change is the same as when staff press No-show: the counter is free for Call next, `finishedAt` stays empty, and a `ticket-changed` event is sent after the change is saved.
+
+If staff press Done or No-show at the same moment as the check, only one of them wins. Staff get `409` when the check was first. The check skips a ticket that staff finished first.
+
+The check has no date limit. The first check after the server starts or after a deploy turns every ticket that is still `CALLED` and was called more than 2 minutes ago into `NO_SHOW`. This includes tickets of earlier days, and students who were served while the server was down but were not marked done.
+
+| Property | Default | Meaning |
+|---|---|---|
+| `dor.auto-no-show.timeout-seconds` | `120` | Seconds after the call before a ticket becomes `NO_SHOW`. At least 1. |
+| `dor.auto-no-show.check-interval-seconds` | `10` | Seconds between two checks. At least 1. |
+
+The server does not start when a property is not valid. A student becomes a no-show between the timeout and the timeout plus the check interval after the call.
+
 A ticket code is the service code, a dash and the number with three digits, for example `A-007`. Numbers start again each day, per service.
 
 ## Endpoints
@@ -387,13 +402,13 @@ Errors: `404` `Counter not found.`
 
 No body. Response `200`: the same body as call-next, with `"status": "DONE"`.
 
-Errors: `404` `Ticket not found.`, `409` `Only a called ticket can be marked done.`
+Errors: `404` `Ticket not found.`, `409` `Only a called ticket can be marked done.` The `409` also comes when the ticket already became `NO_SHOW` automatically (see [Automatic no-show](#automatic-no-show)).
 
 ### POST /api/tickets/{ticketId}/no-show
 
 No body. Response `200`: the same body as call-next, with `"status": "NO_SHOW"`.
 
-Errors: `404` `Ticket not found.`, `409` `Only a called ticket can be marked as no-show.`
+Errors: `404` `Ticket not found.`, `409` `Only a called ticket can be marked as no-show.` The `409` also comes when the ticket already became `NO_SHOW` automatically (see [Automatic no-show](#automatic-no-show)).
 
 ## Admin endpoints
 
@@ -629,7 +644,7 @@ The token is checked only when the stream opens. A stream that is already open s
 | Event | When it is sent | Sent to |
 |---|---|---|
 | `ready` | Right after the stream opens | The screen that connected |
-| `ticket-changed` | After a ticket was taken, cancelled, called, marked done or marked no-show | Public, student and staff streams |
+| `ticket-changed` | After a ticket was taken, cancelled, called, marked done or marked no-show (by staff or automatically) | Public, student and staff streams |
 | `configuration-changed` | After an admin created, renamed, turned on or turned off a service, or created, changed, turned on or turned off a counter | All four streams |
 
 Every event has the data `{}`. An event only says that something changed. It has no names, ticket codes or numbers, and it does not say which ticket or service changed.
@@ -652,14 +667,14 @@ After `ready` and after every event, the screen asks for the data it needs with 
 |---|---|
 | Waiting screen | `GET /api/public/queue-status` |
 | Student ticket | `GET /api/tickets/me` while the student has a ticket, and `GET /api/services` after any event while the student has no ticket |
-| Staff desk | `GET /api/counters/{counterId}/waiting` |
+| Staff desk | `GET /api/counters/{counterId}/current` and `GET /api/counters/{counterId}/waiting`, only while no staff action is running |
 | Admin | `GET /api/admin/services` and `GET /api/admin/counters` |
 
 The screen must ask again after every `ready`. Events that came while the screen was not connected are not sent again.
 
 ### When events are sent
 
-An event is sent only after the change is saved in the database. A request that fails sends nothing. This includes `400`, `404` and `409` answers, and `call-next` when nobody is waiting (`204`). A role change (`PATCH /api/admin/users/{id}/role`) never sends an event.
+An event is sent only after the change is saved in the database. This is also true for an automatic no-show. A request that fails sends nothing. This includes `400`, `404` and `409` answers, and `call-next` when nobody is waiting (`204`). A role change (`PATCH /api/admin/users/{id}/role`) never sends an event.
 
 ### How long a stream stays open
 

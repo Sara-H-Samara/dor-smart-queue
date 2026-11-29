@@ -10,6 +10,7 @@ import com.sara.backend.repositories.CounterRepository;
 import com.sara.backend.repositories.ServiceTypeRepository;
 import com.sara.backend.repositories.TicketRepository;
 import com.sara.backend.repositories.UserRepository;
+import com.sara.backend.services.AutoNoShowService;
 import com.sara.backend.support.TicketTestHelper;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -23,6 +24,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -64,6 +66,9 @@ class StaffDeskConcurrencyTest {
 
     @Autowired
     private DataSeeder dataSeeder;
+
+    @Autowired
+    private AutoNoShowService autoNoShowService;
 
     private TicketTestHelper testHelper;
     private ServiceType registration;
@@ -203,5 +208,54 @@ class StaffDeskConcurrencyTest {
             assertEquals(List.of(OK, CONFLICT), statusesOf(responses));
             assertEquals(TicketStatus.DONE, ticketRepository.findById(called.getId()).orElseThrow().getStatus());
         }
+    }
+
+    @Test
+    @DisplayName("Staff pressing Done while the job marks a no-show leaves exactly one winner")
+    void markDoneAndMarkExpired_atOnceOnSameTicket_endWithOneWinner() throws Exception {
+        for (int round = 0; round < ROUNDS; round++) {
+            ticketRepository.deleteAll();
+            Ticket expired = createTicketCalledThreeMinutesAgo();
+            Callable<Integer> markDoneStatus =
+                    () -> testHelper.markDone(staffToken, expired.getId()).andReturn().getResponse().getStatus();
+
+            List<Integer> results = runAtTheSameTime(List.of(markDoneStatus, markExpiredTicketsRequest()));
+
+            int markDoneHttpStatus = results.get(0);
+            int markedByJobCount = results.get(1);
+            TicketStatus finalStatus = ticketRepository.findById(expired.getId()).orElseThrow().getStatus();
+            if (markDoneHttpStatus == OK) {
+                assertEquals(0, markedByJobCount);
+                assertEquals(TicketStatus.DONE, finalStatus);
+            } else {
+                assertEquals(CONFLICT, markDoneHttpStatus);
+                assertEquals(1, markedByJobCount);
+                assertEquals(TicketStatus.NO_SHOW, finalStatus);
+            }
+        }
+    }
+
+    @Test
+    @DisplayName("Two job runs at the same time mark an expired ticket only once")
+    void markExpired_twiceAtOnce_marksTicketOnce() throws Exception {
+        for (int round = 0; round < ROUNDS; round++) {
+            ticketRepository.deleteAll();
+            Ticket expired = createTicketCalledThreeMinutesAgo();
+
+            List<Integer> markedCounts = runAtTheSameTime(
+                    List.of(markExpiredTicketsRequest(), markExpiredTicketsRequest()));
+
+            assertEquals(1, markedCounts.get(0) + markedCounts.get(1));
+            assertEquals(TicketStatus.NO_SHOW, ticketRepository.findById(expired.getId()).orElseThrow().getStatus());
+        }
+    }
+
+    private Ticket createTicketCalledThreeMinutesAgo() {
+        return testHelper.createCalledTicketCalledAtForRegisteredStudent(
+                "a@example.com", registration, 1, deskOne, LocalDateTime.now().minusMinutes(3));
+    }
+
+    private Callable<Integer> markExpiredTicketsRequest() {
+        return () -> autoNoShowService.markExpiredCalledTicketsNoShow(LocalDateTime.now());
     }
 }
