@@ -14,7 +14,13 @@
     <button #cancelButton class="btn btn-quiet btn-sm" type="button" (click)="cancel()">
       Cancel
     </button>
-    <button class="btn btn-sm confirm-button" type="button" (click)="confirm()">
+    <button
+      class="btn btn-sm confirm-button"
+      [class.btn-secondary]="!makesAdmin()"
+      [class.btn-destructive]="!makesAdmin()"
+      type="button"
+      (click)="confirm()"
+    >
       {{ confirmLabel() }}
     </button>
   </div>

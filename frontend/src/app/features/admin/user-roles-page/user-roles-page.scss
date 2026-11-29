@@ -1,33 +1,6 @@
 @use '../../../shared/styles/list-group';
 @use '../../../shared/styles/empty-state';
-
-:host {
-  --page-width: var(--page-width-admin);
-
-  display: block;
-  min-height: 100vh;
-  min-height: 100dvh;
-}
-
-.admin-main {
-  width: 100%;
-  max-width: var(--page-width);
-  margin: 0 auto;
-  padding: var(--space-5) var(--page-gutter) var(--space-7);
-}
-
-.back-link {
-  display: inline-block;
-  margin-bottom: var(--space-4);
-  color: var(--color-link);
-}
-
-.lede {
-  max-width: 46ch;
-  margin: 0 0 var(--space-6);
-  color: var(--color-text-muted);
-  text-wrap: pretty;
-}
+@use '../../../shared/styles/admin-page';
 
 .search-field {
   max-width: 28rem;
@@ -96,11 +69,5 @@
 @media (max-width: 47.99rem) {
   .column-headings {
     display: none;
-  }
-}
-
-@media (min-width: 48rem) {
-  .admin-main {
-    padding-top: var(--space-6);
   }
 }

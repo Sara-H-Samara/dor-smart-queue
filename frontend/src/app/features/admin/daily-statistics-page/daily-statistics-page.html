@@ -2,7 +2,7 @@
   <app-page-header [showSignOut]="true" (signOutRequested)="signOut()" />
 
   <main class="admin-main">
-    <a class="back-link" routerLink="/admin">← Services and counters</a>
+    <a class="back-link" routerLink="/admin">← Admin</a>
     <h1>Daily statistics</h1>
     <p class="lede">How the queue went on one day.</p>
 
@@ -19,6 +19,7 @@
       <button class="btn btn-quiet btn-sm today-button" type="button" (click)="showToday()">
         Today
       </button>
+      <p class="updating-status" role="status">{{ isUpdating() ? 'Updating…' : '' }}</p>
     </div>
 
     @if (loadErrorMessage(); as message) {
@@ -30,17 +31,13 @@
       </div>
     } @else if (statistics(); as dayStatistics) {
       @if (dayHasNoTickets()) {
-        <div class="empty-state" [class.is-refreshing]="isLoading()">
+        <div class="empty-state">
           <p class="empty-state-title">
             No tickets on {{ dayStatistics.date | date: 'EEEE d MMMM y' }}.
           </p>
         </div>
       } @else {
-        <dl
-          class="statistic-tiles"
-          [class.is-refreshing]="isLoading()"
-          [attr.aria-busy]="isLoading()"
-        >
+        <dl class="statistic-tiles" [attr.aria-busy]="isLoading()">
           <div class="statistic-tile served-tile">
             <dt>Served</dt>
             <dd>{{ dayStatistics.servedCount }}</dd>

@@ -11,6 +11,7 @@
     </span>
   } @else {
     <select
+      #roleSelect
       class="role-select"
       [disabled]="isBusy()"
       [attr.aria-label]="'Change role for ' + user().fullName"

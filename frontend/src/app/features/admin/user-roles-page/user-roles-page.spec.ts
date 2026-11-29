@@ -169,6 +169,14 @@ describe('UserRolesPage', () => {
     expectNoListRequest();
   });
 
+  it('shows a back link to the admin page', () => {
+    loadFirstPage([ann]);
+
+    const backLink = pageElement.querySelector<HTMLAnchorElement>('a.back-link')!;
+    expect(backLink.textContent?.trim()).toBe('← Admin');
+    expect(backLink.getAttribute('href')).toBe('/admin');
+  });
+
   it('shows a loading notice while the first page loads', () => {
     expect(textOf('.notice')).toBe('Loading users…');
 
@@ -419,6 +427,80 @@ describe('UserRolesPage', () => {
     expect(selectOf(ann).value).toBe('STUDENT');
     expect(selectOf(ann).disabled).toBe(false);
     expect(chipTexts()).toEqual(['Student']);
+  });
+
+  describe('focus after a role change', () => {
+    beforeEach(() => document.body.appendChild(pageElement));
+
+    afterEach(() => pageElement.remove());
+
+    function searchInput(): HTMLInputElement {
+      return pageElement.querySelector<HTMLInputElement>('#user-search')!;
+    }
+
+    it('returns focus to the role select of that user when the confirmation is cancelled', () => {
+      loadFirstPage([ann, carl]);
+      chooseRole(ann, 'ADMIN');
+
+      confirmationButton('Cancel').click();
+      fixture.detectChanges();
+
+      expect(document.activeElement).toBe(selectOf(ann));
+    });
+
+    it('returns focus to the role select once a confirmed change is saved', () => {
+      loadFirstPage([ann, carl]);
+      chooseRole(ann, 'ADMIN');
+      confirmationButton('Make admin').click();
+      fixture.detectChanges();
+      expect(document.activeElement).not.toBe(selectOf(ann));
+
+      expectRoleRequest(ann).flush({ ...ann, role: 'ADMIN' });
+      fixture.detectChanges();
+
+      expect(document.activeElement).toBe(selectOf(ann));
+    });
+
+    it('returns focus to the role select after a direct change when the browser dropped it', () => {
+      loadFirstPage([ann, carl]);
+      const annSelect = selectOf(ann);
+      annSelect.focus();
+      annSelect.value = 'STAFF';
+      annSelect.dispatchEvent(new Event('change'));
+      annSelect.blur();
+      fixture.detectChanges();
+      expect(document.activeElement).toBe(document.body);
+
+      expectRoleRequest(ann).flush({ ...ann, role: 'STAFF' });
+      fixture.detectChanges();
+
+      expect(document.activeElement).toBe(selectOf(ann));
+    });
+
+    it('does not move focus when the user has focused another element meanwhile', () => {
+      loadFirstPage([ann, carl]);
+      chooseRole(ann, 'STAFF');
+      searchInput().focus();
+
+      expectRoleRequest(ann).flush({ ...ann, role: 'STAFF' });
+      fixture.detectChanges();
+
+      expect(document.activeElement).toBe(searchInput());
+    });
+
+    it('returns focus to the search field when the user no longer exists', () => {
+      loadFirstPage([ann, carl]);
+      chooseRole(ann, 'ADMIN');
+      confirmationButton('Make admin').click();
+      fixture.detectChanges();
+
+      expectRoleRequest(ann).flush(null, { status: 404, statusText: 'Not Found' });
+      fixture.detectChanges();
+      expectListRequest().flush(pageOf([carl]));
+      fixture.detectChanges();
+
+      expect(document.activeElement).toBe(searchInput());
+    });
   });
 
   it('updates the row from the server answer without loading the list again', () => {

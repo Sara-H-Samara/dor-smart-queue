@@ -311,6 +311,10 @@ textarea {
   }
 }
 
+.btn-destructive {
+  color: var(--color-danger);
+}
+
 .btn-quiet {
   width: auto;
   padding: 0 var(--space-3);

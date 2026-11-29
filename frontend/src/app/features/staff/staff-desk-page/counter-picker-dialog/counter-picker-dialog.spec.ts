@@ -86,14 +86,24 @@ describe('CounterPickerDialog', () => {
     expect(counterButtons().length).toBe(0);
   });
 
-  it('shows loading and no counter list while loading', () => {
-    fixture.componentRef.setInput('counters', [counterTwo]);
+  it('shows loading while the first counter list loads', () => {
+    fixture.componentRef.setInput('counters', []);
     fixture.componentRef.setInput('isLoading', true);
 
     fixture.detectChanges();
 
     expect(pickerElement.querySelector('.notice')?.textContent?.trim()).toBe('Loading…');
-    expect(counterButtons().length).toBe(0);
+    expect(pickerElement.querySelector('.empty-state')).toBeNull();
+  });
+
+  it('keeps the counter list while the counter list reloads', () => {
+    fixture.componentRef.setInput('counters', [counterTwo]);
+    fixture.componentRef.setInput('isLoading', true);
+
+    fixture.detectChanges();
+
+    expect(pickerElement.querySelector('.notice')).toBeNull();
+    expect(counterButtons().length).toBe(1);
   });
 
   it('shows the failure alert without the empty state', () => {

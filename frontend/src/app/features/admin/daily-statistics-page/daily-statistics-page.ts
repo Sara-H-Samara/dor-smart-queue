@@ -11,6 +11,7 @@ import { AuthService } from '../../../core/services/auth.service';
 import { DailyStatisticsService } from '../../../core/services/daily-statistics.service';
 import { PageHeader } from '../../../shared/page-header/page-header';
 import { NO_DURATION_TEXT, formatDurationText } from './duration-text';
+import { isLoadableDate } from './loadable-date';
 import { statisticsLoadErrorMessage } from './statistics-load-errors';
 
 @Component({
@@ -36,6 +37,7 @@ export class DailyStatisticsPage {
   protected readonly averageWaitText = computed(() =>
     formatDurationText(this.statistics()?.averageWaitSeconds ?? null),
   );
+  protected readonly isUpdating = computed(() => this.isLoading() && this.statistics() !== null);
   protected readonly hasAverageWait = computed(() => this.averageWaitText() !== NO_DURATION_TEXT);
   protected readonly dayHasNoTickets = computed(() => {
     const statistics = this.statistics();
@@ -91,7 +93,7 @@ export class DailyStatisticsPage {
   private loadChosenDate(): void {
     this.dateControl.valueChanges
       .pipe(
-        filter((chosenDate) => chosenDate !== ''),
+        filter((chosenDate) => isLoadableDate(chosenDate, this.serverToday())),
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe((chosenDate) => this.requestLoad(chosenDate));

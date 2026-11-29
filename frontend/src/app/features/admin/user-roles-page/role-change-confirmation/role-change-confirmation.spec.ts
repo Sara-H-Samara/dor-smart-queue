@@ -85,6 +85,20 @@ describe('RoleChangeConfirmation', () => {
     expect(buttons()[1].textContent?.trim()).toBe('Remove admin rights');
   });
 
+  it('styles the remove admin rights button as destructive', () => {
+    openWith(removeBobAdmin);
+
+    expect(buttons()[1].classList).toContain('btn-secondary');
+    expect(buttons()[1].classList).toContain('btn-destructive');
+  });
+
+  it('keeps the make admin button as the primary button', () => {
+    openWith(makeAnnAdmin);
+
+    expect(buttons()[1].classList).not.toContain('btn-secondary');
+    expect(buttons()[1].classList).not.toContain('btn-destructive');
+  });
+
   it('puts the focus on cancel when it opens', () => {
     openWith(makeAnnAdmin);
 

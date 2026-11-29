@@ -1,4 +1,14 @@
-import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  ElementRef,
+  afterRenderEffect,
+  computed,
+  inject,
+  signal,
+  viewChild,
+  viewChildren,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
@@ -23,6 +33,7 @@ import {
   PendingRoleChange,
   RoleChangeConfirmation,
 } from './role-change-confirmation/role-change-confirmation';
+import { isFocusLost } from './lost-focus';
 import { roleChangeErrorMessage, userListErrorMessage } from './role-change-errors';
 import { ROLE_LABELS, needsConfirmation } from './role-labels';
 import { UserRoleRow } from './user-role-row/user-role-row';
@@ -53,6 +64,9 @@ export class UserRolesPage {
   private readonly destroyRef = inject(DestroyRef);
   private readonly loadRequests = new Subject<UserListQuery>();
   private readonly roleChangeTarget = signal<RoleChangeTarget | null>(null);
+  private readonly userIdAwaitingFocus = signal<number | null>(null);
+  private readonly roleRows = viewChildren(UserRoleRow);
+  private readonly searchInput = viewChild.required<ElementRef<HTMLInputElement>>('searchInput');
   private currentSearch = '';
 
   protected readonly searchControl = new FormControl('', { nonNullable: true });
@@ -89,6 +103,7 @@ export class UserRolesPage {
     this.loadUsersOnRequest();
     this.searchAfterTyping();
     this.requestLoad(0);
+    afterRenderEffect(() => this.returnFocusToRoleSelect());
   }
 
   protected goToPreviousPage(): void {
@@ -121,6 +136,7 @@ export class UserRolesPage {
       return;
     }
     this.clearMessages();
+    this.userIdAwaitingFocus.set(user.id);
     if (needsConfirmation(user.role, newRole)) {
       this.roleChangeTarget.set({ user, newRole });
       return;
@@ -229,6 +245,23 @@ export class UserRolesPage {
     this.changeErrorMessage.set(roleChangeErrorMessage(error));
     if (isHttpStatus(error, NOT_FOUND_STATUS)) {
       this.requestLoad(this.currentPage());
+    }
+  }
+
+  private returnFocusToRoleSelect(): void {
+    const userId = this.userIdAwaitingFocus();
+    if (userId === null || this.rowsAreBusy()) {
+      return;
+    }
+    this.userIdAwaitingFocus.set(null);
+    if (!isFocusLost()) {
+      return;
+    }
+    const roleRow = this.roleRows().find((row) => row.user().id === userId);
+    if (roleRow) {
+      roleRow.focusRoleSelect();
+    } else {
+      this.searchInput().nativeElement.focus();
     }
   }
 

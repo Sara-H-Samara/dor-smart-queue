@@ -1,4 +1,4 @@
-import { Component, input, output } from '@angular/core';
+import { Component, ElementRef, input, output, viewChild } from '@angular/core';
 
 import { UserRole, UserRow } from '../../../../core/models/user-role.model';
 import { ROLE_LABELS } from '../role-labels';
@@ -16,6 +16,12 @@ export class UserRoleRow {
 
   protected readonly roleLabels = ROLE_LABELS;
   protected readonly roles = Object.keys(ROLE_LABELS) as UserRole[];
+
+  private readonly roleSelect = viewChild<ElementRef<HTMLSelectElement>>('roleSelect');
+
+  focusRoleSelect(): void {
+    this.roleSelect()?.nativeElement.focus();
+  }
 
   protected onRoleSelected(event: Event): void {
     const roleSelect = event.target as HTMLSelectElement;
