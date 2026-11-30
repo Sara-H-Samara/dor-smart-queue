@@ -7,7 +7,6 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.ArrayList;
-import java.util.Base64;
 import java.util.List;
 import java.util.Optional;
 
@@ -26,10 +25,10 @@ public class PushKeyValidator {
 
     public void rejectInvalidKeys(PushSubscriptionKeysRequest keys) {
         List<String> invalidFieldNames = new ArrayList<>();
-        if (!isUncompressedP256Key(decodeBase64Url(keys.p256dh()))) {
+        if (!isUncompressedP256Key(Base64UrlDecoder.decode(keys.p256dh()))) {
             invalidFieldNames.add("keys.p256dh");
         }
-        if (!isAuthSecret(decodeBase64Url(keys.auth()))) {
+        if (!isAuthSecret(Base64UrlDecoder.decode(keys.auth()))) {
             invalidFieldNames.add("keys.auth");
         }
         if (!invalidFieldNames.isEmpty()) {
@@ -47,13 +46,5 @@ public class PushKeyValidator {
 
     private boolean isAuthSecret(Optional<byte[]> decodedSecret) {
         return decodedSecret.filter(secretBytes -> secretBytes.length == AUTH_SECRET_BYTES).isPresent();
-    }
-
-    private Optional<byte[]> decodeBase64Url(String encodedValue) {
-        try {
-            return Optional.of(Base64.getUrlDecoder().decode(encodedValue));
-        } catch (IllegalArgumentException notBase64Url) {
-            return Optional.empty();
-        }
     }
 }

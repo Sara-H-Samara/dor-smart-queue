@@ -34,7 +34,7 @@ public class PushEndpointPolicy {
         }
     }
 
-    private boolean isAllowed(String endpoint) {
+    public boolean isAllowed(String endpoint) {
         if (endpoint == null || endpoint.length() > LONGEST_ENDPOINT) {
             return false;
         }

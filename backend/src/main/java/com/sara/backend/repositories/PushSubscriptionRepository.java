@@ -1,12 +1,14 @@
 package com.sara.backend.repositories;
 
 import com.sara.backend.entities.PushSubscription;
+import com.sara.backend.notifications.push.PushTarget;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 public interface PushSubscriptionRepository extends JpaRepository<PushSubscription, Long> {
 
@@ -40,4 +42,19 @@ public interface PushSubscriptionRepository extends JpaRepository<PushSubscripti
     int deleteByUserId(@Param("userId") Long userId);
 
     long countByUserId(Long userId);
+
+    @Query("select new com.sara.backend.notifications.push.PushTarget("
+            + "s.id, s.endpoint, s.p256dhKey, s.authKey, s.registeredAt)"
+            + " from PushSubscription s where s.user.id = :userId order by s.id")
+    List<PushTarget> findTargetsByUserId(@Param("userId") Long userId);
+
+    @Modifying
+    @Query("update PushSubscription s set s.lastSuccessAt = :deliveredAt where s.id = :subscriptionId")
+    int updateLastSuccessAt(
+            @Param("subscriptionId") Long subscriptionId, @Param("deliveredAt") LocalDateTime deliveredAt);
+
+    @Modifying
+    @Query("delete from PushSubscription s where s.id = :subscriptionId and s.registeredAt = :registeredAt")
+    int deleteByIdAndRegisteredAt(
+            @Param("subscriptionId") Long subscriptionId, @Param("registeredAt") LocalDateTime registeredAt);
 }
