@@ -21,6 +21,8 @@ import org.springframework.test.web.servlet.ResultActions;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.Arrays;
+import java.util.Base64;
 
 import static org.hamcrest.Matchers.both;
 import static org.hamcrest.Matchers.greaterThan;
@@ -34,9 +36,26 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 public class TicketTestHelper {
 
     public static final int DEFAULT_NO_SHOW_TIMEOUT_SECONDS = 120;
+    public static final String VALID_P256DH_KEY = encodeBase64Url(uncompressedP256PointBytes());
+    public static final String VALID_AUTH_SECRET = encodeBase64Url(new byte[16]);
 
     private static final String STUDENT_PASSWORD = "secret123";
     private static final int REQUEST_TIME_ALLOWANCE_MILLISECONDS = 5_000;
+
+    public static String fcmEndpoint(String deviceToken) {
+        return "https://fcm.googleapis.com/fcm/send/" + deviceToken;
+    }
+
+    public static String encodeBase64Url(byte[] bytes) {
+        return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
+    }
+
+    private static byte[] uncompressedP256PointBytes() {
+        byte[] pointBytes = new byte[65];
+        Arrays.fill(pointBytes, (byte) 1);
+        pointBytes[0] = 0x04;
+        return pointBytes;
+    }
 
     public static Matcher<Integer> millisecondsUntilNoShowWhenCalledSecondsAgo(int secondsSinceCall) {
         int millisecondsLeftWithoutRequestTime = (DEFAULT_NO_SHOW_TIMEOUT_SECONDS - secondsSinceCall) * 1_000;
@@ -306,5 +325,31 @@ public class TicketTestHelper {
                 .header("Authorization", "Bearer " + adminToken)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"active\":%s}".formatted(active)));
+    }
+
+    public ResultActions subscribeToPush(String token, String endpoint) throws Exception {
+        return subscribeToPushWithKeys(token, endpoint, VALID_P256DH_KEY, VALID_AUTH_SECRET);
+    }
+
+    public ResultActions subscribeToPushWithKeys(String token, String endpoint, String p256dhKey, String authSecret)
+            throws Exception {
+        return sendPushRequest(token, "/api/push/subscriptions", """
+                {"endpoint":"%s","keys":{"p256dh":"%s","auth":"%s"}}
+                """.formatted(endpoint, p256dhKey, authSecret));
+    }
+
+    public ResultActions sendPushSubscriptionBody(String token, String body) throws Exception {
+        return sendPushRequest(token, "/api/push/subscriptions", body);
+    }
+
+    public ResultActions unsubscribeFromPush(String token, String endpoint) throws Exception {
+        return sendPushRequest(token, "/api/push/subscriptions/remove", "{\"endpoint\":\"%s\"}".formatted(endpoint));
+    }
+
+    private ResultActions sendPushRequest(String token, String path, String body) throws Exception {
+        return mockMvc.perform(post(path)
+                .header("Authorization", "Bearer " + token)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(body));
     }
 }
