@@ -16,9 +16,19 @@ export class TicketCard {
   readonly ticket = input.required<ActiveTicket>();
   readonly isLeaving = input(false);
   readonly leaveQueueRequested = output<void>();
+  readonly newTicketRequested = output<void>();
 
   protected readonly isCalled = computed(() => this.ticket().status === 'CALLED');
-  protected readonly stateLabel = computed(() => (this.isCalled() ? 'Called' : 'Waiting'));
+  protected readonly isMissed = computed(() => this.ticket().status === 'NO_SHOW');
+  protected readonly stateLabel = computed(() => {
+    if (this.isMissed()) {
+      return 'Missed';
+    }
+    return this.isCalled() ? 'Called' : 'Waiting';
+  });
+  protected readonly missedTurnAnnouncement = computed(() =>
+    this.isMissed() ? 'You missed your turn. Your time at the counter ended.' : '',
+  );
   protected readonly hasNoOpenCounter = computed(
     () => this.ticket().status === 'WAITING' && !this.ticket().hasOpenCounter,
   );

@@ -173,6 +173,13 @@ public class TicketTestHelper {
         return ticketRepository.save(ticket);
     }
 
+    public Ticket createNoShowTicketCalledAtForRegisteredStudent(
+            String email, ServiceType service, int number, Counter counter, LocalDateTime calledAt) {
+        Ticket ticket = createCalledTicketCalledAtForRegisteredStudent(email, service, number, counter, calledAt);
+        ticket.setStatus(TicketStatus.NO_SHOW);
+        return ticketRepository.save(ticket);
+    }
+
     public Ticket createFinishedTicketForRegisteredStudent(
             String email, ServiceType service, int number, Counter counter, Duration serviceDuration) {
         LocalDateTime finishedAt = LocalDateTime.now();

@@ -31,6 +31,22 @@ const waitingTicket: ActiveTicket = {
   noShowDeadline: null,
 };
 
+const calledTicket: ActiveTicket = {
+  ...waitingTicket,
+  status: 'CALLED',
+  position: null,
+  peopleAhead: null,
+  estimatedWaitMinutes: null,
+  counterName: 'Counter 2',
+};
+
+const missedTicket: ActiveTicket = {
+  ...calledTicket,
+  status: 'NO_SHOW',
+  counterName: null,
+  hasOpenCounter: false,
+};
+
 const openService: ActiveService = {
   id: 1,
   name: 'Registration',
@@ -475,7 +491,7 @@ describe('StudentTicketPage', () => {
       requestRefresh(fixture);
 
       expect(pageElement(fixture).textContent).toContain('Your turn');
-      expect(pageElement(fixture).querySelector('[role="status"]')).toBeNull();
+      expect(pageElement(fixture).querySelector('.notice')).toBeNull();
       expect(fetchMyActiveTicket).toHaveBeenCalledTimes(2);
     });
 
@@ -606,6 +622,86 @@ describe('StudentTicketPage', () => {
       fakeLiveUpdateService.liveUpdateWatch.requestRefresh();
 
       expect(fetchMyActiveTicket).toHaveBeenCalledTimes(1);
+    });
+
+    it('liveUpdate_whenCalledTicketBecomesNoShow_showsMissedCard', () => {
+      fetchMyActiveTicket.mockReturnValueOnce(of(calledTicket));
+      fetchMyActiveTicket.mockReturnValueOnce(of(missedTicket));
+      const fixture = createPage();
+
+      requestRefresh(fixture);
+
+      const page = pageElement(fixture);
+      expect(page.querySelector('.state-chip')?.textContent?.trim()).toBe('Missed');
+      expect(page.querySelector('.ticket-status')?.textContent).toContain('You missed your turn');
+      expect(buttonWithText(fixture, 'Get a new ticket')).toBeDefined();
+      expect(page.querySelector('.notice')).toBeNull();
+    });
+
+    it('liveUpdate_afterTicketIsMissed_sendsNoTicketRequest', () => {
+      fetchMyActiveTicket.mockReturnValueOnce(of(calledTicket));
+      fetchMyActiveTicket.mockReturnValueOnce(of(missedTicket));
+      listActiveServices.mockReturnValue(of([openService]));
+      const fixture = createPage();
+      requestRefresh(fixture);
+
+      requestRefresh(fixture);
+      requestRefresh(fixture);
+      buttonWithText(fixture, 'Get a new ticket')?.click();
+      fixture.detectChanges();
+      requestRefresh(fixture);
+
+      expect(fetchMyActiveTicket).toHaveBeenCalledTimes(2);
+      expect(listActiveServices).toHaveBeenCalledTimes(2);
+    });
+
+    it('liveUpdate_afterTicketIsMissed_keepsOneAnnouncementWithTheSameText', () => {
+      fetchMyActiveTicket.mockReturnValueOnce(of(calledTicket));
+      fetchMyActiveTicket.mockReturnValueOnce(of(missedTicket));
+      const fixture = createPage();
+      const announcementBeforeNoShow = pageElement(fixture).querySelector(
+        '.missed-turn-announcement',
+      );
+      requestRefresh(fixture);
+      const announcementAfterNoShow = pageElement(fixture).querySelector(
+        '.missed-turn-announcement',
+      );
+      const textAfterNoShow = announcementAfterNoShow?.textContent;
+
+      requestRefresh(fixture);
+
+      expect(announcementAfterNoShow).toBe(announcementBeforeNoShow);
+      expect(pageElement(fixture).querySelector('.missed-turn-announcement')).toBe(
+        announcementAfterNoShow,
+      );
+      expect(announcementAfterNoShow?.textContent).toBe(textAfterNoShow);
+      expect(textAfterNoShow).toContain('You missed your turn');
+    });
+  });
+
+  describe('missed ticket', () => {
+    it('getNewTicket_fromMissedCard_showsServiceList', () => {
+      fetchMyActiveTicket.mockReturnValue(of(missedTicket));
+      listActiveServices.mockReturnValue(of([openService]));
+      const fixture = createPage();
+
+      buttonWithText(fixture, 'Get a new ticket')?.click();
+      fixture.detectChanges();
+
+      const page = pageElement(fixture);
+      expect(page.querySelector('app-ticket-card')).toBeNull();
+      expect(page.querySelector('app-service-tile-list')).not.toBeNull();
+      expect(page.querySelector('h1')?.textContent?.trim()).toBe('You have no ticket');
+    });
+
+    it('firstLoad_withMissedTicket_showsMissedCardWithoutCountdown', () => {
+      fetchMyActiveTicket.mockReturnValue(of(missedTicket));
+      const fixture = createPage();
+
+      const page = pageElement(fixture);
+      expect(page.querySelector('.state-chip')?.textContent?.trim()).toBe('Missed');
+      expect(page.querySelector('app-no-show-countdown')).toBeNull();
+      expect(listActiveServices).not.toHaveBeenCalled();
     });
   });
 

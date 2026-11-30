@@ -61,4 +61,21 @@ public record ActiveTicketResponse(
                 millisecondsUntilNoShow,
                 millisecondsUntilNoShow == null ? null : noShowTimeoutSeconds);
     }
+
+    public static ActiveTicketResponse forMissedTicket(Ticket ticket) {
+        return new ActiveTicketResponse(
+                TicketResponse.formatTicketCode(ticket),
+                ticket.getServiceType().getName(),
+                ticket.getStatus(),
+                null,
+                null,
+                null,
+                null,
+                false,
+                ticket.getDistance(),
+                false,
+                null,
+                null,
+                null);
+    }
 }

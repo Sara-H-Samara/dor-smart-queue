@@ -759,6 +759,190 @@ class MyTicketControllerTest {
                 .andExpect(jsonPath("$.estimatedWaitMinutes").isEmpty());
     }
 
+    private Ticket noShowTicketCalledMinutesAgo(
+            String email, ServiceType service, int number, Counter counter, int minutesAgo) {
+        return testHelper.createNoShowTicketCalledAtForRegisteredStudent(
+                email, service, number, counter, LocalDateTime.now().minusMinutes(minutesAgo));
+    }
+
+    @Test
+    @DisplayName("A no-show called less than 30 minutes ago is shown as a missed ticket")
+    void getActiveTicket_withNoShowCalledTwentyNineMinutesAgo_returnsMissedTicket() throws Exception {
+        ServiceType registration = createService("Registration", "R");
+        Counter window = testHelper.createCounter("Window 1", registration);
+        registerStudentAndLogin("a@example.com");
+        noShowTicketCalledMinutesAgo("a@example.com", registration, 7, window, 29);
+
+        me("a@example.com")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.ticketCode").value("R-007"))
+                .andExpect(jsonPath("$.serviceName").value("Registration"))
+                .andExpect(jsonPath("$.status").value("NO_SHOW"))
+                .andExpect(jsonPath("$.position").isEmpty())
+                .andExpect(jsonPath("$.peopleAhead").isEmpty())
+                .andExpect(jsonPath("$.estimatedWaitMinutes").isEmpty())
+                .andExpect(jsonPath("$.counterName").isEmpty())
+                .andExpect(jsonPath("$.hasOpenCounter").value(false))
+                .andExpect(jsonPath("$.turnIsNear").value(false))
+                .andExpect(jsonPath("$.alertAtPeopleAhead").isEmpty())
+                .andExpect(jsonPath("$.millisecondsUntilNoShow").isEmpty())
+                .andExpect(jsonPath("$.noShowTimeoutSeconds").isEmpty());
+    }
+
+    @Test
+    @DisplayName("A no-show called more than 30 minutes ago is not shown")
+    void getActiveTicket_withNoShowCalledThirtyOneMinutesAgo_returnsNotFound() throws Exception {
+        ServiceType registration = createService("Registration", "R");
+        Counter window = testHelper.createCounter("Window 1", registration);
+        registerStudentAndLogin("a@example.com");
+        noShowTicketCalledMinutesAgo("a@example.com", registration, 1, window, 31);
+
+        me("a@example.com")
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.message").value("You do not have an active ticket."));
+    }
+
+    @Test
+    @DisplayName("A waiting ticket wins over a recent no-show")
+    void getActiveTicket_withWaitingTicketAfterRecentNoShow_returnsWaitingTicket() throws Exception {
+        ServiceType registration = createService("Registration", "R");
+        Counter window = testHelper.createCounter("Window 1", registration);
+        registerStudentAndLogin("a@example.com");
+        noShowTicketCalledMinutesAgo("a@example.com", registration, 1, window, 5);
+        testHelper.createTicketForRegisteredStudent("a@example.com", registration, 2, TicketStatus.WAITING);
+
+        me("a@example.com")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.ticketCode").value("R-002"))
+                .andExpect(jsonPath("$.status").value("WAITING"));
+    }
+
+    @Test
+    @DisplayName("A called ticket wins over a recent no-show")
+    void getActiveTicket_withCalledTicketAfterRecentNoShow_returnsCalledTicket() throws Exception {
+        ServiceType registration = createService("Registration", "R");
+        Counter window = testHelper.createCounter("Window 1", registration);
+        registerStudentAndLogin("a@example.com");
+        noShowTicketCalledMinutesAgo("a@example.com", registration, 1, window, 5);
+        testHelper.createCalledTicketCalledAtForRegisteredStudent(
+                "a@example.com", registration, 2, window, LocalDateTime.now().minusMinutes(10));
+
+        me("a@example.com")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.ticketCode").value("R-002"))
+                .andExpect(jsonPath("$.status").value("CALLED"));
+    }
+
+    @Test
+    @DisplayName("A newer no-show after a no-show is the one shown")
+    void getActiveTicket_withNewerNoShowAfterNoShow_returnsNewerNoShow() throws Exception {
+        ServiceType registration = createService("Registration", "R");
+        Counter window = testHelper.createCounter("Window 1", registration);
+        registerStudentAndLogin("a@example.com");
+        noShowTicketCalledMinutesAgo("a@example.com", registration, 1, window, 20);
+        noShowTicketCalledMinutesAgo("a@example.com", registration, 2, window, 5);
+
+        me("a@example.com")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.ticketCode").value("R-002"))
+                .andExpect(jsonPath("$.status").value("NO_SHOW"));
+    }
+
+    @Test
+    @DisplayName("A no-show followed by a newer done ticket is not shown")
+    void getActiveTicket_withNewerDoneTicketAfterNoShow_returnsNotFound() throws Exception {
+        ServiceType registration = createService("Registration", "R");
+        Counter window = testHelper.createCounter("Window 1", registration);
+        registerStudentAndLogin("a@example.com");
+        noShowTicketCalledMinutesAgo("a@example.com", registration, 1, window, 20);
+        testHelper.createFinishedTicketForRegisteredStudent(
+                "a@example.com", registration, 2, window, Duration.ofMinutes(5));
+
+        me("a@example.com").andExpect(status().isNotFound());
+    }
+
+    @Test
+    @DisplayName("A no-show followed by a newer cancelled ticket is not shown")
+    void getActiveTicket_withNewerCancelledTicketAfterNoShow_returnsNotFound() throws Exception {
+        ServiceType registration = createService("Registration", "R");
+        Counter window = testHelper.createCounter("Window 1", registration);
+        registerStudentAndLogin("a@example.com");
+        noShowTicketCalledMinutesAgo("a@example.com", registration, 1, window, 20);
+        testHelper.createTicketForRegisteredStudent("a@example.com", registration, 2, TicketStatus.CANCELLED);
+
+        me("a@example.com").andExpect(status().isNotFound());
+    }
+
+    @Test
+    @DisplayName("A no-show with only older tickets before it is still shown")
+    void getActiveTicket_withOnlyOlderTicketsBeforeNoShow_returnsMissedTicket() throws Exception {
+        ServiceType registration = createService("Registration", "R");
+        Counter window = testHelper.createCounter("Window 1", registration);
+        registerStudentAndLogin("a@example.com");
+        testHelper.createFinishedTicketForRegisteredStudent(
+                "a@example.com", registration, 1, window, Duration.ofMinutes(5));
+        noShowTicketCalledMinutesAgo("a@example.com", registration, 2, window, 10);
+
+        me("a@example.com")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.ticketCode").value("R-002"))
+                .andExpect(jsonPath("$.status").value("NO_SHOW"));
+    }
+
+    @Test
+    @DisplayName("A newer ticket of another student does not hide a no-show")
+    void getActiveTicket_withNewerTicketOfOtherStudentAfterNoShow_returnsMissedTicket() throws Exception {
+        ServiceType registration = createService("Registration", "R");
+        Counter window = testHelper.createCounter("Window 1", registration);
+        registerStudentAndLogin("a@example.com");
+        registerStudentAndLogin("other@example.com");
+        noShowTicketCalledMinutesAgo("a@example.com", registration, 1, window, 10);
+        testHelper.createTicketForRegisteredStudent("other@example.com", registration, 2, TicketStatus.CANCELLED);
+
+        me("a@example.com")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.ticketCode").value("R-001"))
+                .andExpect(jsonPath("$.status").value("NO_SHOW"));
+    }
+
+    @Test
+    @DisplayName("A recently finished ticket is not shown")
+    void getActiveTicket_withRecentDoneTicket_returnsNotFound() throws Exception {
+        ServiceType registration = createService("Registration", "R");
+        Counter window = testHelper.createCounter("Window 1", registration);
+        registerStudentAndLogin("a@example.com");
+        testHelper.createFinishedTicketForRegisteredStudent(
+                "a@example.com", registration, 1, window, Duration.ofMinutes(5));
+
+        me("a@example.com").andExpect(status().isNotFound());
+    }
+
+    @Test
+    @DisplayName("A recently cancelled ticket is not shown")
+    void getActiveTicket_withRecentCancelledTicket_returnsNotFound() throws Exception {
+        ServiceType registration = createService("Registration", "R");
+        Counter window = testHelper.createCounter("Window 1", registration);
+        registerStudentAndLogin("a@example.com");
+        Ticket cancelled = testHelper.createCalledTicketCalledAtForRegisteredStudent(
+                "a@example.com", registration, 1, window, LocalDateTime.now().minusMinutes(5));
+        cancelled.setStatus(TicketStatus.CANCELLED);
+        ticketRepository.save(cancelled);
+
+        me("a@example.com").andExpect(status().isNotFound());
+    }
+
+    @Test
+    @DisplayName("A recent no-show of another student is not shown")
+    void getActiveTicket_withRecentNoShowOfOtherStudent_returnsNotFound() throws Exception {
+        ServiceType registration = createService("Registration", "R");
+        Counter window = testHelper.createCounter("Window 1", registration);
+        registerStudentAndLogin("other@example.com");
+        noShowTicketCalledMinutesAgo("other@example.com", registration, 1, window, 5);
+        registerStudentAndLogin("a@example.com");
+
+        me("a@example.com").andExpect(status().isNotFound());
+    }
+
     @Test
     @DisplayName("A visitor without a token cannot see an active ticket")
     void getActiveTicket_withoutToken_returnsUnauthorized() throws Exception {

@@ -107,7 +107,7 @@ A ticket code is the service code, a dash and the number with three digits, for 
 |---|---|---|
 | GET | `/api/services` | List active services |
 | POST | `/api/tickets` | Take a ticket |
-| GET | `/api/tickets/me` | Show my active ticket |
+| GET | `/api/tickets/me` | Show my active ticket, or my ticket missed in the last 30 minutes |
 | POST | `/api/tickets/me/cancel` | Cancel my waiting ticket |
 | GET | `/api/tickets/me/stream` | Live updates for the student screen |
 
@@ -263,7 +263,7 @@ Errors:
 
 ### GET /api/tickets/me
 
-Shows the student's ticket of today that is `WAITING` or `CALLED`.
+Shows the student's ticket of today that is `WAITING` or `CALLED`. When there is none, it shows the student's latest missed (`NO_SHOW`) ticket if that ticket was called less than 30 minutes ago (see [Missed ticket](#missed-ticket)).
 
 Response `200` for a waiting ticket:
 
@@ -341,6 +341,36 @@ Response `200` for a called ticket:
 ```
 
 `millisecondsUntilNoShow` and `noShowTimeoutSeconds` are explained in [No-show countdown](#no-show-countdown).
+
+#### Missed ticket
+
+Response `200` for a missed ticket:
+
+```json
+{
+  "ticketCode": "R-005",
+  "serviceName": "Registration",
+  "status": "NO_SHOW",
+  "position": null,
+  "peopleAhead": null,
+  "estimatedWaitMinutes": null,
+  "counterName": null,
+  "hasOpenCounter": false,
+  "distance": "MEDIUM",
+  "turnIsNear": false,
+  "alertAtPeopleAhead": null,
+  "millisecondsUntilNoShow": null,
+  "noShowTimeoutSeconds": null
+}
+```
+
+- A missed ticket is shown only when the student has no `WAITING` or `CALLED` ticket of today. An active ticket always wins.
+- The missed ticket must be the student's latest ticket by creation time. If the student has a newer ticket in any status (`WAITING`, `CALLED`, `DONE`, `CANCELLED` or `NO_SHOW`), the older no-show is not shown.
+- Only the latest `NO_SHOW` ticket counts, and only while its call time is strictly after now minus 30 minutes. The 30 minutes are fixed in the code and cannot be changed with a property.
+- There is no date limit: a ticket called at 23:50 is still shown at 00:10.
+- An automatic no-show and a no-show marked by staff look the same here.
+- `DONE` and `CANCELLED` tickets are never shown. They give `404` as before.
+- Taking a new ticket works as usual while a missed ticket is shown.
 
 Errors: `404` `You do not have an active ticket.`
 

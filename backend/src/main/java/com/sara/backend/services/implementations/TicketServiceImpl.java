@@ -30,11 +30,13 @@ import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class TicketServiceImpl implements TicketService {
 
     private static final TicketDistance DISTANCE_WHEN_NOT_CHOSEN = TicketDistance.NEAR;
+    private static final Duration MISSED_TICKET_DISPLAY_TIME = Duration.ofMinutes(30);
 
     @Autowired
     private TicketRepository ticketRepository;
@@ -107,8 +109,15 @@ public class TicketServiceImpl implements TicketService {
     @Override
     @Transactional(readOnly = true)
     public ActiveTicketResponse getActiveTicket(String email) {
-        Ticket ticket = findActiveTicketOrThrow(email);
+        Long studentId = findStudentIdOrThrow(email);
+        return findActiveTicket(studentId)
+                .map(this::responseForActiveTicket)
+                .or(() -> findRecentlyMissedTicket(studentId).map(ActiveTicketResponse::forMissedTicket))
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "You do not have an active ticket."));
+    }
 
+    private ActiveTicketResponse responseForActiveTicket(Ticket ticket) {
         if (ticket.getStatus() == TicketStatus.CALLED) {
             return ActiveTicketResponse.forCalledTicket(
                     ticket,
@@ -175,11 +184,18 @@ public class TicketServiceImpl implements TicketService {
                 .getId();
     }
 
-    private Ticket findActiveTicketOrThrow(String email) {
-        Long studentId = findStudentIdOrThrow(email);
-
+    private Optional<Ticket> findActiveTicket(Long studentId) {
         return ticketRepository.findFirstByStudentIdAndTicketDateAndStatusIn(
-                        studentId, LocalDate.now(), TicketStatus.ACTIVE_STATUSES)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "You do not have an active ticket."));
+                studentId, LocalDate.now(), TicketStatus.ACTIVE_STATUSES);
+    }
+
+    private Optional<Ticket> findRecentlyMissedTicket(Long studentId) {
+        return ticketRepository.findFirstByStudentIdAndStatusAndCalledAtAfterOrderByCalledAtDesc(
+                        studentId, TicketStatus.NO_SHOW, LocalDateTime.now().minus(MISSED_TICKET_DISPLAY_TIME))
+                .filter(missedTicket -> !hasNewerTicket(studentId, missedTicket));
+    }
+
+    private boolean hasNewerTicket(Long studentId, Ticket ticket) {
+        return ticketRepository.existsTicketOfStudentCreatedAfter(studentId, ticket.getCreatedAt(), ticket.getId());
     }
 }

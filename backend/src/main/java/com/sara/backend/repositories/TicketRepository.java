@@ -25,6 +25,16 @@ public interface TicketRepository extends JpaRepository<Ticket, Long> {
     Optional<Ticket> findFirstByStudentIdAndTicketDateAndStatusIn(
             Long studentId, LocalDate ticketDate, Collection<TicketStatus> statuses);
 
+    Optional<Ticket> findFirstByStudentIdAndStatusAndCalledAtAfterOrderByCalledAtDesc(
+            Long studentId, TicketStatus status, LocalDateTime calledAfter);
+
+    @Query("select count(t) > 0 from Ticket t where t.student.id = :studentId"
+            + " and (t.createdAt > :createdAt or (t.createdAt = :createdAt and t.id > :ticketId))")
+    boolean existsTicketOfStudentCreatedAfter(
+            @Param("studentId") Long studentId,
+            @Param("createdAt") LocalDateTime createdAt,
+            @Param("ticketId") Long ticketId);
+
     boolean existsByCounterIdAndTicketDateAndStatus(Long counterId, LocalDate ticketDate, TicketStatus status);
 
     boolean existsByCounterServiceTypeIdAndTicketDateAndStatus(
