@@ -83,6 +83,10 @@ export class StudentTicketPage {
     });
   }
 
+  protected openServiceListForNewTicket(): void {
+    this.showServiceListWithoutTicket();
+  }
+
   protected signOut(): void {
     this.authService.logout();
     this.router.navigateByUrl('/login');

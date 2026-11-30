@@ -1,4 +1,4 @@
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { ActiveTicket } from '../../../../core/models/ticket.model';
 import { TicketCard } from './ticket-card';
@@ -27,11 +27,15 @@ describe('TicketCard', () => {
     return { ...ticketWithStatus('WAITING', null), ...overrides };
   }
 
-  function renderTicketCard(ticket: ActiveTicket): HTMLElement {
+  function renderTicketCardFixture(ticket: ActiveTicket): ComponentFixture<TicketCard> {
     const fixture = TestBed.createComponent(TicketCard);
     fixture.componentRef.setInput('ticket', ticket);
     fixture.detectChanges();
-    return fixture.nativeElement as HTMLElement;
+    return fixture;
+  }
+
+  function renderTicketCard(ticket: ActiveTicket): HTMLElement {
+    return renderTicketCardFixture(ticket).nativeElement as HTMLElement;
   }
 
   it('shows no count and no estimate when people ahead and wait time are unknown', () => {
@@ -373,6 +377,96 @@ describe('TicketCard', () => {
       const cardElement = renderTicketCard(calledTicket);
 
       expect(cardElement.textContent).not.toContain('We will tell you');
+    });
+  });
+
+  describe('missed ticket', () => {
+    const missedTicket: ActiveTicket = {
+      ...ticketWithStatus('CALLED', null),
+      status: 'NO_SHOW',
+      hasOpenCounter: false,
+    };
+
+    function statusTexts(cardElement: HTMLElement): string[] {
+      return Array.from(cardElement.querySelectorAll('[role="status"]'))
+        .map((statusElement) => statusElement.textContent?.trim() ?? '')
+        .filter((statusText) => statusText !== '');
+    }
+
+    it('render_withNoShowTicket_showsMissedChipAndMessage', () => {
+      const cardElement = renderTicketCard(missedTicket);
+
+      expect(cardElement.querySelector('.ticket')?.classList).toContain('ticket-missed');
+      expect(cardElement.querySelector('.ticket-code')?.textContent?.trim()).toBe('A-009');
+      expect(cardElement.querySelector('.state-chip')?.textContent?.trim()).toBe('Missed');
+      expect(cardElement.querySelector('.ticket-status b')?.textContent?.trim()).toBe(
+        'You missed your turn',
+      );
+      expect(cardElement.querySelector('.ticket-status span')?.textContent?.trim()).toBe(
+        'Your time at the counter ended.',
+      );
+      expect(cardElement.querySelector('.ticket-stub button')?.textContent?.trim()).toBe(
+        'Get a new ticket',
+      );
+      expect(cardElement.textContent).not.toContain('Leave queue');
+      expect(cardElement.textContent).not.toContain('Please go to your counter.');
+    });
+
+    it('render_withNoShowTicket_showsNoCountdown', () => {
+      const cardElement = renderTicketCard({
+        ...missedTicket,
+        millisecondsUntilNoShow: 0,
+        noShowTimeoutSeconds: 120,
+        noShowDeadline: Date.now(),
+      });
+
+      expect(cardElement.querySelector('app-no-show-countdown')).toBeNull();
+    });
+
+    it('clickGetNewTicket_withNoShowTicket_emitsNewTicketRequested', () => {
+      const fixture = renderTicketCardFixture(missedTicket);
+      const newTicketRequested = vi.fn();
+      const leaveQueueRequested = vi.fn();
+      fixture.componentInstance.newTicketRequested.subscribe(newTicketRequested);
+      fixture.componentInstance.leaveQueueRequested.subscribe(leaveQueueRequested);
+
+      (fixture.nativeElement as HTMLElement)
+        .querySelector<HTMLButtonElement>('.ticket-stub button')
+        ?.click();
+
+      expect(newTicketRequested).toHaveBeenCalledTimes(1);
+      expect(leaveQueueRequested).not.toHaveBeenCalled();
+    });
+
+    it('render_withNoShowTicket_hasExactlyOneStatusAnnouncement', () => {
+      const cardElement = renderTicketCard(missedTicket);
+
+      expect(statusTexts(cardElement)).toEqual([
+        'You missed your turn. Your time at the counter ended.',
+      ]);
+    });
+
+    it('statusChange_fromCalledToNoShow_announcesMissedTurnOnce', () => {
+      const fixture = renderTicketCardFixture(ticketWithStatus('CALLED', 'Counter 2'));
+      const cardElement = fixture.nativeElement as HTMLElement;
+      const announcementBeforeNoShow = cardElement.querySelector('.missed-turn-announcement');
+      expect(announcementBeforeNoShow?.getAttribute('role')).toBe('status');
+      expect(announcementBeforeNoShow?.textContent?.trim()).toBe('');
+
+      fixture.componentRef.setInput('ticket', missedTicket);
+      fixture.detectChanges();
+
+      expect(cardElement.querySelector('.missed-turn-announcement')).toBe(announcementBeforeNoShow);
+      expect(statusTexts(cardElement)).toEqual([
+        'You missed your turn. Your time at the counter ended.',
+      ]);
+    });
+
+    it('render_withWaitingTicket_hasNoMissedTurnAnnouncement', () => {
+      const cardElement = renderTicketCard(ticketWithStatus('WAITING', null));
+
+      expect(cardElement.querySelector('.missed-turn-announcement')).toBeNull();
+      expect(cardElement.querySelector('.ticket')?.classList).not.toContain('ticket-missed');
     });
   });
 

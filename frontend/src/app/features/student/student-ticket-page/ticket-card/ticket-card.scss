@@ -53,6 +53,11 @@
   }
 }
 
+.ticket-missed .state-chip {
+  color: var(--color-state-noshow-fg);
+  background: var(--color-state-noshow-bg);
+}
+
 .ticket-called {
   .ticket-body {
     color: var(--color-state-called-bg);

@@ -12,6 +12,7 @@ Dor is a digital queue for a university Student Affairs office. Paper queue numb
 - See how many people are ahead and an estimated wait (the average service time of the latest finished tickets of the same service from the last 14 days, 5 minutes per person until there are 3 usable tickets), divided by the number of open counters of the service.
 - See when the ticket is called and which counter to go to.
 - See how much time is left to reach the counter before the ticket becomes a no-show (for example "Please arrive within 1:23").
+- See "You missed your turn" on a red "Missed" ticket after a no-show, with a "Get a new ticket" button. This is the same for an automatic no-show and a no-show marked by staff. The card is shown for 30 minutes after the call, also after a reload, but only while the missed ticket is the student's latest ticket. Once the student takes a new ticket, the old missed ticket never comes back, even after the new ticket is done or cancelled.
 - Leave the queue while the ticket is still waiting.
 
 **Staff**

@@ -2,6 +2,7 @@
   <article
     class="ticket"
     [class.ticket-called]="isCalled()"
+    [class.ticket-missed]="isMissed()"
     [attr.aria-label]="'Ticket ' + ticket().ticketCode"
   >
     <div class="ticket-body">
@@ -13,7 +14,10 @@
       <div class="ticket-code">{{ ticket().ticketCode }}</div>
 
       <div class="ticket-status">
-        @if (isCalled()) {
+        @if (isMissed()) {
+          <b>You missed your turn</b>
+          <span>Your time at the counter ended.</span>
+        } @else if (isCalled()) {
           <b>{{ calledHeadingText() }}</b>
         } @else if (hasNoOpenCounter()) {
           <b>No counter is open right now</b>
@@ -30,6 +34,12 @@
           }
         }
       </div>
+
+      @if (isCalled() || isMissed()) {
+        <p class="visually-hidden missed-turn-announcement" role="status">
+          {{ missedTurnAnnouncement() }}
+        </p>
+      }
 
       @if (noShowCountdownTiming(); as countdownTiming) {
         <app-no-show-countdown
@@ -48,7 +58,11 @@
     </div>
 
     <div class="ticket-stub">
-      @if (isCalled()) {
+      @if (isMissed()) {
+        <button class="btn" type="button" (click)="newTicketRequested.emit()">
+          Get a new ticket
+        </button>
+      } @else if (isCalled()) {
         <p>
           <app-icon iconName="arrowRight" />
           <span>Please go to your counter.</span>
