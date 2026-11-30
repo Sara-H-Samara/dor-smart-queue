@@ -33,6 +33,8 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
+import static com.sara.backend.support.TicketTestHelper.DEFAULT_NO_SHOW_TIMEOUT_SECONDS;
+import static com.sara.backend.support.TicketTestHelper.millisecondsUntilNoShowWhenCalledSecondsAgo;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -589,6 +591,44 @@ class MyTicketControllerTest {
         me("a@example.com")
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.estimatedWaitMinutes").value(5));
+    }
+
+    @Test
+    @DisplayName("A called ticket shows the time left until the automatic no-show")
+    void getActiveTicket_withCalledTicket_returnsNoShowCountdown() throws Exception {
+        ServiceType registration = createService("Registration", "R");
+        Ticket called = ticketFor("a@example.com", registration, 1, LocalDate.now(), TicketStatus.CALLED);
+        called.setCalledAt(LocalDateTime.now().minusSeconds(30));
+        ticketRepository.save(called);
+
+        me("a@example.com")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.millisecondsUntilNoShow").value(millisecondsUntilNoShowWhenCalledSecondsAgo(30)))
+                .andExpect(jsonPath("$.noShowTimeoutSeconds").value(DEFAULT_NO_SHOW_TIMEOUT_SECONDS));
+    }
+
+    @Test
+    @DisplayName("A waiting ticket has no countdown")
+    void getActiveTicket_withWaitingTicket_returnsNoCountdown() throws Exception {
+        ServiceType registration = createService("Registration", "R");
+        ticketFor("a@example.com", registration, 1, LocalDate.now(), TicketStatus.WAITING);
+
+        me("a@example.com")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.millisecondsUntilNoShow").isEmpty())
+                .andExpect(jsonPath("$.noShowTimeoutSeconds").isEmpty());
+    }
+
+    @Test
+    @DisplayName("A called ticket without a call time has no countdown")
+    void getActiveTicket_withCalledTicketWithoutCallTime_returnsNoCountdown() throws Exception {
+        ServiceType registration = createService("Registration", "R");
+        ticketFor("a@example.com", registration, 1, LocalDate.now(), TicketStatus.CALLED);
+
+        me("a@example.com")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.millisecondsUntilNoShow").isEmpty())
+                .andExpect(jsonPath("$.noShowTimeoutSeconds").isEmpty());
     }
 
     @Test

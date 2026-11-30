@@ -11,6 +11,7 @@ import com.sara.backend.repositories.CounterRepository;
 import com.sara.backend.repositories.ServiceTypeRepository;
 import com.sara.backend.repositories.TicketRepository;
 import com.sara.backend.repositories.UserRepository;
+import org.hamcrest.Matcher;
 import org.springframework.http.MediaType;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.web.servlet.MockMvc;
@@ -20,13 +21,25 @@ import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
+import static org.hamcrest.Matchers.both;
+import static org.hamcrest.Matchers.greaterThan;
+import static org.hamcrest.Matchers.lessThanOrEqualTo;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 public class TicketTestHelper {
 
+    public static final int DEFAULT_NO_SHOW_TIMEOUT_SECONDS = 120;
+
     private static final String STUDENT_PASSWORD = "secret123";
+    private static final int REQUEST_TIME_ALLOWANCE_MILLISECONDS = 5_000;
+
+    public static Matcher<Integer> millisecondsUntilNoShowWhenCalledSecondsAgo(int secondsSinceCall) {
+        int millisecondsLeftWithoutRequestTime = (DEFAULT_NO_SHOW_TIMEOUT_SECONDS - secondsSinceCall) * 1_000;
+        return both(greaterThan(millisecondsLeftWithoutRequestTime - REQUEST_TIME_ALLOWANCE_MILLISECONDS))
+                .and(lessThanOrEqualTo(millisecondsLeftWithoutRequestTime));
+    }
 
     private final MockMvc mockMvc;
     private final UserRepository userRepository;

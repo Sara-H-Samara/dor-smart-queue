@@ -31,6 +31,14 @@
         }
       </div>
 
+      @if (noShowCountdownTiming(); as countdownTiming) {
+        <app-no-show-countdown
+          audience="student"
+          [noShowDeadline]="countdownTiming.noShowDeadline"
+          [timeoutSeconds]="countdownTiming.timeoutSeconds"
+        />
+      }
+
       @if (turnNearText(); as turnNearLine) {
         <p class="turn-notice" role="status">
           <app-icon iconName="arrowRight" />

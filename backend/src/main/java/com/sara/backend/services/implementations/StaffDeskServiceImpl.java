@@ -8,6 +8,7 @@ import com.sara.backend.entities.Ticket;
 import com.sara.backend.entities.TicketStatus;
 import com.sara.backend.repositories.CounterRepository;
 import com.sara.backend.repositories.TicketRepository;
+import com.sara.backend.services.AutoNoShowPolicy;
 import com.sara.backend.services.StaffDeskService;
 import com.sara.backend.streams.QueueChangeAnnouncer;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -36,6 +37,9 @@ public class StaffDeskServiceImpl implements StaffDeskService {
     @Autowired
     private QueueChangeAnnouncer queueChangeAnnouncer;
 
+    @Autowired
+    private AutoNoShowPolicy autoNoShowPolicy;
+
     @Override
     @Transactional
     public Optional<CalledTicketResponse> callNextStudent(Long counterId) {
@@ -60,7 +64,7 @@ public class StaffDeskServiceImpl implements StaffDeskService {
         ticket.setCalledAt(LocalDateTime.now());
         Ticket calledTicket = ticketRepository.save(ticket);
         queueChangeAnnouncer.announceTicketChanged();
-        return Optional.of(CalledTicketResponse.from(calledTicket));
+        return Optional.of(toResponseWithNoShowCountdown(calledTicket));
     }
 
     @Override
@@ -71,7 +75,7 @@ public class StaffDeskServiceImpl implements StaffDeskService {
         }
         return ticketRepository.findFirstByCounterIdAndTicketDateAndStatusOrderByCalledAtDesc(
                         counterId, LocalDate.now(), TicketStatus.CALLED)
-                .map(CalledTicketResponse::from);
+                .map(this::toResponseWithNoShowCountdown);
     }
 
     @Override
@@ -133,6 +137,13 @@ public class StaffDeskServiceImpl implements StaffDeskService {
         Ticket changedTicket = ticketRepository.save(lockedTicket);
         queueChangeAnnouncer.announceTicketChanged();
         return Optional.of(changedTicket);
+    }
+
+    private CalledTicketResponse toResponseWithNoShowCountdown(Ticket calledTicket) {
+        return CalledTicketResponse.withNoShowCountdown(
+                calledTicket,
+                autoNoShowPolicy.millisecondsUntilNoShow(calledTicket.getCalledAt(), LocalDateTime.now()),
+                autoNoShowPolicy.timeoutSeconds());
     }
 
     private ResponseStatusException counterNotFound() {

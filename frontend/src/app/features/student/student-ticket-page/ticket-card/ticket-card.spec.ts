@@ -17,6 +17,9 @@ describe('TicketCard', () => {
       distance: 'NEAR',
       turnIsNear: false,
       alertAtPeopleAhead: null,
+      millisecondsUntilNoShow: null,
+      noShowTimeoutSeconds: null,
+      noShowDeadline: null,
     };
   }
 
@@ -44,6 +47,9 @@ describe('TicketCard', () => {
       distance: 'NEAR',
       turnIsNear: false,
       alertAtPeopleAhead: null,
+      millisecondsUntilNoShow: null,
+      noShowTimeoutSeconds: null,
+      noShowDeadline: null,
     };
     const fixture = TestBed.createComponent(TicketCard);
     fixture.componentRef.setInput('ticket', ticketWithoutQueuePosition);
@@ -68,6 +74,9 @@ describe('TicketCard', () => {
       distance: 'NEAR',
       turnIsNear: false,
       alertAtPeopleAhead: null,
+      millisecondsUntilNoShow: null,
+      noShowTimeoutSeconds: null,
+      noShowDeadline: null,
     };
     const fixture = TestBed.createComponent(TicketCard);
     fixture.componentRef.setInput('ticket', waitingTicket);
@@ -93,6 +102,9 @@ describe('TicketCard', () => {
       distance: 'NEAR',
       turnIsNear: false,
       alertAtPeopleAhead: null,
+      millisecondsUntilNoShow: null,
+      noShowTimeoutSeconds: null,
+      noShowDeadline: null,
     };
     const fixture = TestBed.createComponent(TicketCard);
     fixture.componentRef.setInput('ticket', waitingTicketWithoutOpenCounter);
@@ -122,6 +134,9 @@ describe('TicketCard', () => {
       distance: 'NEAR',
       turnIsNear: false,
       alertAtPeopleAhead: null,
+      millisecondsUntilNoShow: null,
+      noShowTimeoutSeconds: null,
+      noShowDeadline: null,
     };
     const fixture = TestBed.createComponent(TicketCard);
     fixture.componentRef.setInput('ticket', waitingTicketWithoutOpenCounter);
@@ -150,6 +165,9 @@ describe('TicketCard', () => {
       distance: 'NEAR',
       turnIsNear: false,
       alertAtPeopleAhead: null,
+      millisecondsUntilNoShow: null,
+      noShowTimeoutSeconds: null,
+      noShowDeadline: null,
     };
     const fixture = TestBed.createComponent(TicketCard);
     fixture.componentRef.setInput('ticket', calledTicketWithFlagFalse);
@@ -176,6 +194,9 @@ describe('TicketCard', () => {
       distance: 'NEAR',
       turnIsNear: false,
       alertAtPeopleAhead: null,
+      millisecondsUntilNoShow: null,
+      noShowTimeoutSeconds: null,
+      noShowDeadline: null,
     };
     const fixture = TestBed.createComponent(TicketCard);
     fixture.componentRef.setInput('ticket', calledTicket);
@@ -204,6 +225,9 @@ describe('TicketCard', () => {
       distance: 'NEAR',
       turnIsNear: false,
       alertAtPeopleAhead: null,
+      millisecondsUntilNoShow: null,
+      noShowTimeoutSeconds: null,
+      noShowDeadline: null,
     };
     const fixture = TestBed.createComponent(TicketCard);
     fixture.componentRef.setInput('ticket', calledTicketWithCounter);
@@ -349,6 +373,54 @@ describe('TicketCard', () => {
       const cardElement = renderTicketCard(calledTicket);
 
       expect(cardElement.textContent).not.toContain('We will tell you');
+    });
+  });
+
+  describe('no-show countdown', () => {
+    const startTime = new Date('2026-11-30T09:30:00Z').getTime();
+    const countdownFields: Partial<ActiveTicket> = {
+      millisecondsUntilNoShow: 83_000,
+      noShowTimeoutSeconds: 120,
+      noShowDeadline: startTime + 83_000,
+    };
+
+    beforeEach(() => {
+      vi.useFakeTimers();
+      vi.setSystemTime(startTime);
+    });
+
+    afterEach(() => vi.useRealTimers());
+
+    function countdownTimerText(cardElement: HTMLElement): string {
+      return (cardElement.querySelector('app-no-show-countdown [role="timer"]')?.textContent ?? '')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    it('shows the student countdown in the ticket body when the ticket is called', () => {
+      const cardElement = renderTicketCard({
+        ...ticketWithStatus('CALLED', 'Counter 2'),
+        ...countdownFields,
+      });
+
+      const countdownElement = cardElement.querySelector('.ticket-body app-no-show-countdown');
+      expect(countdownElement?.classList).toContain('for-student');
+      expect(countdownTimerText(cardElement)).toBe('Please arrive within 1:23');
+      expect(cardElement.querySelector('.ticket-stub')?.textContent?.trim()).toBe(
+        'Please go to your counter.',
+      );
+    });
+
+    it('shows no countdown while waiting', () => {
+      const cardElement = renderTicketCard(waitingTicketWith(countdownFields));
+
+      expect(cardElement.querySelector('app-no-show-countdown')).toBeNull();
+    });
+
+    it('shows no countdown for a called ticket without a countdown', () => {
+      const cardElement = renderTicketCard(ticketWithStatus('CALLED', 'Counter 2'));
+
+      expect(cardElement.querySelector('app-no-show-countdown')).toBeNull();
     });
   });
 });

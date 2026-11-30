@@ -73,6 +73,19 @@ The check has no date limit. The first check after the server starts or after a 
 
 The server does not start when a property is not valid. A student becomes a no-show between the timeout and the timeout plus the check interval after the call.
 
+#### No-show countdown
+
+A called ticket in `GET /api/tickets/me`, `POST /api/counters/{counterId}/call-next` and `GET /api/counters/{counterId}/current` has two more fields:
+
+| Field | Meaning |
+|---|---|
+| `millisecondsUntilNoShow` | Time left until the timeout, measured by the server clock when the answer was made. Never below `0`. |
+| `noShowTimeoutSeconds` | The value of `dor.auto-no-show.timeout-seconds`. |
+
+Both are `null` for a waiting ticket, for the answers of `done` and `no-show`, and for a called ticket without a call time.
+
+A client counts down from the moment it receives the answer: deadline = its own clock at receipt + `millisecondsUntilNoShow`. The client then compares only with its own clock, so a different time on the server and the device does not matter. Do not compute the time from `calledAt`: it has no time zone. At `0` the ticket can still be `CALLED` for up to one check interval, until the next check marks it `NO_SHOW` and sends `ticket-changed`.
+
 A ticket code is the service code, a dash and the number with three digits, for example `A-007`. Numbers start again each day, per service.
 
 ## Endpoints
@@ -266,7 +279,9 @@ Response `200` for a waiting ticket:
   "hasOpenCounter": true,
   "distance": "MEDIUM",
   "turnIsNear": true,
-  "alertAtPeopleAhead": 3
+  "alertAtPeopleAhead": 3,
+  "millisecondsUntilNoShow": null,
+  "noShowTimeoutSeconds": null
 }
 ```
 
@@ -319,9 +334,13 @@ Response `200` for a called ticket:
   "hasOpenCounter": true,
   "distance": "MEDIUM",
   "turnIsNear": false,
-  "alertAtPeopleAhead": null
+  "alertAtPeopleAhead": null,
+  "millisecondsUntilNoShow": 83250,
+  "noShowTimeoutSeconds": 120
 }
 ```
+
+`millisecondsUntilNoShow` and `noShowTimeoutSeconds` are explained in [No-show countdown](#no-show-countdown).
 
 Errors: `404` `You do not have an active ticket.`
 
@@ -358,9 +377,13 @@ Response `200`:
   "studentName": "Test Student",
   "status": "CALLED",
   "calledAt": "2026-01-15T09:40:00",
-  "counterName": "Counter 1"
+  "counterName": "Counter 1",
+  "millisecondsUntilNoShow": 120000,
+  "noShowTimeoutSeconds": 120
 }
 ```
+
+`millisecondsUntilNoShow` and `noShowTimeoutSeconds` are explained in [No-show countdown](#no-show-countdown).
 
 Response `204` with no content when nobody is waiting.
 
@@ -400,13 +423,13 @@ Errors: `404` `Counter not found.`
 
 ### POST /api/tickets/{ticketId}/done
 
-No body. Response `200`: the same body as call-next, with `"status": "DONE"`.
+No body. Response `200`: the same body as call-next, with `"status": "DONE"` and `millisecondsUntilNoShow` and `noShowTimeoutSeconds` set to `null`.
 
 Errors: `404` `Ticket not found.`, `409` `Only a called ticket can be marked done.` The `409` also comes when the ticket already became `NO_SHOW` automatically (see [Automatic no-show](#automatic-no-show)).
 
 ### POST /api/tickets/{ticketId}/no-show
 
-No body. Response `200`: the same body as call-next, with `"status": "NO_SHOW"`.
+No body. Response `200`: the same body as call-next, with `"status": "NO_SHOW"` and `millisecondsUntilNoShow` and `noShowTimeoutSeconds` set to `null`.
 
 Errors: `404` `Ticket not found.`, `409` `Only a called ticket can be marked as no-show.` The `409` also comes when the ticket already became `NO_SHOW` automatically (see [Automatic no-show](#automatic-no-show)).
 

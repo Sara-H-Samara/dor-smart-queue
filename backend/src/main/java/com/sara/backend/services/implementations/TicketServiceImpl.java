@@ -12,6 +12,7 @@ import com.sara.backend.repositories.FinishedTicketRow;
 import com.sara.backend.repositories.ServiceTypeRepository;
 import com.sara.backend.repositories.TicketRepository;
 import com.sara.backend.repositories.UserRepository;
+import com.sara.backend.services.AutoNoShowPolicy;
 import com.sara.backend.services.EstimatedWaitCalculator;
 import com.sara.backend.services.OpenCounterFinder;
 import com.sara.backend.services.TicketService;
@@ -55,6 +56,9 @@ public class TicketServiceImpl implements TicketService {
 
     @Autowired
     private QueueChangeAnnouncer queueChangeAnnouncer;
+
+    @Autowired
+    private AutoNoShowPolicy autoNoShowPolicy;
 
     @Override
     @Transactional
@@ -106,7 +110,10 @@ public class TicketServiceImpl implements TicketService {
         Ticket ticket = findActiveTicketOrThrow(email);
 
         if (ticket.getStatus() == TicketStatus.CALLED) {
-            return ActiveTicketResponse.forCalledTicket(ticket);
+            return ActiveTicketResponse.forCalledTicket(
+                    ticket,
+                    autoNoShowPolicy.millisecondsUntilNoShow(ticket.getCalledAt(), LocalDateTime.now()),
+                    autoNoShowPolicy.timeoutSeconds());
         }
 
         Long serviceId = ticket.getServiceType().getId();

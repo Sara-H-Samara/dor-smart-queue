@@ -15,6 +15,14 @@
           <b>{{ calledToText() }}</b>
           <span>Mark the outcome when they are done.</span>
         </div>
+
+        @if (noShowCountdownTiming(); as countdownTiming) {
+          <app-no-show-countdown
+            audience="staff"
+            [noShowDeadline]="countdownTiming.noShowDeadline"
+            [timeoutSeconds]="countdownTiming.timeoutSeconds"
+          />
+        }
       </div>
 
       <div class="ticket-stub">

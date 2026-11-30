@@ -2,11 +2,13 @@ import { Component, computed, input, output } from '@angular/core';
 
 import { AppIcon } from '../../../../shared/icon/app-icon';
 import { ActiveTicket } from '../../../../core/models/ticket.model';
+import { NoShowCountdown } from '../../../../shared/no-show-countdown/no-show-countdown';
+import { noShowCountdownTimingOf } from '../../../../shared/no-show-countdown/no-show-countdown-timing';
 import { alertPromiseTextFor } from './alert-promise-text';
 
 @Component({
   selector: 'app-ticket-card',
-  imports: [AppIcon],
+  imports: [AppIcon, NoShowCountdown],
   templateUrl: './ticket-card.html',
   styleUrl: './ticket-card.scss',
 })
@@ -25,6 +27,8 @@ export class TicketCard {
     const counterName = this.ticket().counterName;
     return counterName ? `Your turn: ${counterName}` : 'Your turn';
   });
+
+  protected readonly noShowCountdownTiming = computed(() => noShowCountdownTimingOf(this.ticket()));
 
   protected readonly peopleAheadText = computed<string | null>(() => {
     const peopleAhead = this.ticket().peopleAhead;

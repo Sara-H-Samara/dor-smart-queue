@@ -1,0 +1,71 @@
+:host {
+  display: block;
+  margin-top: var(--space-3);
+}
+
+.countdown-line {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  margin: 0;
+  color: var(--color-text-muted);
+
+  app-icon {
+    flex-shrink: 0;
+    font-size: var(--fs-body);
+  }
+}
+
+.countdown-time {
+  font-variant-numeric: tabular-nums;
+}
+
+.countdown-bar {
+  height: 4px;
+  margin-top: var(--space-2);
+  overflow: hidden;
+  background: var(--color-separator);
+  border-radius: var(--radius-pill);
+}
+
+.countdown-bar-fill {
+  display: block;
+  height: 100%;
+  background: var(--color-state-called-solid);
+  transform-origin: left;
+  transition: transform 1s linear;
+}
+
+:host(.for-staff.is-ending) {
+  .countdown-line {
+    font-weight: var(--fw-bold);
+    color: var(--color-state-noshow-fg);
+  }
+
+  .countdown-bar-fill {
+    background: var(--color-danger);
+  }
+}
+
+:host(.for-student) {
+  .countdown-line {
+    color: inherit;
+  }
+
+  .countdown-bar {
+    background: color-mix(in srgb, var(--color-state-called-bg) 30%, transparent);
+  }
+
+  .countdown-bar-fill {
+    background: var(--color-state-called-bg);
+  }
+}
+
+:host(.for-student.is-ending) .countdown-line {
+  display: inline-flex;
+  padding: var(--space-1) var(--space-3);
+  font-weight: var(--fw-bold);
+  color: var(--color-state-noshow-fg);
+  background: var(--color-state-noshow-bg);
+  border-radius: var(--radius-pill);
+}

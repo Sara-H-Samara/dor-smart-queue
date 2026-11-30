@@ -39,6 +39,9 @@ const calledStudent: CalledStudent = {
   status: 'CALLED',
   calledAt: '2026-11-16T09:30:00',
   counterName: 'Counter 2',
+  millisecondsUntilNoShow: null,
+  noShowTimeoutSeconds: null,
+  noShowDeadline: null,
 };
 const emptyWaitingList: WaitingList = { waitingCount: 0, tickets: [] };
 const twoWaitingList: WaitingList = {

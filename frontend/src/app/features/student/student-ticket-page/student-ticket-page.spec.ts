@@ -26,6 +26,9 @@ const waitingTicket: ActiveTicket = {
   distance: 'NEAR',
   turnIsNear: false,
   alertAtPeopleAhead: null,
+  millisecondsUntilNoShow: null,
+  noShowTimeoutSeconds: null,
+  noShowDeadline: null,
 };
 
 const openService: ActiveService = {
