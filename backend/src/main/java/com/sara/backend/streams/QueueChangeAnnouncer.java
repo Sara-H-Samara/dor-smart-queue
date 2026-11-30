@@ -12,11 +12,11 @@ public class QueueChangeAnnouncer {
         this.eventPublisher = eventPublisher;
     }
 
-    public void announceTicketChanged() {
-        eventPublisher.publishEvent(new QueueChangedEvent(QueueChangeKind.TICKET_CHANGED));
+    public void announceTicketChanged(Long serviceId) {
+        eventPublisher.publishEvent(new QueueChangedEvent(QueueChangeKind.TICKET_CHANGED, serviceId));
     }
 
     public void announceConfigurationChanged() {
-        eventPublisher.publishEvent(new QueueChangedEvent(QueueChangeKind.CONFIGURATION_CHANGED));
+        eventPublisher.publishEvent(new QueueChangedEvent(QueueChangeKind.CONFIGURATION_CHANGED, null));
     }
 }

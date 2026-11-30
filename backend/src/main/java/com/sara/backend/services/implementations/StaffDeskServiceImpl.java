@@ -63,7 +63,7 @@ public class StaffDeskServiceImpl implements StaffDeskService {
         ticket.setCounter(counter);
         ticket.setCalledAt(LocalDateTime.now());
         Ticket calledTicket = ticketRepository.save(ticket);
-        queueChangeAnnouncer.announceTicketChanged();
+        queueChangeAnnouncer.announceTicketChanged(calledTicket.getServiceType().getId());
         return Optional.of(toResponseWithNoShowCountdown(calledTicket));
     }
 
@@ -135,7 +135,7 @@ public class StaffDeskServiceImpl implements StaffDeskService {
             lockedTicket.setFinishedAt(LocalDateTime.now());
         }
         Ticket changedTicket = ticketRepository.save(lockedTicket);
-        queueChangeAnnouncer.announceTicketChanged();
+        queueChangeAnnouncer.announceTicketChanged(changedTicket.getServiceType().getId());
         return Optional.of(changedTicket);
     }
 

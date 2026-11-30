@@ -7,6 +7,7 @@ import jakarta.persistence.QueryHint;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.jpa.repository.QueryHints;
 import org.springframework.data.repository.query.Param;
@@ -68,6 +69,11 @@ public interface TicketRepository extends JpaRepository<Ticket, Long> {
 
     List<Ticket> findByServiceTypeIdAndTicketDateAndStatusOrderByNumberAsc(
             Long serviceId, LocalDate ticketDate, TicketStatus status, Pageable pageable);
+
+    @Modifying
+    @Query("update Ticket t set t.nearAlertClaimedAt = :claimedAt where t.id = :ticketId"
+            + " and t.status = com.sara.backend.entities.TicketStatus.WAITING and t.nearAlertClaimedAt is null")
+    int claimNearAlert(@Param("ticketId") Long ticketId, @Param("claimedAt") LocalDateTime claimedAt);
 
     long countByServiceTypeIdAndTicketDateAndStatus(Long serviceId, LocalDate ticketDate, TicketStatus status);
 

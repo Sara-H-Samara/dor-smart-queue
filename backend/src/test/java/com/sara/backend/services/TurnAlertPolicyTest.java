@@ -155,4 +155,14 @@ class TurnAlertPolicyTest {
     void create_withNegativeLimit_throwsIllegalArgument() {
         assertThrows(IllegalArgumentException.class, () -> new TurnAlertPolicy(-1, 3, 6));
     }
+
+    @Test
+    void largestAlertAtPeopleAhead_withTwoOpenCounters_returnsFarLimitTimesTwo() {
+        assertEquals(12, defaultLimits.largestAlertAtPeopleAhead(2));
+    }
+
+    @Test
+    void largestAlertAtPeopleAhead_withoutOpenCounter_throwsIllegalArgument() {
+        assertThrows(IllegalArgumentException.class, () -> defaultLimits.largestAlertAtPeopleAhead(0));
+    }
 }
