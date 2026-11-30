@@ -90,7 +90,7 @@ A ticket code is the service code, a dash and the number with three digits, for 
 
 ## Endpoints
 
-30 endpoints in total.
+31 endpoints in total.
 
 ### Public (4)
 
@@ -101,7 +101,7 @@ A ticket code is the service code, a dash and the number with three digits, for 
 | GET | `/api/public/queue-status` | Data for the waiting screen |
 | GET | `/api/public/queue-stream` | Live updates for the waiting screen |
 
-### Student (7)
+### Student (8)
 
 | Method | Path | Purpose |
 |---|---|---|
@@ -110,6 +110,7 @@ A ticket code is the service code, a dash and the number with three digits, for 
 | GET | `/api/tickets/me` | Show my active ticket, or my ticket missed in the last 30 minutes |
 | POST | `/api/tickets/me/cancel` | Cancel my waiting ticket |
 | GET | `/api/tickets/me/stream` | Live updates for the student screen |
+| GET | `/api/push/public-key` | Get the server key a browser needs to subscribe |
 | POST | `/api/push/subscriptions` | Save this browser for "your turn is near" alerts |
 | POST | `/api/push/subscriptions/remove` | Stop alerts on this browser |
 
@@ -457,6 +458,69 @@ To add a push service:
 2. Use an exact host when the service has one fixed host. Use `*.` only when the first label changes per device, and never for a host that someone else can register.
 3. Add one passing and a few failing endpoints for the new host to `PushEndpointPolicyTest`.
 4. Add the host to the table above.
+
+### GET /api/push/public-key
+
+Gives the browser the server's public key (the VAPID key) to pass as `applicationServerKey` to `pushManager.subscribe`. Only a `STUDENT` can call it.
+
+Response `200`:
+
+```json
+{ "publicKey": "BPq..." }
+```
+
+`publicKey` is the base64url form of the 65-byte P-256 public key.
+
+| Status | When | Message |
+|---|---|---|
+| `401` | No token or an old token | no body |
+| `403` | The caller is not a `STUDENT` | no body |
+| `404` | Web Push is off on this server (see [Turn-near alerts](#turn-near-alerts-web-push)) | `Push notifications are not available.` |
+
+### Turn-near alerts (Web Push)
+
+When a waiting ticket becomes near (see `turnIsNear`), the server sends one alert to every browser the student saved, at most once per ticket.
+
+**Server settings.** Web Push needs three environment variables. A test proves that these exact names reach the server settings:
+
+| Variable | Value |
+|---|---|
+| `DOR_PUSH_VAPID_PUBLIC_KEY` | base64url of the 65-byte uncompressed P-256 public key |
+| `DOR_PUSH_VAPID_PRIVATE_KEY` | base64url of the PKCS#8 DER private key, on one line |
+| `DOR_PUSH_VAPID_SUBJECT` | a `mailto:` or `https://` address of the person who runs the server |
+
+- None of the three set: the server starts, Web Push is off, and the log says `Web Push is off: set DOR_PUSH_VAPID_PUBLIC_KEY, DOR_PUSH_VAPID_PRIVATE_KEY and DOR_PUSH_VAPID_SUBJECT to turn it on.` The ticket screen still shows "Your turn is near".
+- Only some set, a key that cannot be read, a public key that does not belong to the private key, or a subject without `mailto:` or `https://`: the server does not start. The error names the variable, never its value.
+- The keys are never written to git, logs or responses. Only the public key is returned, by `GET /api/push/public-key`.
+
+To make a key pair on macOS or Linux:
+
+```sh
+openssl ecparam -name prime256v1 -genkey -noout -out vapid-ec.pem
+openssl pkcs8 -topk8 -nocrypt -in vapid-ec.pem -outform DER | base64 | tr '+/' '-_' | tr -d '=\n'
+openssl ec -in vapid-ec.pem -pubout -outform DER | tail -c 65 | base64 | tr '+/' '-_' | tr -d '=\n'
+rm vapid-ec.pem
+```
+
+The second command prints the private key and the third prints the public key.
+
+**The message.** The encrypted payload is `{"ticketCode":"R-007","serviceName":"Registration"}`. It is sent with `TTL: 600` (10 minutes) and `Urgency: high`. The service worker shows the text and opens `/student` on a click.
+
+**How sending works.**
+
+- Just before sending, the server checks that the ticket is still `WAITING`. If not, nothing is sent.
+- Each browser is sent separately. One failure does not stop the others.
+- The endpoint must still pass the [push service allowlist](#push-service-allowlist). If not, it is not sent and its subscription is deleted.
+- The HTTP client never follows redirects. It waits at most 5 seconds to connect and 10 seconds for an answer.
+- There is no retry.
+
+| Push service answer | What the server does |
+|---|---|
+| `2xx` | Saves the time in `last_success_at` |
+| `404` or `410` | Deletes the subscription, unless the student saved the same browser again in the meantime |
+| Any other status, a timeout or a network error | Keeps the subscription and logs the result |
+
+The log shows only the subscription id and the result, never the endpoint, the keys or the message.
 
 ## Staff endpoints
 
