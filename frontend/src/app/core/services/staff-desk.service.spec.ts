@@ -3,6 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 
 import { environment } from '../../../environments/environment';
+import { AsReceivedFromServer } from '../../shared/no-show-countdown/no-show-deadline';
 import { CalledStudent, WaitingList } from '../models/staff-desk.model';
 import { StaffDeskService } from './staff-desk.service';
 
@@ -13,6 +14,9 @@ const calledStudent: CalledStudent = {
   status: 'CALLED',
   calledAt: '2026-11-16T09:30:00',
   counterName: 'Counter 2',
+  millisecondsUntilNoShow: null,
+  noShowTimeoutSeconds: null,
+  noShowDeadline: null,
 };
 
 describe('StaffDeskService', () => {
@@ -89,6 +93,49 @@ describe('StaffDeskService', () => {
       .expectOne(`${environment.apiUrl}/api/counters/2/call-next`)
       .flush(null, { status: 204, statusText: 'No Content' });
     expect(received).toBeNull();
+  });
+
+  describe('no-show deadline', () => {
+    const answerTime = new Date('2026-11-30T09:30:00Z').getTime();
+    const calledStudentFromServer: AsReceivedFromServer<CalledStudent> = {
+      id: 14,
+      ticketCode: 'R-014',
+      studentName: 'Sample Student',
+      status: 'CALLED',
+      calledAt: '2026-11-30T11:29:30',
+      counterName: 'Counter 2',
+      millisecondsUntilNoShow: 90_000,
+      noShowTimeoutSeconds: 120,
+    };
+
+    beforeEach(() => {
+      vi.useFakeTimers({ toFake: ['Date'] });
+      vi.setSystemTime(answerTime);
+    });
+
+    afterEach(() => vi.useRealTimers());
+
+    it('adds the no-show deadline to the current student when the answer arrives', () => {
+      let received: CalledStudent | null = null;
+
+      staffDeskService.fetchCurrentStudent(2).subscribe((student) => (received = student));
+
+      httpTesting
+        .expectOne(`${environment.apiUrl}/api/counters/2/current`)
+        .flush(calledStudentFromServer);
+      expect(received).toEqual({ ...calledStudentFromServer, noShowDeadline: answerTime + 90_000 });
+    });
+
+    it('adds the no-show deadline to the student called by call next', () => {
+      let received: CalledStudent | null = null;
+
+      staffDeskService.callNextStudent(2).subscribe((student) => (received = student));
+
+      httpTesting
+        .expectOne(`${environment.apiUrl}/api/counters/2/call-next`)
+        .flush(calledStudentFromServer);
+      expect(received).toEqual({ ...calledStudentFromServer, noShowDeadline: answerTime + 90_000 });
+    });
   });
 
   it('sends a POST request to mark a ticket as done', () => {

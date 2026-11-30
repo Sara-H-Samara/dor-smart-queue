@@ -11,6 +11,7 @@ Dor is a digital queue for a university Student Affairs office. Paper queue numb
 - Choose how far you are from the counter (near, medium or far) when you take a ticket. The ticket screen tells you when your turn is near: 1 person ahead for near, 3 for medium, 6 for far, times the number of open counters of the service.
 - See how many people are ahead and an estimated wait (the average service time of the latest finished tickets of the same service from the last 14 days, 5 minutes per person until there are 3 usable tickets), divided by the number of open counters of the service.
 - See when the ticket is called and which counter to go to.
+- See how much time is left to reach the counter before the ticket becomes a no-show (for example "Please arrive within 1:23").
 - Leave the queue while the ticket is still waiting.
 
 **Staff**
@@ -20,6 +21,7 @@ Dor is a digital queue for a university Student Affairs office. Paper queue numb
 - See the current student and the waiting list (the first 20 tickets).
 - Mark the current student as done or no-show.
 - A called student who does not come is marked no-show automatically 2 minutes after the call. The counter is then free for the next student. The time is set with the `dor.auto-no-show.*` properties (see `API.md`).
+- See the time left until that automatic no-show on the current student card (for example "No-show in 1:23").
 
 **Admin**
 

@@ -10,6 +10,9 @@ const calledStudent: CalledStudent = {
   status: 'CALLED',
   calledAt: '2026-11-16T09:30:00',
   counterName: 'Counter 2',
+  millisecondsUntilNoShow: null,
+  noShowTimeoutSeconds: null,
+  noShowDeadline: null,
 };
 
 describe('CurrentStudentCard', () => {
@@ -149,6 +152,78 @@ describe('CurrentStudentCard', () => {
 
     expect(buttonWithText('Served')?.disabled).toBe(true);
     expect(buttonWithText('No-show')?.disabled).toBe(true);
+  });
+
+  describe('no-show countdown', () => {
+    const startTime = new Date('2026-11-30T09:30:00Z').getTime();
+    const studentWithCountdown: CalledStudent = {
+      ...calledStudent,
+      millisecondsUntilNoShow: 83_000,
+      noShowTimeoutSeconds: 120,
+      noShowDeadline: startTime + 83_000,
+    };
+
+    beforeEach(() => {
+      vi.useFakeTimers();
+      vi.setSystemTime(startTime);
+    });
+
+    afterEach(() => vi.useRealTimers());
+
+    function countdownTimerText(): string {
+      return (cardElement.querySelector('app-no-show-countdown [role="timer"]')?.textContent ?? '')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    it('shows the staff countdown in the ticket body for a called student', () => {
+      fixture.componentRef.setInput('student', studentWithCountdown);
+
+      fixture.detectChanges();
+
+      const countdownElement = cardElement.querySelector('.ticket-body app-no-show-countdown');
+      expect(countdownElement?.classList).toContain('for-staff');
+      expect(countdownTimerText()).toBe('No-show in 1:23');
+      expect(cardElement.querySelector('.ticket-stub app-no-show-countdown')).toBeNull();
+    });
+
+    it('counts down while the card stays on screen', () => {
+      fixture.componentRef.setInput('student', studentWithCountdown);
+      fixture.detectChanges();
+
+      vi.advanceTimersByTime(3_000);
+      fixture.detectChanges();
+
+      expect(countdownTimerText()).toBe('No-show in 1:20');
+    });
+
+    it('shows no countdown when the called student has no countdown', () => {
+      fixture.componentRef.setInput('student', calledStudent);
+
+      fixture.detectChanges();
+
+      expect(cardElement.querySelector('app-no-show-countdown')).toBeNull();
+    });
+
+    it('shows no countdown for a student who is no longer called', () => {
+      fixture.componentRef.setInput('student', { ...studentWithCountdown, status: 'DONE' });
+
+      fixture.detectChanges();
+
+      expect(cardElement.querySelector('app-no-show-countdown')).toBeNull();
+    });
+
+    it('removes the countdown and its timer when nobody is called any more', () => {
+      fixture.componentRef.setInput('student', studentWithCountdown);
+      fixture.detectChanges();
+      expect(vi.getTimerCount()).toBe(1);
+
+      fixture.componentRef.setInput('student', null);
+      fixture.detectChanges();
+
+      expect(cardElement.querySelector('app-no-show-countdown')).toBeNull();
+      expect(vi.getTimerCount()).toBe(0);
+    });
   });
 
   it('enables both buttons when not submitting', () => {

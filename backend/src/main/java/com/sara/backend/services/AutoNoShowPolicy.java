@@ -3,6 +3,7 @@ package com.sara.backend.services;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
+import java.time.Duration;
 import java.time.LocalDateTime;
 
 @Component
@@ -19,5 +20,17 @@ public class AutoNoShowPolicy {
 
     public LocalDateTime callTimeCutoff(LocalDateTime now) {
         return now.minusSeconds(timeoutSeconds);
+    }
+
+    public Long millisecondsUntilNoShow(LocalDateTime calledAt, LocalDateTime now) {
+        if (calledAt == null) {
+            return null;
+        }
+        long millisecondsLeft = Duration.between(now, calledAt.plusSeconds(timeoutSeconds)).toMillis();
+        return Math.max(0, millisecondsLeft);
+    }
+
+    public int timeoutSeconds() {
+        return timeoutSeconds;
     }
 }

@@ -1,0 +1,15 @@
+<p class="countdown-line" role="timer">
+  <app-icon iconName="clock" />
+  @if (phase() === 'expired') {
+    <span>{{ texts().expired }}</span>
+  } @else {
+    <span>
+      {{ texts().counting }}
+      <b class="countdown-time">{{ remainingTimeText() }}</b>
+    </span>
+  }
+</p>
+<div class="countdown-bar" aria-hidden="true">
+  <span class="countdown-bar-fill" [style.transform]="'scaleX(' + remainingFraction() + ')'"></span>
+</div>
+<p class="visually-hidden" role="status">{{ announcementText() }}</p>

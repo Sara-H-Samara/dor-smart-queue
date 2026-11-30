@@ -24,4 +24,7 @@ export interface CalledStudent {
   status: TicketStatus;
   calledAt: string | null;
   counterName: string | null;
+  millisecondsUntilNoShow: number | null;
+  noShowTimeoutSeconds: number | null;
+  noShowDeadline: number | null;
 }

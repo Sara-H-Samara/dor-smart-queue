@@ -14,6 +14,9 @@ export interface ActiveTicket {
   distance: TicketDistance;
   turnIsNear: boolean;
   alertAtPeopleAhead: number | null;
+  millisecondsUntilNoShow: number | null;
+  noShowTimeoutSeconds: number | null;
+  noShowDeadline: number | null;
 }
 
 export interface TakenTicket {

@@ -15,7 +15,9 @@ public record ActiveTicketResponse(
         boolean hasOpenCounter,
         TicketDistance distance,
         boolean turnIsNear,
-        Integer alertAtPeopleAhead
+        Integer alertAtPeopleAhead,
+        Long millisecondsUntilNoShow,
+        Integer noShowTimeoutSeconds
 ) {
 
     public static ActiveTicketResponse forWaitingTicket(
@@ -37,10 +39,13 @@ public record ActiveTicketResponse(
                 hasOpenCounter,
                 ticket.getDistance(),
                 turnIsNear,
-                alertAtPeopleAhead);
+                alertAtPeopleAhead,
+                null,
+                null);
     }
 
-    public static ActiveTicketResponse forCalledTicket(Ticket ticket) {
+    public static ActiveTicketResponse forCalledTicket(
+            Ticket ticket, Long millisecondsUntilNoShow, int noShowTimeoutSeconds) {
         return new ActiveTicketResponse(
                 TicketResponse.formatTicketCode(ticket),
                 ticket.getServiceType().getName(),
@@ -52,6 +57,8 @@ public record ActiveTicketResponse(
                 true,
                 ticket.getDistance(),
                 false,
-                null);
+                null,
+                millisecondsUntilNoShow,
+                millisecondsUntilNoShow == null ? null : noShowTimeoutSeconds);
     }
 }

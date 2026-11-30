@@ -25,6 +25,8 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 
+import static com.sara.backend.support.TicketTestHelper.DEFAULT_NO_SHOW_TIMEOUT_SECONDS;
+import static com.sara.backend.support.TicketTestHelper.millisecondsUntilNoShowWhenCalledSecondsAgo;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -131,6 +133,17 @@ class StaffDeskControllerTest {
         assertEquals(TicketStatus.CALLED, savedTicket.getStatus());
         assertEquals(deskOne.getId(), savedTicket.getCounter().getId());
         assertNotNull(savedTicket.getCalledAt());
+    }
+
+    @Test
+    @DisplayName("Calling next gives the full time until the automatic no-show")
+    void callNext_withWaitingTicket_returnsFullNoShowCountdown() throws Exception {
+        waitingTicketFor("a@example.com", 1);
+
+        testHelper.callNext(staffToken, deskOne.getId())
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.millisecondsUntilNoShow").value(millisecondsUntilNoShowWhenCalledSecondsAgo(0)))
+                .andExpect(jsonPath("$.noShowTimeoutSeconds").value(DEFAULT_NO_SHOW_TIMEOUT_SECONDS));
     }
 
     @Test
@@ -262,6 +275,19 @@ class StaffDeskControllerTest {
     }
 
     @Test
+    @DisplayName("The current student shows the time left until the automatic no-show")
+    void currentStudent_withCalledTicket_returnsNoShowCountdown() throws Exception {
+        testHelper.registerStudentAndLogin("a@example.com");
+        testHelper.createCalledTicketCalledAtForRegisteredStudent(
+                "a@example.com", registration, 1, deskOne, LocalDateTime.now().minusSeconds(30));
+
+        testHelper.getCurrentStudent(staffToken, deskOne.getId())
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.millisecondsUntilNoShow").value(millisecondsUntilNoShowWhenCalledSecondsAgo(30)))
+                .andExpect(jsonPath("$.noShowTimeoutSeconds").value(DEFAULT_NO_SHOW_TIMEOUT_SECONDS));
+    }
+
+    @Test
     @DisplayName("A counter with no called ticket has no current student")
     void currentStudent_withNoCalledTicket_returnsNoContent() throws Exception {
         waitingTicketFor("a@example.com", 1);
@@ -358,6 +384,17 @@ class StaffDeskControllerTest {
                 .andExpect(jsonPath("$.status").value("DONE"));
 
         assertEquals(TicketStatus.DONE, statusInDatabase(called));
+    }
+
+    @Test
+    @DisplayName("A ticket marked done has no countdown")
+    void markDone_withCalledTicket_returnsNoCountdown() throws Exception {
+        Ticket called = calledTicketFor("a@example.com", 1);
+
+        testHelper.markDone(staffToken, called.getId())
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.millisecondsUntilNoShow").isEmpty())
+                .andExpect(jsonPath("$.noShowTimeoutSeconds").isEmpty());
     }
 
     @Test
