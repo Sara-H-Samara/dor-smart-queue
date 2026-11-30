@@ -6,6 +6,7 @@ import com.sara.backend.entities.ServiceType;
 import com.sara.backend.entities.TicketStatus;
 import com.sara.backend.entities.User;
 import com.sara.backend.repositories.CounterRepository;
+import com.sara.backend.repositories.PushSubscriptionRepository;
 import com.sara.backend.repositories.ServiceTypeRepository;
 import com.sara.backend.repositories.TicketRepository;
 import com.sara.backend.repositories.UserRepository;
@@ -24,6 +25,7 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 
 import java.time.LocalDate;
 
+import static com.sara.backend.support.TicketTestHelper.fcmEndpoint;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -56,6 +58,9 @@ class UserRoleControllerTest {
 
     @Autowired
     private TicketRepository ticketRepository;
+
+    @Autowired
+    private PushSubscriptionRepository pushSubscriptionRepository;
 
     @Autowired
     private PasswordEncoder passwordEncoder;
@@ -389,6 +394,32 @@ class UserRoleControllerTest {
                 .andExpect(jsonPath("$.role").value("STAFF"));
 
         assertEquals(Role.STAFF, roleInDatabase(student.getId()));
+    }
+
+    @Test
+    void changeRole_studentToStaff_deletesPushSubscriptions() throws Exception {
+        String studentToken = testHelper.registerStudentAndLogin(STUDENT_EMAIL);
+        testHelper.subscribeToPush(studentToken, fcmEndpoint("device-1")).andExpect(status().isNoContent());
+        Long studentId = userRepository.findByEmail(STUDENT_EMAIL).orElseThrow().getId();
+
+        mockMvc.perform(changeRoleRequest(adminToken, studentId, roleJson("STAFF")))
+                .andExpect(status().isOk());
+
+        assertEquals(0, pushSubscriptionRepository.countByUserId(studentId));
+    }
+
+    @Test
+    void changeRole_rejectedForActiveTicket_keepsPushSubscriptions() throws Exception {
+        String studentToken = testHelper.registerStudentAndLogin(STUDENT_EMAIL);
+        testHelper.subscribeToPush(studentToken, fcmEndpoint("device-1")).andExpect(status().isNoContent());
+        ServiceType service = testHelper.createActiveService("Registration", "R");
+        testHelper.createTicketForRegisteredStudent(STUDENT_EMAIL, service, 1, TicketStatus.WAITING);
+        Long studentId = userRepository.findByEmail(STUDENT_EMAIL).orElseThrow().getId();
+
+        mockMvc.perform(changeRoleRequest(adminToken, studentId, roleJson("STAFF")))
+                .andExpect(status().isConflict());
+
+        assertEquals(1, pushSubscriptionRepository.countByUserId(studentId));
     }
 
     private MockHttpServletRequestBuilder listUsersRequest(String token) {

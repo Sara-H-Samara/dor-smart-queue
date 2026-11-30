@@ -31,6 +31,10 @@ public interface UserRepository extends JpaRepository<User, Long> {
     Optional<User> findByIdWithWriteLock(@Param("id") Long id);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select u from User u where u.email = :email")
+    Optional<User> findByEmailWithWriteLock(@Param("email") String email);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select u from User u where u.role = :role order by u.id")
     List<User> findByRoleWithWriteLock(@Param("role") Role role);
 }

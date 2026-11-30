@@ -54,6 +54,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/counters").hasAnyRole("STAFF", "ADMIN")
                         .requestMatchers("/api/tickets/**").hasRole("STUDENT")
                         .requestMatchers("/api/services/**").hasRole("STUDENT")
+                        .requestMatchers("/api/push/**").hasRole("STUDENT")
                         .anyRequest().authenticated()
                 )
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);

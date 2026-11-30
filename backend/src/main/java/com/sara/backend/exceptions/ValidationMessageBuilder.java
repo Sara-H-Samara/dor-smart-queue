@@ -10,11 +10,14 @@ import java.util.stream.Collectors;
 public class ValidationMessageBuilder {
 
     public String buildInvalidFieldsMessage(List<FieldError> fieldErrors) {
-        String fieldNames = fieldErrors.stream()
-                .map(FieldError::getField)
+        return buildInvalidFieldNamesMessage(fieldErrors.stream().map(FieldError::getField).toList());
+    }
+
+    public String buildInvalidFieldNamesMessage(List<String> fieldNames) {
+        String joinedFieldNames = fieldNames.stream()
                 .distinct()
                 .sorted()
                 .collect(Collectors.joining(", "));
-        return "Invalid value for: " + fieldNames + ".";
+        return "Invalid value for: " + joinedFieldNames + ".";
     }
 }

@@ -90,7 +90,7 @@ A ticket code is the service code, a dash and the number with three digits, for 
 
 ## Endpoints
 
-27 endpoints in total.
+30 endpoints in total.
 
 ### Public (4)
 
@@ -101,7 +101,7 @@ A ticket code is the service code, a dash and the number with three digits, for 
 | GET | `/api/public/queue-status` | Data for the waiting screen |
 | GET | `/api/public/queue-stream` | Live updates for the waiting screen |
 
-### Student (5)
+### Student (7)
 
 | Method | Path | Purpose |
 |---|---|---|
@@ -110,6 +110,8 @@ A ticket code is the service code, a dash and the number with three digits, for 
 | GET | `/api/tickets/me` | Show my active ticket, or my ticket missed in the last 30 minutes |
 | POST | `/api/tickets/me/cancel` | Cancel my waiting ticket |
 | GET | `/api/tickets/me/stream` | Live updates for the student screen |
+| POST | `/api/push/subscriptions` | Save this browser for "your turn is near" alerts |
+| POST | `/api/push/subscriptions/remove` | Stop alerts on this browser |
 
 ### Staff (7)
 
@@ -380,6 +382,82 @@ No body. Response `204` with no content.
 
 Errors: `404` `You do not have an active ticket.`, `409` `A called ticket cannot be cancelled.`
 
+### POST /api/push/subscriptions
+
+Saves the push subscription of this browser, so the server can send a "your turn is near" alert later. Only a `STUDENT` can call it. The body is the browser's `subscription.toJSON()`:
+
+```json
+{
+  "endpoint": "https://fcm.googleapis.com/fcm/send/abc123",
+  "expirationTime": null,
+  "keys": { "p256dh": "BPq...", "auth": "kd3..." }
+}
+```
+
+- `endpoint`: required, at most 1024 characters, and it must pass the [push service allowlist](#push-service-allowlist).
+- `keys.p256dh`: required, base64url. It must decode to 65 bytes that start with `0x04`.
+- `keys.auth`: required, base64url. It must decode to 16 bytes.
+- Other fields, such as `expirationTime`, are ignored.
+
+Response `204` with no content. The answer is the same for a new browser, for the same browser saved again, and for a browser that was saved by another student before.
+
+- Saving the same `endpoint` again updates the keys and the save time. It does not add a row.
+- Saving an `endpoint` that another student saved before moves it to the caller (for example, another student signed in on the same browser).
+- One student keeps at most 5 browsers. Saving a sixth one deletes the one that was saved least recently.
+
+| Status | When | Message |
+|---|---|---|
+| `400` | A field is missing, empty, too long or has the wrong key length | `Invalid value for: <fields>.` (for example `keys.p256dh`) |
+| `400` | The body is not valid JSON | `The request body is not valid JSON.` |
+| `400` | The `endpoint` is not on the allowlist | `This push service is not supported.` |
+| `401` | No token or an old token | no body |
+| `403` | The caller is not a `STUDENT` | no body |
+
+The server never returns the `endpoint` or the keys, and never writes them to the log.
+
+### POST /api/push/subscriptions/remove
+
+Stops alerts on this browser. Only a `STUDENT` can call it.
+
+```json
+{ "endpoint": "https://fcm.googleapis.com/fcm/send/abc123" }
+```
+
+Response `204` with no content. It deletes the subscription only when it belongs to the caller. The answer is also `204` when nothing was deleted, so the caller cannot learn whether another student saved this `endpoint`.
+
+| Status | When | Message |
+|---|---|---|
+| `400` | `endpoint` is missing, empty or longer than 1024 characters | `Invalid value for: endpoint.` |
+| `401` | No token or an old token | no body |
+| `403` | The caller is not a `STUDENT` | no body |
+
+### Push service allowlist
+
+The server saves only endpoints of these push services:
+
+| Host | Browsers |
+|---|---|
+| `fcm.googleapis.com` | Chrome, Android, Samsung Internet, Opera, Brave |
+| `updates.push.services.mozilla.com` | Firefox |
+| `web.push.apple.com` | Safari on macOS 13+ and iOS 16.4+ |
+| `*.notify.windows.com` | Edge on Windows, for example `wns2-par02p.notify.windows.com` |
+
+An endpoint passes only when all of these are true:
+
+- The scheme is `https`.
+- There is no user name or password before the host.
+- There is no port, or the port is `443`.
+- The host, in lower case, is exactly one of the hosts above. The host is read from the parsed URL, never from the raw text, so `fcm.googleapis.com.attacker.com` and `https://attacker.com/fcm.googleapis.com` fail.
+- A `*.` entry matches exactly one extra label made of letters, digits and `-`. So `wns2-par02p.notify.windows.com` passes, but `a.b.notify.windows.com` and `notify.windows.com` fail.
+- A host with a trailing dot, an IP address and `localhost` always fail.
+
+To add a push service:
+
+1. Add its host to `ALLOWED_PUSH_HOSTS` in `PushEndpointPolicy`. It is the only place that lists the hosts.
+2. Use an exact host when the service has one fixed host. Use `*.` only when the first label changes per device, and never for a host that someone else can register.
+3. Add one passing and a few failing endpoints for the new host to `PushEndpointPolicyTest`.
+4. Add the host to the table above.
+
 ## Staff endpoints
 
 ### GET /api/counters
@@ -621,6 +699,8 @@ Response `200`: the user, in the same shape as one row of the list. When the use
 At least one admin always remains, because an admin cannot change their own role.
 
 After a role change, the old token of the changed user gets `401` on the next request (see [Authentication](#authentication)). The user must sign in again to get a token with the new role.
+
+When a student gets another role, all of their saved push subscriptions are deleted in the same change.
 
 A role change sends no live update event.
 

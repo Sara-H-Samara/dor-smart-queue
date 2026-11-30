@@ -8,6 +8,7 @@ import com.sara.backend.entities.TicketStatus;
 import com.sara.backend.entities.User;
 import com.sara.backend.repositories.TicketRepository;
 import com.sara.backend.repositories.UserRepository;
+import com.sara.backend.services.PushSubscriptionService;
 import com.sara.backend.services.UserRoleService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
@@ -35,6 +36,9 @@ public class UserRoleServiceImpl implements UserRoleService {
     @Autowired
     private TicketRepository ticketRepository;
 
+    @Autowired
+    private PushSubscriptionService pushSubscriptionService;
+
     @Override
     public UserPageResponse listUsers(String search, int page, int size, String callerEmail) {
         rejectInvalidPaging(page, size);
@@ -61,6 +65,9 @@ public class UserRoleServiceImpl implements UserRoleService {
             return UserRowResponse.from(user, false);
         }
         rejectWhileStudentHasActiveTicket(user);
+        if (user.getRole() == Role.STUDENT) {
+            pushSubscriptionService.removeAllSubscriptionsOfUser(user.getId());
+        }
 
         user.setRole(newRole);
         return UserRowResponse.from(userRepository.save(user), false);
