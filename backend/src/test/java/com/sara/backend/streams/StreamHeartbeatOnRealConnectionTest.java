@@ -35,6 +35,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 class StreamHeartbeatOnRealConnectionTest {
 
     private static final int HEARTBEATS_TO_WAIT_FOR = 3;
+    private static final Long SERVICE_ID_WITHOUT_COUNTERS = -1L;
 
     @LocalServerPort
     private int port;
@@ -117,7 +118,7 @@ class StreamHeartbeatOnRealConnectionTest {
         OpenStreamConnection connection = streamTestHelper.openReadyStream(port, PUBLIC_STREAM_PATH);
         streamTestHelper.assertHeartbeatsReceived(connection, HEARTBEATS_TO_WAIT_FOR);
 
-        queueChangeAnnouncer.announceTicketChanged();
+        queueChangeAnnouncer.announceTicketChanged(SERVICE_ID_WITHOUT_COUNTERS);
 
         assertEquals(TICKET_CHANGED_EVENT, streamTestHelper.awaitEventSkippingHeartbeats(connection));
     }

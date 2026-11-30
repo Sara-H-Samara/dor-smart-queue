@@ -5,6 +5,7 @@ import com.sara.backend.entities.Counter;
 import com.sara.backend.entities.Role;
 import com.sara.backend.entities.ServiceType;
 import com.sara.backend.entities.Ticket;
+import com.sara.backend.entities.TicketDistance;
 import com.sara.backend.entities.TicketStatus;
 import com.sara.backend.entities.User;
 import com.sara.backend.repositories.CounterRepository;
@@ -25,7 +26,9 @@ import static org.hamcrest.Matchers.both;
 import static org.hamcrest.Matchers.greaterThan;
 import static org.hamcrest.Matchers.lessThanOrEqualTo;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 public class TicketTestHelper {
@@ -153,6 +156,13 @@ public class TicketTestHelper {
         return ticketRepository.save(ticket);
     }
 
+    public Ticket createWaitingTicketWithDistance(
+            String email, ServiceType service, int number, TicketDistance distance) {
+        Ticket ticket = createTicketForRegisteredStudent(email, service, number, TicketStatus.WAITING);
+        ticket.setDistance(distance);
+        return ticketRepository.save(ticket);
+    }
+
     public Ticket createCalledTicketForRegisteredStudent(
             String email, ServiceType service, int number, Counter counter) {
         Ticket ticket = new Ticket();
@@ -266,5 +276,35 @@ public class TicketTestHelper {
     public ResultActions markNoShow(String token, Long ticketId) throws Exception {
         return mockMvc.perform(post("/api/tickets/{ticketId}/no-show", ticketId)
                 .header("Authorization", "Bearer " + token));
+    }
+
+    public ResultActions takeTicketWithDistance(String token, Long serviceId, TicketDistance distance)
+            throws Exception {
+        return mockMvc.perform(post("/api/tickets")
+                .header("Authorization", "Bearer " + token)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"serviceId\":%d,\"distance\":\"%s\"}".formatted(serviceId, distance)));
+    }
+
+    public ResultActions updateCounterActive(String adminToken, Long counterId, boolean active) throws Exception {
+        return mockMvc.perform(patch("/api/admin/counters/{id}/active", counterId)
+                .header("Authorization", "Bearer " + adminToken)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"active\":%s}".formatted(active)));
+    }
+
+    public ResultActions updateCounter(String adminToken, Long counterId, String name, Long serviceId)
+            throws Exception {
+        return mockMvc.perform(put("/api/admin/counters/{id}", counterId)
+                .header("Authorization", "Bearer " + adminToken)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"name\":\"%s\",\"serviceId\":%d}".formatted(name, serviceId)));
+    }
+
+    public ResultActions updateServiceActive(String adminToken, Long serviceId, boolean active) throws Exception {
+        return mockMvc.perform(patch("/api/admin/services/{id}/active", serviceId)
+                .header("Authorization", "Bearer " + adminToken)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"active\":%s}".formatted(active)));
     }
 }

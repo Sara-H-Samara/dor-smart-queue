@@ -47,6 +47,9 @@ public class Ticket {
     @Column(nullable = false, length = 20, columnDefinition = "varchar(20) not null default 'NEAR'")
     private TicketDistance distance = TicketDistance.NEAR;
 
+    @Column(name = "near_alert_claimed_at")
+    private LocalDateTime nearAlertClaimedAt;
+
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
@@ -83,6 +86,8 @@ public class Ticket {
 
     public LocalDateTime getFinishedAt() { return finishedAt; }
     public void setFinishedAt(LocalDateTime finishedAt) { this.finishedAt = finishedAt; }
+
+    public LocalDateTime getNearAlertClaimedAt() { return nearAlertClaimedAt; }
 
     public LocalDateTime getCreatedAt() { return createdAt; }
 }

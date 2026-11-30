@@ -99,7 +99,7 @@ public class TicketServiceImpl implements TicketService {
 
         try {
             Ticket savedTicket = ticketRepository.saveAndFlush(ticket);
-            queueChangeAnnouncer.announceTicketChanged();
+            queueChangeAnnouncer.announceTicketChanged(serviceId);
             return TicketResponse.from(savedTicket);
         } catch (DataIntegrityViolationException e) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Please try again.");
@@ -163,7 +163,7 @@ public class TicketServiceImpl implements TicketService {
 
         ticket.setStatus(TicketStatus.CANCELLED);
         ticketRepository.save(ticket);
-        queueChangeAnnouncer.announceTicketChanged();
+        queueChangeAnnouncer.announceTicketChanged(ticket.getServiceType().getId());
     }
 
     private int estimateWaitMinutes(Ticket ticket, int peopleAhead, int openCounterCount) {

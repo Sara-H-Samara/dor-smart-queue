@@ -41,6 +41,10 @@ public class TurnAlertPolicy {
         return Math.multiplyExact(peopleAheadLimitFor(distance), openCounterCount);
     }
 
+    public int largestAlertAtPeopleAhead(int openCounterCount) {
+        return alertAtPeopleAheadFor(TicketDistance.FAR, openCounterCount);
+    }
+
     public boolean isTurnNear(int peopleAhead, TicketDistance distance, int openCounterCount) {
         return peopleAhead <= alertAtPeopleAheadFor(distance, openCounterCount);
     }

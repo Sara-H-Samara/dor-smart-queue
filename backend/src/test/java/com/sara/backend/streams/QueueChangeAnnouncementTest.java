@@ -25,6 +25,7 @@ class QueueChangeAnnouncementTest {
     private static final String CONFIGURATION_CHANGED_EVENT = "event:configuration-changed\ndata:{}\n\n";
     private static final long EVENT_WAIT_MILLIS = 2000;
     private static final long NO_EVENT_WAIT_MILLIS = 300;
+    private static final Long SERVICE_ID_WITHOUT_COUNTERS = -1L;
 
     @Autowired
     private QueueChangeAnnouncer queueChangeAnnouncer;
@@ -57,7 +58,8 @@ class QueueChangeAnnouncementTest {
 
     @Test
     void announceTicketChanged_afterCommit_sendsEmptyTicketChangedEventToPublicStudentAndStaff() {
-        transactionTemplate.executeWithoutResult(status -> queueChangeAnnouncer.announceTicketChanged());
+        transactionTemplate.executeWithoutResult(
+                status -> queueChangeAnnouncer.announceTicketChanged(SERVICE_ID_WITHOUT_COUNTERS));
 
         assertEquals(TICKET_CHANGED_EVENT, publicEmitter.pollEvent(EVENT_WAIT_MILLIS));
         assertEquals(TICKET_CHANGED_EVENT, studentEmitter.pollEvent(EVENT_WAIT_MILLIS));
@@ -66,7 +68,8 @@ class QueueChangeAnnouncementTest {
 
     @Test
     void announceTicketChanged_afterCommit_doesNotSendToAdmin() {
-        transactionTemplate.executeWithoutResult(status -> queueChangeAnnouncer.announceTicketChanged());
+        transactionTemplate.executeWithoutResult(
+                status -> queueChangeAnnouncer.announceTicketChanged(SERVICE_ID_WITHOUT_COUNTERS));
 
         assertEquals(TICKET_CHANGED_EVENT, publicEmitter.pollEvent(EVENT_WAIT_MILLIS));
         assertNull(adminEmitter.pollEvent(NO_EVENT_WAIT_MILLIS));
@@ -85,7 +88,7 @@ class QueueChangeAnnouncementTest {
     @Test
     void announceTicketChanged_beforeCommit_sendsNothingUntilTheTransactionCommits() {
         transactionTemplate.executeWithoutResult(status -> {
-            queueChangeAnnouncer.announceTicketChanged();
+            queueChangeAnnouncer.announceTicketChanged(SERVICE_ID_WITHOUT_COUNTERS);
             assertNull(publicEmitter.pollEvent(NO_EVENT_WAIT_MILLIS));
         });
 
@@ -95,7 +98,7 @@ class QueueChangeAnnouncementTest {
     @Test
     void announceTicketChanged_whenTransactionRollsBack_sendsNothing() {
         transactionTemplate.executeWithoutResult(status -> {
-            queueChangeAnnouncer.announceTicketChanged();
+            queueChangeAnnouncer.announceTicketChanged(SERVICE_ID_WITHOUT_COUNTERS);
             status.setRollbackOnly();
         });
         queueChangeAnnouncer.announceConfigurationChanged();
@@ -106,7 +109,7 @@ class QueueChangeAnnouncementTest {
 
     @Test
     void announceTicketChanged_withoutTransaction_sendsImmediately() {
-        queueChangeAnnouncer.announceTicketChanged();
+        queueChangeAnnouncer.announceTicketChanged(SERVICE_ID_WITHOUT_COUNTERS);
 
         assertEquals(TICKET_CHANGED_EVENT, publicEmitter.pollEvent(EVENT_WAIT_MILLIS));
     }
