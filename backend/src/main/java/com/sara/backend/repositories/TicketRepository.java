@@ -3,13 +3,11 @@ package com.sara.backend.repositories;
 import com.sara.backend.entities.Ticket;
 import com.sara.backend.entities.TicketStatus;
 import jakarta.persistence.LockModeType;
-import jakarta.persistence.QueryHint;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
-import org.springframework.data.jpa.repository.QueryHints;
 import org.springframework.data.repository.query.Param;
 
 import java.time.LocalDate;
@@ -64,10 +62,9 @@ public interface TicketRepository extends JpaRepository<Ticket, Long> {
             @Param("statuses") Collection<TicketStatus> statuses);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
-    @QueryHints(@QueryHint(name = "jakarta.persistence.lock.timeout", value = "-2"))
     @Query("select t from Ticket t where t.serviceType.id = :serviceId and t.ticketDate = :date"
             + " and t.status = com.sara.backend.entities.TicketStatus.WAITING order by t.number asc")
-    List<Ticket> findOldestWaitingTicketSkippingLocked(
+    List<Ticket> findOldestWaitingTicketWithWriteLock(
             @Param("serviceId") Long serviceId, @Param("date") LocalDate date, Pageable pageable);
 
     List<Ticket> findByServiceTypeIdAndTicketDateAndStatusOrderByNumberAsc(
