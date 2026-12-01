@@ -5,6 +5,7 @@ import { Subject, of } from 'rxjs';
 import { LiveUpdateService } from '../../../core/live-updates/live-update.service';
 import { ActiveService } from '../../../core/models/active-service.model';
 import { ActiveTicket, TakenTicket } from '../../../core/models/ticket.model';
+import { PushSubscriptionService } from '../../../core/push/push-subscription.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { StudentCatalogService } from '../../../core/services/student-catalog.service';
 import { TicketService } from '../../../core/services/ticket.service';
@@ -73,6 +74,8 @@ describe('StudentTicketPage', () => {
   let cancelMyActiveTicket: ReturnType<typeof vi.fn>;
   let listActiveServices: ReturnType<typeof vi.fn>;
   let fakeLiveUpdateService: FakeLiveUpdateService;
+  let logout: ReturnType<typeof vi.fn>;
+  let stopForSignOut: ReturnType<typeof vi.fn>;
 
   beforeEach(() => {
     fetchMyActiveTicket = vi.fn();
@@ -80,6 +83,8 @@ describe('StudentTicketPage', () => {
     cancelMyActiveTicket = vi.fn();
     listActiveServices = vi.fn();
     fakeLiveUpdateService = new FakeLiveUpdateService();
+    logout = vi.fn();
+    stopForSignOut = vi.fn().mockResolvedValue(undefined);
 
     TestBed.configureTestingModule({
       providers: [
@@ -89,7 +94,11 @@ describe('StudentTicketPage', () => {
         },
         { provide: StudentCatalogService, useValue: { listActiveServices } },
         { provide: LiveUpdateService, useValue: fakeLiveUpdateService },
-        { provide: AuthService, useValue: { fullName: () => 'Sara Samara', logout: vi.fn() } },
+        { provide: AuthService, useValue: { fullName: () => 'Sara Samara', logout } },
+        {
+          provide: PushSubscriptionService,
+          useValue: { loadState: vi.fn().mockResolvedValue('off'), stopForSignOut },
+        },
         { provide: Router, useValue: { navigateByUrl: vi.fn() } },
       ],
     });
@@ -799,6 +808,44 @@ describe('StudentTicketPage', () => {
       fixture.detectChanges();
 
       expect(pageElement(fixture).textContent).toContain('No counter open right now');
+    });
+  });
+
+  describe('turn-near alerts', () => {
+    it('render_waitingTicket_showsPushToggle', async () => {
+      fetchMyActiveTicket.mockReturnValue(of(waitingTicket));
+      const fixture = createPage();
+      await fixture.whenStable();
+      fixture.detectChanges();
+
+      expect(pageElement(fixture).querySelector('app-turn-near-push-toggle')).not.toBeNull();
+      expect(buttonWithText(fixture, 'Notify me when my turn is near')).toBeDefined();
+    });
+
+    it('render_calledOrMissedTicket_hidesPushToggle', () => {
+      for (const ticket of [calledTicket, missedTicket]) {
+        fetchMyActiveTicket.mockReturnValue(of(ticket));
+        const fixture = createPage();
+
+        expect(pageElement(fixture).querySelector('app-turn-near-push-toggle')).toBeNull();
+        fixture.destroy();
+      }
+    });
+
+    it('signOut_withSubscription_stopsPushBeforeLogout', async () => {
+      fetchMyActiveTicket.mockReturnValue(of(waitingTicket));
+      const fixture = createPage();
+      const navigateByUrl = TestBed.inject(Router).navigateByUrl as ReturnType<typeof vi.fn>;
+
+      buttonWithText(fixture, 'Sign out')?.click();
+      await fixture.whenStable();
+
+      expect(stopForSignOut).toHaveBeenCalledTimes(1);
+      expect(logout).toHaveBeenCalledTimes(1);
+      expect(stopForSignOut.mock.invocationCallOrder[0]).toBeLessThan(
+        logout.mock.invocationCallOrder[0],
+      );
+      expect(navigateByUrl).toHaveBeenCalledWith('/login');
     });
   });
 });

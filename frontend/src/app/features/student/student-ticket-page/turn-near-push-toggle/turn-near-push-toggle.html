@@ -1,0 +1,15 @@
+@if (controlState() !== 'hidden') {
+  <section class="push-control" aria-label="Turn-near alerts">
+    <p class="push-status" role="status">{{ statusText() }}</p>
+    @if (showsTurnOnButton()) {
+      <button class="btn" type="button" [disabled]="isBusy()" (click)="turnOn()">
+        Notify me when my turn is near
+      </button>
+    }
+    @if (showsTurnOffButton()) {
+      <button class="btn btn-secondary" type="button" [disabled]="isBusy()" (click)="turnOff()">
+        Turn off
+      </button>
+    }
+  </section>
+}

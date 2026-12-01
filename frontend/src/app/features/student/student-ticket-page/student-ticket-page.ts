@@ -6,6 +6,7 @@ import { EMPTY, Observable, catchError, ignoreElements, switchMap, tap } from 'r
 import { LiveUpdateService } from '../../../core/live-updates/live-update.service';
 import { ActiveService } from '../../../core/models/active-service.model';
 import { ActiveTicket, TicketDistance } from '../../../core/models/ticket.model';
+import { PushSubscriptionService } from '../../../core/push/push-subscription.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { StudentCatalogService } from '../../../core/services/student-catalog.service';
 import { TicketService } from '../../../core/services/ticket.service';
@@ -14,6 +15,7 @@ import { DistancePicker } from './distance-picker/distance-picker';
 import { firstNameOf } from './first-name';
 import { ServiceTileList } from './service-tile-list/service-tile-list';
 import { TicketCard } from './ticket-card/ticket-card';
+import { TurnNearPushToggle } from './turn-near-push-toggle/turn-near-push-toggle';
 import {
   isConflict,
   isNoActiveTicket,
@@ -25,7 +27,7 @@ type StudentScreenState = 'loading' | 'ticket' | 'noTicket' | 'failed';
 
 @Component({
   selector: 'app-student-ticket-page',
-  imports: [PageHeader, TicketCard, ServiceTileList, DistancePicker],
+  imports: [PageHeader, TicketCard, ServiceTileList, DistancePicker, TurnNearPushToggle],
   templateUrl: './student-ticket-page.html',
   styleUrl: './student-ticket-page.scss',
 })
@@ -36,6 +38,7 @@ export class StudentTicketPage {
   private readonly ticketService = inject(TicketService);
   private readonly studentCatalogService = inject(StudentCatalogService);
   private readonly liveUpdateService = inject(LiveUpdateService);
+  private readonly pushSubscriptionService = inject(PushSubscriptionService);
 
   protected readonly studentFirstName = computed(() => firstNameOf(this.authService.fullName()));
   protected readonly screenState = signal<StudentScreenState>('loading');
@@ -87,7 +90,8 @@ export class StudentTicketPage {
     this.showServiceListWithoutTicket();
   }
 
-  protected signOut(): void {
+  protected async signOut(): Promise<void> {
+    await this.pushSubscriptionService.stopForSignOut();
     this.authService.logout();
     this.router.navigateByUrl('/login');
   }
