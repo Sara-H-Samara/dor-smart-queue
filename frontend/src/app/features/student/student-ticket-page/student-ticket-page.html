@@ -20,6 +20,9 @@
           (leaveQueueRequested)="leaveQueue()"
           (newTicketRequested)="openServiceListForNewTicket()"
         />
+        @if (ticket.status === 'WAITING') {
+          <app-turn-near-push-toggle />
+        }
       }
     }
     @case ('failed') {

@@ -14,6 +14,14 @@ Dor is a digital queue for a university Student Affairs office. Paper queue numb
 - See how much time is left to reach the counter before the ticket becomes a no-show (for example "Please arrive within 1:23").
 - See "You missed your turn" on a red "Missed" ticket after a no-show, with a "Get a new ticket" button. This is the same for an automatic no-show and a no-show marked by staff. The card is shown for 30 minutes after the call, also after a reload, but only while the missed ticket is the student's latest ticket. Once the student takes a new ticket, the old missed ticket never comes back, even after the new ticket is done or cancelled.
 - Leave the queue while the ticket is still waiting.
+- Get a phone or desktop alert when the turn is near. Under a waiting ticket, the button "Notify me when my turn is near" asks the browser for permission (only after the press, never on page load), and the alert shows "Your turn is near" with the ticket and service, for example "Ticket R-007 · Registration". Clicking the alert opens the Dor tab. Each ticket gets its own alert, and a new alert always makes a sound or banner again. The alert stays on screen until the student closes it where the system allows it (Chrome on Windows, Linux and Android; on macOS the system alert style decides), and it vibrates on Android (iPhone ignores vibration). A new version of the notification worker takes over open tabs at once, so nobody has to close all tabs to get it. The control shows one of these states:
+  - "Notify me when my turn is near": alerts are not on yet.
+  - "Alerts are on for this device", with a "Turn off" button.
+  - "Alerts are blocked for this site...": the browser blocked alerts. The text explains how to allow them again in the site settings.
+  - "This browser cannot send alerts. Keep this page open.": the browser has no Web Push, or the page is not on HTTPS or localhost. iPhone Safari is here too, until Dor can be added to the Home Screen.
+  - Nothing: Web Push is off on the server (no VAPID keys, see `API.md`).
+  - "Alerts could not be turned on." or "Alerts could not be turned off.", with the button to try again.
+- Signing out turns alerts off on that device: the browser subscription is removed on the server and in the browser. When a session ends because the token expired, the browser subscription is removed too.
 
 **Staff**
 
@@ -175,12 +183,12 @@ frontend/src/app/
 
 ## API overview
 
-| Who     | Endpoints                                                                                                                                                                                                              |
-| ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Public  | `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/public/queue-status`, `GET /api/public/queue-stream`                                                                                                      |
-| Student | `GET /api/services`, `POST /api/tickets`, `GET /api/tickets/me`, `POST /api/tickets/me/cancel`, `GET /api/tickets/me/stream`                                                                                           |
-| Staff   | `GET /api/counters`, `POST /api/counters/{id}/call-next`, `GET /api/counters/{id}/current`, `GET /api/counters/{id}/waiting`, `POST /api/tickets/{id}/done`, `POST /api/tickets/{id}/no-show`, `GET /api/staff/stream` |
-| Admin   | `GET /api/counters`, `GET /api/admin/stream`, and `GET`, `POST`, `PUT /{id}`, `PATCH /{id}/active` on `/api/admin/services` and `/api/admin/counters`                                                                  |
+| Who     | Endpoints                                                                                                                                                                                                                       |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Public  | `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/public/queue-status`, `GET /api/public/queue-stream`                                                                                                               |
+| Student | `GET /api/services`, `POST /api/tickets`, `GET /api/tickets/me`, `POST /api/tickets/me/cancel`, `GET /api/tickets/me/stream`, `GET /api/push/public-key`, `POST /api/push/subscriptions`, `POST /api/push/subscriptions/remove` |
+| Staff   | `GET /api/counters`, `POST /api/counters/{id}/call-next`, `GET /api/counters/{id}/current`, `GET /api/counters/{id}/waiting`, `POST /api/tickets/{id}/done`, `POST /api/tickets/{id}/no-show`, `GET /api/staff/stream`          |
+| Admin   | `GET /api/counters`, `GET /api/admin/stream`, and `GET`, `POST`, `PUT /{id}`, `PATCH /{id}/active` on `/api/admin/services` and `/api/admin/counters`                                                                           |
 
 Protected endpoints need the header `Authorization: Bearer <token>`. See [API.md](API.md) for every endpoint with examples.
 
