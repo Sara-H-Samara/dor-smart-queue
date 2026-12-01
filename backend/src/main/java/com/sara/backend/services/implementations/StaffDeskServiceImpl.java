@@ -52,7 +52,7 @@ public class StaffDeskServiceImpl implements StaffDeskService {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "This counter is already serving a student.");
         }
 
-        List<Ticket> oldestWaitingTickets = ticketRepository.findOldestWaitingTicketSkippingLocked(
+        List<Ticket> oldestWaitingTickets = ticketRepository.findOldestWaitingTicketWithWriteLock(
                 counter.getServiceType().getId(), LocalDate.now(), PageRequest.of(0, 1));
         if (oldestWaitingTickets.isEmpty()) {
             return Optional.empty();
