@@ -1,7 +1,9 @@
 <div class="list-row">
   <span class="list-row-meta">
     <span class="list-row-name">{{ user().fullName }}</span>
-    <span class="list-row-detail">{{ user().email }}</span>
+    <span class="list-row-detail"
+      ><bdi dir="ltr">{{ user().email }}</bdi></span
+    >
   </span>
   <span class="state-chip role-chip">{{ roleLabels[user().role] }}</span>
   @if (user().currentUser) {

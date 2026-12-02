@@ -1,3 +1,5 @@
+@use '../../../../shared/styles/text-tracking';
+
 :host {
   display: block;
   height: 100%;
@@ -6,6 +8,7 @@
 .counter-tile {
   --notch-x: calc(440 * var(--tv-unit));
   --notch-radius: calc(24 * var(--tv-unit));
+  --notch-position: var(--notch-x);
 
   position: relative;
   display: flex;
@@ -16,23 +19,27 @@
   border: 2px solid var(--color-separator);
   border-radius: calc(36 * var(--tv-unit));
   -webkit-mask:
-    radial-gradient(circle var(--notch-radius) at var(--notch-x) 0, #0000 97%, #000) top / 100% 51%
-      no-repeat,
-    radial-gradient(circle var(--notch-radius) at var(--notch-x) 100%, #0000 97%, #000) bottom /
-      100% 51% no-repeat;
+    radial-gradient(circle var(--notch-radius) at var(--notch-position) 0, #0000 97%, #000) top /
+      100% 51% no-repeat,
+    radial-gradient(circle var(--notch-radius) at var(--notch-position) 100%, #0000 97%, #000)
+      bottom / 100% 51% no-repeat;
   mask:
-    radial-gradient(circle var(--notch-radius) at var(--notch-x) 0, #0000 97%, #000) top / 100% 51%
-      no-repeat,
-    radial-gradient(circle var(--notch-radius) at var(--notch-x) 100%, #0000 97%, #000) bottom /
-      100% 51% no-repeat;
+    radial-gradient(circle var(--notch-radius) at var(--notch-position) 0, #0000 97%, #000) top /
+      100% 51% no-repeat,
+    radial-gradient(circle var(--notch-radius) at var(--notch-position) 100%, #0000 97%, #000)
+      bottom / 100% 51% no-repeat;
+
+  &:dir(rtl) {
+    --notch-position: calc(100% - var(--notch-x));
+  }
 
   &::before {
     position: absolute;
     top: 0;
     bottom: 0;
-    left: var(--notch-x);
+    inset-inline-start: var(--notch-x);
     content: '';
-    border-left: calc(4 * var(--tv-unit)) dashed
+    border-inline-start: calc(4 * var(--tv-unit)) dashed
       color-mix(in srgb, var(--color-text) 40%, transparent);
   }
 }
@@ -43,7 +50,11 @@
   border-color: transparent;
 
   &::before {
-    border-left-color: color-mix(in srgb, var(--color-state-called-on-solid) 60%, transparent);
+    border-inline-start-color: color-mix(
+      in srgb,
+      var(--color-state-called-on-solid) 60%,
+      transparent
+    );
   }
 
   .service-name {
@@ -56,14 +67,14 @@
   flex: 0 0 var(--notch-x);
   flex-direction: column;
   gap: calc(6 * var(--tv-unit));
-  padding-left: calc(48 * var(--tv-unit));
+  padding-inline-start: calc(48 * var(--tv-unit));
 }
 
 .counter-name {
   font-size: calc(44 * var(--tv-unit));
   font-weight: var(--fw-bold);
   line-height: 1.1;
-  letter-spacing: -0.02em;
+  @include text-tracking.text-tracking(-0.02em);
 }
 
 .service-name {
@@ -72,7 +83,7 @@
 }
 
 .ticket-code {
-  padding-left: calc(56 * var(--tv-unit));
+  padding-inline-start: calc(56 * var(--tv-unit));
   font-size: calc(176 * var(--tv-unit));
   font-weight: var(--fw-bold);
   font-variant-numeric: tabular-nums;
@@ -82,7 +93,7 @@
 }
 
 .not-serving {
-  padding-left: calc(56 * var(--tv-unit));
+  padding-inline-start: calc(56 * var(--tv-unit));
   font-size: calc(44 * var(--tv-unit));
   color: var(--color-text-muted);
 }

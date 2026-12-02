@@ -1,3 +1,5 @@
+@use '../../../../shared/styles/text-tracking';
+
 :host {
   display: block;
 }
@@ -5,7 +7,7 @@
 .call-next-button {
   min-height: 6.5rem;
   font-size: var(--fs-large-title);
-  letter-spacing: -0.02em;
+  @include text-tracking.text-tracking(-0.02em);
 }
 
 .waiting-count {

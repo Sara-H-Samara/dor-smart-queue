@@ -34,6 +34,10 @@
   background: var(--color-state-called-solid);
   transform-origin: left;
   transition: transform 1s linear;
+
+  &:dir(rtl) {
+    transform-origin: right;
+  }
 }
 
 :host(.for-staff.is-ending) {

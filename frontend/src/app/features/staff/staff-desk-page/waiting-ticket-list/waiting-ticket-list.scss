@@ -1,5 +1,6 @@
 @use '../../../../shared/styles/list-group';
 @use '../../../../shared/styles/state-chip';
+@use '../../../../shared/styles/text-tracking';
 
 :host {
   display: block;
@@ -9,7 +10,7 @@
   margin: 0 var(--space-4) var(--space-2);
   font-size: var(--fs-small);
   font-weight: var(--fw-bold);
-  letter-spacing: 0.02em;
+  @include text-tracking.text-tracking(0.02em);
   text-transform: uppercase;
   color: var(--color-text-muted);
 }

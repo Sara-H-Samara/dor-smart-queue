@@ -11,7 +11,9 @@
         <span class="state-chip">{{ stateLabel() }}</span>
       </div>
 
-      <div class="ticket-code">{{ ticket().ticketCode }}</div>
+      <div class="ticket-code">
+        <bdi dir="ltr">{{ ticket().ticketCode }}</bdi>
+      </div>
 
       <div class="ticket-status">
         @if (isMissed()) {
