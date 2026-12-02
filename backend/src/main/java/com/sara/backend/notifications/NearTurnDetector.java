@@ -50,9 +50,20 @@ public class NearTurnDetector {
         nearTurnDetectionExecutor.execute(() -> detectNearTurns(event));
     }
 
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
+    public void scheduleDetectionAfterSubscriptionSaved(PushSubscriptionSavedEvent event) {
+        nearTurnDetectionExecutor.execute(() -> detectNearTurnOfStudent(event.studentId()));
+    }
+
     private void detectNearTurns(QueueChangedEvent event) {
         transactionTemplate.executeWithoutResult(
                 transactionStatus -> serviceIdsToCheck(event).forEach(this::claimNewlyNearTickets));
+    }
+
+    private void detectNearTurnOfStudent(Long studentId) {
+        transactionTemplate.executeWithoutResult(transactionStatus -> ticketRepository
+                .findServiceIdOfWaitingTicket(studentId, LocalDate.now())
+                .ifPresent(this::claimNewlyNearTickets));
     }
 
     private Set<Long> serviceIdsToCheck(QueueChangedEvent event) {
@@ -76,7 +87,8 @@ public class NearTurnDetector {
             Ticket waitingTicket = firstWaitingTickets.get(peopleAhead);
             if (waitingTicket.getNearAlertClaimedAt() == null
                     && turnAlertPolicy.isTurnNear(peopleAhead, waitingTicket.getDistance(), openCounterCount)
-                    && ticketRepository.claimNearAlert(waitingTicket.getId(), LocalDateTime.now()) == 1) {
+                    && ticketRepository.claimNearAlertForSubscribedStudent(
+                            waitingTicket.getId(), LocalDateTime.now()) == 1) {
                 eventPublisher.publishEvent(TurnBecameNearEvent.from(waitingTicket));
             }
         }

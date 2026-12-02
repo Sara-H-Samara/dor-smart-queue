@@ -22,6 +22,7 @@ Dor is a digital queue for a university Student Affairs office. Paper queue numb
   - Nothing: Web Push is off on the server (no VAPID keys, see `API.md`).
   - "Alerts could not be turned on." or "Alerts could not be turned off.", with the button to try again.
 - Signing out turns alerts off on that device: the browser subscription is removed on the server and in the browser. When a session ends because the token expired, the browser subscription is removed too.
+- If alerts are on and the turn is near, the student gets exactly one alert for that ticket. Turning alerts on while the turn is already near sends the alert right away. A device added after the alert was sent gets nothing for that ticket, and if all devices are removed before the alert goes out, no alert comes for that ticket (see "Turn-near alerts" in `API.md`).
 
 **Staff**
 

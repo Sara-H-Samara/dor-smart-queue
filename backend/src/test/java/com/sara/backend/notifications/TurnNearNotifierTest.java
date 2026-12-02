@@ -6,7 +6,9 @@ import com.sara.backend.entities.Role;
 import com.sara.backend.entities.ServiceType;
 import com.sara.backend.entities.Ticket;
 import com.sara.backend.entities.TicketDistance;
+import com.sara.backend.entities.User;
 import com.sara.backend.repositories.CounterRepository;
+import com.sara.backend.repositories.PushSubscriptionRepository;
 import com.sara.backend.repositories.ServiceTypeRepository;
 import com.sara.backend.repositories.TicketRepository;
 import com.sara.backend.repositories.UserRepository;
@@ -28,6 +30,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 import java.util.List;
 
+import static com.sara.backend.support.PushSubscriptionTestData.saveSubscriptionFor;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -76,6 +79,9 @@ class TurnNearNotifierTest {
     @Autowired
     private RecordingNotificationChannel recordingNotificationChannel;
 
+    @Autowired
+    private PushSubscriptionRepository pushSubscriptionRepository;
+
     private TransactionTemplate transactionTemplate;
 
     @BeforeEach
@@ -122,7 +128,8 @@ class TurnNearNotifierTest {
         ServiceType registration = testHelper.createActiveService("Registration", "R");
         Counter deskOne = testHelper.createCounter("Desk 1", registration);
         String staffToken = testHelper.loginAsNewStaff();
-        testHelper.createUserInDatabase("Waiting Student", WAITING_STUDENT_EMAIL, Role.STUDENT);
+        User waitingStudent = testHelper.createUserInDatabase("Waiting Student", WAITING_STUDENT_EMAIL, Role.STUDENT);
+        saveSubscriptionFor(transactionManager, pushSubscriptionRepository, waitingStudent.getId());
         for (int number = 1; number <= 3; number++) {
             testHelper.createWaitingTicketWithDistance(
                     WAITING_STUDENT_EMAIL, registration, number, TicketDistance.NEAR);

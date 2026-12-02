@@ -9,6 +9,7 @@ import com.sara.backend.entities.Ticket;
 import com.sara.backend.entities.TicketDistance;
 import com.sara.backend.entities.TicketStatus;
 import com.sara.backend.repositories.CounterRepository;
+import com.sara.backend.repositories.PushSubscriptionRepository;
 import com.sara.backend.repositories.ServiceTypeRepository;
 import com.sara.backend.repositories.TicketRepository;
 import com.sara.backend.repositories.UserRepository;
@@ -21,14 +22,21 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.transaction.PlatformTransactionManager;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.Callable;
 
+import static com.sara.backend.support.PushSubscriptionTestData.saveSubscriptionFor;
+import static com.sara.backend.support.SimultaneousRequests.runAtTheSameTime;
+import static com.sara.backend.support.SimultaneousRequests.statusesOf;
+import static com.sara.backend.support.TicketTestHelper.fcmEndpoint;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -41,6 +49,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class NearTurnDetectionTest {
 
     private static final String WAITING_STUDENT_EMAIL = "waiting@example.com";
+    private static final String SUBSCRIBER_EMAIL = "subscriber@example.com";
+    private static final int NO_CONTENT = 204;
 
     @Autowired
     private MockMvc mockMvc;
@@ -66,6 +76,12 @@ class NearTurnDetectionTest {
     @Autowired
     private RecordedTurnBecameNearEvents recordedTurnBecameNearEvents;
 
+    @Autowired
+    private PushSubscriptionRepository pushSubscriptionRepository;
+
+    @Autowired
+    private PlatformTransactionManager transactionManager;
+
     private TicketTestHelper testHelper;
     private ServiceType registration;
     private Counter deskOne;
@@ -87,6 +103,7 @@ class NearTurnDetectionTest {
         staffToken = testHelper.loginAsNewStaff();
         adminToken = testHelper.loginAsAdmin();
         testHelper.createUserInDatabase("Waiting Student", WAITING_STUDENT_EMAIL, Role.STUDENT);
+        saveSubscriptionOfStudent(WAITING_STUDENT_EMAIL);
         recordedTurnBecameNearEvents.awaitQueuedDetections();
         recordedTurnBecameNearEvents.clear();
     }
@@ -153,6 +170,7 @@ class NearTurnDetectionTest {
     @DisplayName("A ticket taken in an empty queue is claimed at once with the ticket, student and service")
     void takeTicket_withEmptyQueue_claimsNearAlertAndPublishesEvent() throws Exception {
         String studentToken = testHelper.registerStudentAndLogin("joining@example.com");
+        saveSubscriptionOfStudent("joining@example.com");
 
         String responseBody = testHelper.takeTicket(studentToken, registration.getId())
                 .andExpect(status().isCreated())
@@ -172,6 +190,7 @@ class NearTurnDetectionTest {
     void takeTicket_farWithSixAhead_claimsNearAlert() throws Exception {
         createWaitingNearTickets(registration, 6);
         String studentToken = testHelper.registerStudentAndLogin("joining@example.com");
+        saveSubscriptionOfStudent("joining@example.com");
 
         Long ticketId = takeTicketAndReadId(studentToken, TicketDistance.FAR);
         recordedTurnBecameNearEvents.awaitQueuedDetections();
@@ -184,6 +203,7 @@ class NearTurnDetectionTest {
     void takeTicket_farWithSevenAhead_leavesNearAlertUnclaimed() throws Exception {
         createWaitingNearTickets(registration, 7);
         String studentToken = testHelper.registerStudentAndLogin("joining@example.com");
+        saveSubscriptionOfStudent("joining@example.com");
 
         Long ticketId = takeTicketAndReadId(studentToken, TicketDistance.FAR);
         recordedTurnBecameNearEvents.awaitQueuedDetections();
@@ -271,6 +291,7 @@ class NearTurnDetectionTest {
         for (int position = 0; position < distancesInQueueOrder.size(); position++) {
             String email = "student" + position + "@example.com";
             studentTokens.add(testHelper.registerStudentAndLogin(email));
+            saveSubscriptionOfStudent(email);
             tickets.add(testHelper.createWaitingTicketWithDistance(
                     email, registration, position + 1, distancesInQueueOrder.get(position)));
         }
@@ -286,6 +307,127 @@ class NearTurnDetectionTest {
             assertEquals(turnIsNear, nearAlertClaimedAtOf(tickets.get(position)) != null,
                     "Ticket at position " + position);
         }
+    }
+
+    @Test
+    @DisplayName("A student without alerts who joins an empty queue is not claimed")
+    void takeTicket_withoutSubscription_leavesNearAlertUnclaimed() throws Exception {
+        String studentToken = testHelper.registerStudentAndLogin(SUBSCRIBER_EMAIL);
+
+        Long ticketId = takeTicketAndReadId(studentToken, TicketDistance.NEAR);
+        recordedTurnBecameNearEvents.awaitQueuedDetections();
+
+        assertNull(ticketRepository.findById(ticketId).orElseThrow().getNearAlertClaimedAt());
+        assertEquals(List.of(), recordedTurnBecameNearEvents.all());
+    }
+
+    @Test
+    @DisplayName("Turning alerts on while the turn is already near gives one alert")
+    void saveSubscription_whileTicketAlreadyNear_publishesOneEvent() throws Exception {
+        String studentToken = testHelper.registerStudentAndLogin(SUBSCRIBER_EMAIL);
+        Long ticketId = takeTicketAndReadId(studentToken, TicketDistance.NEAR);
+        recordedTurnBecameNearEvents.awaitQueuedDetections();
+
+        testHelper.subscribeToPush(studentToken, fcmEndpoint("subscriber-device")).andExpect(status().isNoContent());
+        recordedTurnBecameNearEvents.awaitQueuedDetections();
+
+        assertNotNull(ticketRepository.findById(ticketId).orElseThrow().getNearAlertClaimedAt());
+        assertEquals(1, recordedTurnBecameNearEvents.countFor(ticketId));
+    }
+
+    @Test
+    @DisplayName("Saving the same device again gives no second alert")
+    void saveSubscription_sameEndpointAgain_publishesNoSecondEvent() throws Exception {
+        String studentToken = testHelper.registerStudentAndLogin(SUBSCRIBER_EMAIL);
+        Long ticketId = takeTicketAndReadId(studentToken, TicketDistance.NEAR);
+        testHelper.subscribeToPush(studentToken, fcmEndpoint("subscriber-device")).andExpect(status().isNoContent());
+        recordedTurnBecameNearEvents.awaitQueuedDetections();
+
+        testHelper.subscribeToPush(studentToken, fcmEndpoint("subscriber-device")).andExpect(status().isNoContent());
+        recordedTurnBecameNearEvents.awaitQueuedDetections();
+
+        assertEquals(1, recordedTurnBecameNearEvents.countFor(ticketId));
+    }
+
+    @Test
+    @DisplayName("Two devices saved at the same time give one alert")
+    void saveSubscription_twoDevicesAtOnce_publishesOneEvent() throws Exception {
+        String studentToken = testHelper.registerStudentAndLogin(SUBSCRIBER_EMAIL);
+        Long ticketId = takeTicketAndReadId(studentToken, TicketDistance.NEAR);
+        recordedTurnBecameNearEvents.awaitQueuedDetections();
+        List<Callable<MockHttpServletResponse>> saveRequests = List.of(
+                () -> testHelper.subscribeToPush(studentToken, fcmEndpoint("phone")).andReturn().getResponse(),
+                () -> testHelper.subscribeToPush(studentToken, fcmEndpoint("laptop")).andReturn().getResponse());
+
+        List<MockHttpServletResponse> responses = runAtTheSameTime(saveRequests);
+        recordedTurnBecameNearEvents.awaitQueuedDetections();
+
+        assertEquals(List.of(NO_CONTENT, NO_CONTENT), statusesOf(responses));
+        assertEquals(1, recordedTurnBecameNearEvents.countFor(ticketId));
+    }
+
+    @Test
+    @DisplayName("Turning alerts on for a called ticket claims nothing")
+    void saveSubscription_ticketCalled_claimsNothing() throws Exception {
+        String studentToken = testHelper.registerStudentAndLogin(SUBSCRIBER_EMAIL);
+        Ticket calledTicket = testHelper.createCalledTicketForRegisteredStudent(
+                SUBSCRIBER_EMAIL, registration, 1, deskOne);
+
+        testHelper.subscribeToPush(studentToken, fcmEndpoint("subscriber-device")).andExpect(status().isNoContent());
+        recordedTurnBecameNearEvents.awaitQueuedDetections();
+
+        assertNull(nearAlertClaimedAtOf(calledTicket));
+        assertEquals(List.of(), recordedTurnBecameNearEvents.all());
+    }
+
+    @Test
+    @DisplayName("Turning alerts on outside the near zone claims nothing")
+    void saveSubscription_ticketOutsideNearZone_claimsNothing() throws Exception {
+        createWaitingNearTickets(registration, 2);
+        String studentToken = testHelper.registerStudentAndLogin(SUBSCRIBER_EMAIL);
+        Ticket ticketOutsideNearZone = testHelper.createWaitingTicketWithDistance(
+                SUBSCRIBER_EMAIL, registration, 3, TicketDistance.NEAR);
+
+        testHelper.subscribeToPush(studentToken, fcmEndpoint("subscriber-device")).andExpect(status().isNoContent());
+        recordedTurnBecameNearEvents.awaitQueuedDetections();
+
+        assertNull(nearAlertClaimedAtOf(ticketOutsideNearZone));
+        assertEquals(0, nearEventCountFor(ticketOutsideNearZone));
+    }
+
+    @Test
+    @DisplayName("Turning alerts on while no counter is open claims nothing")
+    void saveSubscription_noOpenCounter_claimsNothing() throws Exception {
+        testHelper.updateCounterActive(adminToken, deskOne.getId(), false).andExpect(status().isOk());
+        String studentToken = testHelper.registerStudentAndLogin(SUBSCRIBER_EMAIL);
+        Ticket waitingTicket = testHelper.createWaitingTicketWithDistance(
+                SUBSCRIBER_EMAIL, registration, 1, TicketDistance.NEAR);
+        recordedTurnBecameNearEvents.awaitQueuedDetections();
+
+        testHelper.subscribeToPush(studentToken, fcmEndpoint("subscriber-device")).andExpect(status().isNoContent());
+        recordedTurnBecameNearEvents.awaitQueuedDetections();
+
+        assertNull(nearAlertClaimedAtOf(waitingTicket));
+    }
+
+    @Test
+    @DisplayName("A rejected subscription save starts no check")
+    void saveSubscription_invalidKeys_triggersNoClaim() throws Exception {
+        String studentToken = testHelper.registerStudentAndLogin(SUBSCRIBER_EMAIL);
+        saveSubscriptionOfStudent(SUBSCRIBER_EMAIL);
+        Ticket nearUnclaimedTicket = testHelper.createWaitingTicketWithDistance(
+                SUBSCRIBER_EMAIL, registration, 1, TicketDistance.NEAR);
+
+        testHelper.subscribeToPushWithKeys(studentToken, fcmEndpoint("other-device"), "bad", "bad")
+                .andExpect(status().isBadRequest());
+        recordedTurnBecameNearEvents.awaitQueuedDetections();
+
+        assertNull(nearAlertClaimedAtOf(nearUnclaimedTicket));
+    }
+
+    private void saveSubscriptionOfStudent(String email) {
+        saveSubscriptionFor(transactionManager, pushSubscriptionRepository,
+                userRepository.findByEmail(email).orElseThrow().getId());
     }
 
     private List<Ticket> createWaitingNearTickets(ServiceType service, int count) {

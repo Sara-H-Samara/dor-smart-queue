@@ -5,6 +5,7 @@ import com.sara.backend.entities.Role;
 import com.sara.backend.entities.ServiceType;
 import com.sara.backend.entities.Ticket;
 import com.sara.backend.entities.TicketStatus;
+import com.sara.backend.entities.User;
 import com.sara.backend.support.RecordedTurnBecameNearEvents;
 import com.sara.backend.support.TicketTestHelper;
 import org.junit.jupiter.api.AfterEach;
@@ -23,7 +24,9 @@ import org.springframework.transaction.support.TransactionTemplate;
 import java.time.LocalDateTime;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static com.sara.backend.support.PushSubscriptionTestData.saveSubscriptionFor;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -58,6 +61,9 @@ class NearAlertClaimQueryTest {
     private PlatformTransactionManager transactionManager;
 
     @Autowired
+    private PushSubscriptionRepository pushSubscriptionRepository;
+
+    @Autowired
     private RecordedTurnBecameNearEvents recordedTurnBecameNearEvents;
 
     private TicketTestHelper testHelper;
@@ -74,7 +80,8 @@ class NearAlertClaimQueryTest {
         testHelper = new TicketTestHelper(
                 mockMvc, userRepository, serviceTypeRepository, ticketRepository, counterRepository, passwordEncoder);
         registration = testHelper.createActiveService("Registration", "R");
-        testHelper.createUserInDatabase("Student", STUDENT_EMAIL, Role.STUDENT);
+        User student = testHelper.createUserInDatabase("Student", STUDENT_EMAIL, Role.STUDENT);
+        saveSubscriptionFor(transactionManager, pushSubscriptionRepository, student.getId());
     }
 
     @AfterEach
@@ -105,12 +112,29 @@ class NearAlertClaimQueryTest {
         assertEquals(0, claimInOwnTransaction(ticket));
     }
 
+    @Test
+    void claimNearAlert_studentWithoutSubscription_returnsZero() {
+        Ticket ticket = createTicket(TicketStatus.WAITING);
+        pushSubscriptionRepository.deleteAll();
+
+        assertEquals(0, claimInOwnTransaction(ticket));
+        assertNull(ticketRepository.findById(ticket.getId()).orElseThrow().getNearAlertClaimedAt());
+    }
+
+    @Test
+    void claimNearAlert_studentWithSubscription_returnsOne() {
+        Ticket ticket = createTicket(TicketStatus.WAITING);
+
+        assertEquals(1, claimInOwnTransaction(ticket));
+    }
+
     private Ticket createTicket(TicketStatus status) {
         return testHelper.createTicketForRegisteredStudent(STUDENT_EMAIL, registration, 1, status);
     }
 
     private int claimInOwnTransaction(Ticket ticket) {
         return new TransactionTemplate(transactionManager)
-                .execute(status -> ticketRepository.claimNearAlert(ticket.getId(), LocalDateTime.now()));
+                .execute(status -> ticketRepository.claimNearAlertForSubscribedStudent(
+                        ticket.getId(), LocalDateTime.now()));
     }
 }

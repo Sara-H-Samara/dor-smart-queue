@@ -7,7 +7,9 @@ import com.sara.backend.entities.ServiceType;
 import com.sara.backend.entities.Ticket;
 import com.sara.backend.entities.TicketDistance;
 import com.sara.backend.entities.TicketStatus;
+import com.sara.backend.entities.User;
 import com.sara.backend.repositories.CounterRepository;
+import com.sara.backend.repositories.PushSubscriptionRepository;
 import com.sara.backend.repositories.ServiceTypeRepository;
 import com.sara.backend.repositories.TicketRepository;
 import com.sara.backend.repositories.UserRepository;
@@ -37,7 +39,9 @@ import java.util.concurrent.Callable;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
+import static com.sara.backend.support.PushSubscriptionTestData.saveSubscriptionFor;
 import static com.sara.backend.support.SimultaneousRequests.runAtTheSameTime;
+import static com.sara.backend.support.TicketTestHelper.fcmEndpoint;
 import static com.sara.backend.support.SimultaneousRequests.statusesOf;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -54,6 +58,8 @@ class NearTurnClaimConcurrencyTest {
     private static final int PARALLEL_CALLS = CONNECTION_POOL_SIZE + 2;
     private static final int WAITING_TICKET_COUNT = 30;
     private static final int OK = 200;
+    private static final int NO_CONTENT = 204;
+    private static final String SUBSCRIBER_EMAIL = "subscriber@example.com";
     private static final Duration MAXIMUM_CALL_NEXT_DURATION = Duration.ofSeconds(10);
     private static final String STUDENT_EMAIL = "student@example.com";
 
@@ -84,6 +90,9 @@ class NearTurnClaimConcurrencyTest {
     @Autowired
     private RecordedTurnBecameNearEvents recordedTurnBecameNearEvents;
 
+    @Autowired
+    private PushSubscriptionRepository pushSubscriptionRepository;
+
     private TicketTestHelper testHelper;
     private ServiceType registration;
 
@@ -98,7 +107,9 @@ class NearTurnClaimConcurrencyTest {
         testHelper = new TicketTestHelper(
                 mockMvc, userRepository, serviceTypeRepository, ticketRepository, counterRepository, passwordEncoder);
         registration = testHelper.createActiveService("Registration", "R");
-        testHelper.createUserInDatabase("Student", STUDENT_EMAIL, Role.STUDENT);
+        User student = testHelper.createUserInDatabase("Student", STUDENT_EMAIL, Role.STUDENT);
+        saveSubscriptionFor(transactionManager, pushSubscriptionRepository, student.getId());
+        recordedTurnBecameNearEvents.clear();
     }
 
     @AfterEach
@@ -114,7 +125,8 @@ class NearTurnClaimConcurrencyTest {
             Ticket ticket = testHelper.createTicketForRegisteredStudent(
                     STUDENT_EMAIL, registration, 1, TicketStatus.WAITING);
             Callable<Integer> claimRequest = () -> new TransactionTemplate(transactionManager)
-                    .execute(status -> ticketRepository.claimNearAlert(ticket.getId(), LocalDateTime.now()));
+                    .execute(status -> ticketRepository.claimNearAlertForSubscribedStudent(
+                            ticket.getId(), LocalDateTime.now()));
 
             List<Integer> claimResults = runAtTheSameTime(Collections.nCopies(PARALLEL_CALLS, claimRequest));
 
@@ -156,6 +168,61 @@ class NearTurnClaimConcurrencyTest {
                     "Parallel call-next took " + callNextDuration);
             assertEquals(expectedClaimedNumbers, claimedWaitingTicketNumbers());
         }
+    }
+
+    @Test
+    @DisplayName("Calling next and saving a subscription at the same time give exactly one near event")
+    void callNextAndSaveSubscription_atOnce_publishExactlyOneEvent() throws Exception {
+        String staffToken = testHelper.loginAsNewStaff();
+        Counter deskOne = testHelper.createCounter("Desk 1", registration);
+        String subscriberToken = testHelper.registerStudentAndLogin(SUBSCRIBER_EMAIL);
+
+        for (int round = 0; round < ROUNDS; round++) {
+            recordedTurnBecameNearEvents.awaitQueuedDetections();
+            ticketRepository.deleteAll();
+            pushSubscriptionRepository.deleteAll();
+            recordedTurnBecameNearEvents.clear();
+            testHelper.createWaitingTicketWithDistance(STUDENT_EMAIL, registration, 1, TicketDistance.NEAR);
+            testHelper.createWaitingTicketWithDistance(STUDENT_EMAIL, registration, 2, TicketDistance.NEAR);
+            Ticket subscriberTicket = testHelper.createWaitingTicketWithDistance(
+                    SUBSCRIBER_EMAIL, registration, 3, TicketDistance.NEAR);
+            Callable<MockHttpServletResponse> callNextRequest =
+                    () -> testHelper.callNext(staffToken, deskOne.getId()).andReturn().getResponse();
+            Callable<MockHttpServletResponse> saveSubscriptionRequest = () -> testHelper
+                    .subscribeToPush(subscriberToken, fcmEndpoint("subscriber-device"))
+                    .andReturn().getResponse();
+
+            List<MockHttpServletResponse> responses =
+                    runAtTheSameTime(List.of(callNextRequest, saveSubscriptionRequest));
+            recordedTurnBecameNearEvents.awaitQueuedDetections();
+
+            assertEquals(List.of(OK, NO_CONTENT), statusesOf(responses));
+            assertEquals(1, recordedTurnBecameNearEvents.countFor(subscriberTicket.getId()), "Round " + round);
+        }
+    }
+
+    @Test
+    @DisplayName("More parallel subscription saves than pool connections all succeed")
+    void saveSubscription_moreParallelSavesThanPoolConnections_allSucceed() throws Exception {
+        testHelper.createCounter("Desk 1", registration);
+        List<Callable<MockHttpServletResponse>> saveSubscriptionRequests = new ArrayList<>();
+        for (int studentNumber = 1; studentNumber <= PARALLEL_CALLS; studentNumber++) {
+            String email = "saver" + studentNumber + "@example.com";
+            String studentToken = testHelper.registerStudentAndLogin(email);
+            testHelper.createWaitingTicketWithDistance(email, registration, studentNumber, TicketDistance.NEAR);
+            String deviceToken = "saver-device-" + studentNumber;
+            saveSubscriptionRequests.add(() -> testHelper
+                    .subscribeToPush(studentToken, fcmEndpoint(deviceToken))
+                    .andReturn().getResponse());
+        }
+
+        long startNanos = System.nanoTime();
+        List<MockHttpServletResponse> responses = runAtTheSameTime(saveSubscriptionRequests);
+        Duration saveDuration = Duration.ofNanos(System.nanoTime() - startNanos);
+        recordedTurnBecameNearEvents.awaitQueuedDetections();
+
+        assertEquals(Collections.nCopies(PARALLEL_CALLS, NO_CONTENT), statusesOf(responses));
+        assertTrue(saveDuration.compareTo(MAXIMUM_CALL_NEXT_DURATION) < 0, "Parallel saves took " + saveDuration);
     }
 
     private Set<Integer> claimedWaitingTicketNumbers() {

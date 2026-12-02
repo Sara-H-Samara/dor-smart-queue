@@ -481,6 +481,15 @@ Response `200`:
 
 When a waiting ticket becomes near (see `turnIsNear`), the server sends one alert to every browser the student saved, at most once per ticket.
 
+**When the alert is sent.** If alerts are on (the student has at least one saved browser) and the turn is near, the student gets exactly one alert for that ticket.
+
+- The server marks a ticket as alerted (`near_alert_claimed_at`) only when its student has at least one saved browser at that moment. A near ticket without a saved browser stays unmarked.
+- Every successful `POST /api/push/subscriptions` checks the student's service again, also when the same browser is saved again. So a student who turns alerts on while the turn is already near gets the alert right away.
+- Saving two browsers at the same time, or saving the same browser again, never sends a second alert for the same ticket.
+- The alert goes to the browsers saved at the moment of sending. A browser saved later gets nothing for that ticket, but it gets the alert for the next ticket.
+- If every browser is removed after the ticket was marked but before the alert went out, or if every send fails, no alert comes for that ticket, also when alerts are turned on again.
+- A rejected save (`400`, `401`, `403`) starts no check.
+
 **Server settings.** Web Push needs three environment variables. A test proves that these exact names reach the server settings:
 
 | Variable | Value |

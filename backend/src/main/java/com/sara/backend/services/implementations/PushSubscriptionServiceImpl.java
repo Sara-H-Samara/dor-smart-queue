@@ -4,12 +4,14 @@ import com.sara.backend.dtos.requests.PushSubscriptionRemoveRequest;
 import com.sara.backend.dtos.requests.PushSubscriptionRequest;
 import com.sara.backend.entities.Role;
 import com.sara.backend.entities.User;
+import com.sara.backend.notifications.PushSubscriptionSavedEvent;
 import com.sara.backend.repositories.PushSubscriptionRepository;
 import com.sara.backend.repositories.UserRepository;
 import com.sara.backend.services.PushEndpointPolicy;
 import com.sara.backend.services.PushKeyValidator;
 import com.sara.backend.services.PushSubscriptionService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
@@ -35,6 +37,9 @@ public class PushSubscriptionServiceImpl implements PushSubscriptionService {
     @Autowired
     private PushKeyValidator pushKeyValidator;
 
+    @Autowired
+    private ApplicationEventPublisher eventPublisher;
+
     @Override
     @Transactional
     public void saveSubscription(String email, PushSubscriptionRequest request) {
@@ -52,6 +57,7 @@ public class PushSubscriptionServiceImpl implements PushSubscriptionService {
                 request.keys().auth(),
                 LocalDateTime.now());
         pushSubscriptionRepository.deleteBeyondNewest(lockedUser.getId(), DEVICE_LIMIT);
+        eventPublisher.publishEvent(new PushSubscriptionSavedEvent(lockedUser.getId()));
     }
 
     @Override
