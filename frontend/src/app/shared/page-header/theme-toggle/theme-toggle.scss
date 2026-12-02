@@ -1,30 +1,11 @@
+@use '../../styles/header-toggle-button';
+
 :host {
   display: inline-flex;
 }
 
 .theme-toggle {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  @include header-toggle-button.header-toggle-button;
   width: calc(var(--space-6) + var(--space-2));
-  height: calc(var(--space-6) + var(--space-2));
   padding: 0;
-  font: inherit;
-  color: var(--color-text);
-  background: var(--color-segment-track);
-  border: 0;
-  border-radius: var(--radius-pill);
-  cursor: pointer;
-  transition: background var(--duration-base) var(--ease-out);
-
-  &:hover {
-    background: color-mix(in srgb, var(--color-text) 10%, var(--color-segment-track));
-  }
-
-  &::after {
-    position: absolute;
-    inset: calc(var(--space-1) * -1);
-    content: '';
-  }
 }

@@ -1,0 +1,24 @@
+@mixin header-toggle-button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: calc(var(--space-6) + var(--space-2));
+  font: inherit;
+  color: var(--color-text);
+  background: var(--color-segment-track);
+  border: 0;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  transition: background var(--duration-base) var(--ease-out);
+
+  &:hover {
+    background: color-mix(in srgb, var(--color-text) 10%, var(--color-segment-track));
+  }
+
+  &::after {
+    position: absolute;
+    inset: calc(var(--space-1) * -1);
+    content: '';
+  }
+}

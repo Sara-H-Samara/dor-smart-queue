@@ -10,9 +10,10 @@
       (click)="secondaryActionRequested.emit()"
     >
       <app-icon iconName="desk" />
-      {{ actionLabel }}
+      <span class="page-header-action-label">{{ actionLabel }}</span>
     </button>
   }
+  <app-language-toggle />
   <app-theme-toggle />
   @if (showSignOut()) {
     <button
