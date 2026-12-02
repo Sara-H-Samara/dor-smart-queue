@@ -72,8 +72,15 @@ public interface TicketRepository extends JpaRepository<Ticket, Long> {
 
     @Modifying
     @Query("update Ticket t set t.nearAlertClaimedAt = :claimedAt where t.id = :ticketId"
-            + " and t.status = com.sara.backend.entities.TicketStatus.WAITING and t.nearAlertClaimedAt is null")
-    int claimNearAlert(@Param("ticketId") Long ticketId, @Param("claimedAt") LocalDateTime claimedAt);
+            + " and t.status = com.sara.backend.entities.TicketStatus.WAITING and t.nearAlertClaimedAt is null"
+            + " and exists (select 1 from PushSubscription s where s.user.id = t.student.id)")
+    int claimNearAlertForSubscribedStudent(
+            @Param("ticketId") Long ticketId, @Param("claimedAt") LocalDateTime claimedAt);
+
+    @Query("select t.serviceType.id from Ticket t where t.student.id = :studentId and t.ticketDate = :ticketDate"
+            + " and t.status = com.sara.backend.entities.TicketStatus.WAITING")
+    Optional<Long> findServiceIdOfWaitingTicket(
+            @Param("studentId") Long studentId, @Param("ticketDate") LocalDate ticketDate);
 
     long countByServiceTypeIdAndTicketDateAndStatus(Long serviceId, LocalDate ticketDate, TicketStatus status);
 

@@ -7,6 +7,7 @@ import com.sara.backend.entities.ServiceType;
 import com.sara.backend.entities.Ticket;
 import com.sara.backend.entities.TicketStatus;
 import com.sara.backend.repositories.CounterRepository;
+import com.sara.backend.repositories.PushSubscriptionRepository;
 import com.sara.backend.repositories.ServiceTypeRepository;
 import com.sara.backend.repositories.TicketRepository;
 import com.sara.backend.repositories.UserRepository;
@@ -27,11 +28,13 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.PlatformTransactionManager;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 
+import static com.sara.backend.support.PushSubscriptionTestData.saveSubscriptionFor;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -73,6 +76,9 @@ class CallNextWaitsForLockedTicketTest {
     @Autowired
     private JdbcTemplate jdbcTemplate;
 
+    @Autowired
+    private PushSubscriptionRepository pushSubscriptionRepository;
+
     private TicketTestHelper testHelper;
     private ServiceType registration;
     private Counter deskOne;
@@ -95,6 +101,10 @@ class CallNextWaitsForLockedTicketTest {
         staffToken = testHelper.loginAsNewStaff();
         testHelper.registerStudentAndLogin(FIRST_STUDENT_EMAIL);
         testHelper.registerStudentAndLogin(SECOND_STUDENT_EMAIL);
+        for (String studentEmail : List.of(FIRST_STUDENT_EMAIL, SECOND_STUDENT_EMAIL)) {
+            saveSubscriptionFor(transactionManager, pushSubscriptionRepository,
+                    userRepository.findByEmail(studentEmail).orElseThrow().getId());
+        }
     }
 
     @AfterEach
@@ -110,7 +120,8 @@ class CallNextWaitsForLockedTicketTest {
 
         MockHttpServletResponse response;
         try (HeldTicketLock heldTicketLock = HeldTicketLock.hold(transactionManager,
-                () -> ticketRepository.claimNearAlert(onlyTicket.getId(), LocalDateTime.now()))) {
+                () -> ticketRepository.claimNearAlertForSubscribedStudent(
+                        onlyTicket.getId(), LocalDateTime.now()))) {
             Future<MockHttpServletResponse> pendingCallNext = startCallNext(deskOne);
             HeldTicketLock.awaitWaitingForLockOrDone(jdbcTemplate, pendingCallNext);
             heldTicketLock.releaseAndCommit();
@@ -128,7 +139,8 @@ class CallNextWaitsForLockedTicketTest {
 
         MockHttpServletResponse response;
         try (HeldTicketLock heldTicketLock = HeldTicketLock.hold(transactionManager,
-                () -> ticketRepository.claimNearAlert(firstTicket.getId(), LocalDateTime.now()))) {
+                () -> ticketRepository.claimNearAlertForSubscribedStudent(
+                        firstTicket.getId(), LocalDateTime.now()))) {
             Future<MockHttpServletResponse> pendingCallNext = startCallNext(deskOne);
             HeldTicketLock.awaitWaitingForLockOrDone(jdbcTemplate, pendingCallNext);
             heldTicketLock.releaseAndCommit();
