@@ -1,0 +1,9 @@
+<button
+  class="theme-toggle"
+  type="button"
+  [attr.aria-pressed]="isDarkThemeActive()"
+  (click)="switchTheme()"
+>
+  <app-icon [iconName]="isDarkThemeActive() ? 'sun' : 'moon'" />
+  <span class="visually-hidden">Dark mode</span>
+</button>

@@ -69,7 +69,15 @@
   --color-state-called-solid: #14733a;
   --color-state-called-on-solid: #ffffff;
 
+  --color-switch-thumb: #ffffff;
+  --shadow-switch-thumb: 0 2px 4px rgba(0, 0, 0, 0.28);
+  --shadow-segment-active: 0 1px 4px rgba(0, 0, 0, 0.14);
+
   --shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.04), 0 6px 20px rgba(0, 0, 0, 0.05);
+  --ticket-shadow-filter: drop-shadow(
+      0 1px 1px color-mix(in srgb, var(--color-text) 5%, transparent)
+    )
+    drop-shadow(0 12px 24px color-mix(in srgb, var(--color-text) 8%, transparent));
   --color-overlay: rgb(0 0 0 / 0.5);
 
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -95,41 +103,56 @@
   }
 }
 
+@mixin dark-color-tokens {
+  color-scheme: dark;
+
+  --color-bg: #0c0c0e;
+  --color-surface: #1b1b1e;
+  --color-text: #f5f5f7;
+  --color-text-muted: #a5a5ac;
+  --color-border-strong: #8e8e93;
+  --color-separator: rgba(235, 235, 245, 0.16);
+
+  --color-brand: #2f5fe0;
+  --color-brand-hover: #2551c4;
+  --color-on-brand: #ffffff;
+  --color-link: #8eb1ff;
+  --color-danger: #ff8f88;
+
+  --color-tile-bg: #1e2b52;
+  --color-tile-fg: #afc7ff;
+  --color-switch-on: #2fa84f;
+  --color-switch-off: #8e8e93;
+  --color-segment-track: #2c2c2e;
+  --color-segment-active: #636366;
+
+  --color-state-waiting-bg: #3b2b05;
+  --color-state-waiting-fg: #ffd27d;
+  --color-state-called-bg: #123d22;
+  --color-state-called-fg: #86e6a3;
+  --color-state-served-bg: #2b2e36;
+  --color-state-served-fg: #cdd1da;
+  --color-state-noshow-bg: #471a1a;
+  --color-state-noshow-fg: #ffa5a0;
+  --color-state-called-solid: #4ade80;
+  --color-state-called-on-solid: #04200f;
+
+  --shadow-soft: none;
+  --ticket-shadow-filter: none;
+}
+
 @media (prefers-color-scheme: dark) {
-  :root {
-    --color-bg: #0c0c0e;
-    --color-surface: #1b1b1e;
-    --color-text: #f5f5f7;
-    --color-text-muted: #a5a5ac;
-    --color-border-strong: #8e8e93;
-    --color-separator: rgba(235, 235, 245, 0.16);
-
-    --color-brand: #2f5fe0;
-    --color-brand-hover: #2551c4;
-    --color-on-brand: #ffffff;
-    --color-link: #8eb1ff;
-    --color-danger: #ff8f88;
-
-    --color-tile-bg: #1e2b52;
-    --color-tile-fg: #afc7ff;
-    --color-switch-on: #2fa84f;
-    --color-switch-off: #8e8e93;
-    --color-segment-track: #2c2c2e;
-    --color-segment-active: #636366;
-
-    --color-state-waiting-bg: #3b2b05;
-    --color-state-waiting-fg: #ffd27d;
-    --color-state-called-bg: #123d22;
-    --color-state-called-fg: #86e6a3;
-    --color-state-served-bg: #2b2e36;
-    --color-state-served-fg: #cdd1da;
-    --color-state-noshow-bg: #471a1a;
-    --color-state-noshow-fg: #ffa5a0;
-    --color-state-called-solid: #4ade80;
-    --color-state-called-on-solid: #04200f;
-
-    --shadow-soft: none;
+  :root:not([data-theme='light']) {
+    @include dark-color-tokens;
   }
+}
+
+:root[data-theme='dark'] {
+  @include dark-color-tokens;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
 }
 
 *,
