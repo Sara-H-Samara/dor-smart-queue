@@ -48,6 +48,8 @@ Dor is a digital queue for a university Student Affairs office. Paper queue numb
 
 The student ticket screen, the waiting screen, the staff desk (current student and waiting list) and the admin lists refresh when the server sends a live update. While the live connection is not open, they ask the server every 5 seconds instead. The login and register screens do not refresh by themselves.
 
+Every screen with a header (login, register, student, staff and admin) has a light/dark switch. The first time, Dor follows the device setting. After a choice, the choice is saved in the browser and used on the next visit. The waiting screen has no switch and follows the saved choice or the device setting.
+
 **Planned for Release 2:** early alerts.
 
 ## Tech stack

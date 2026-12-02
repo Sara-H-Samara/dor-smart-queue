@@ -1,10 +1,11 @@
 import { Component, input, output } from '@angular/core';
 
 import { AppIcon } from '../icon/app-icon';
+import { ThemeToggle } from './theme-toggle/theme-toggle';
 
 @Component({
   selector: 'app-page-header',
-  imports: [AppIcon],
+  imports: [AppIcon, ThemeToggle],
   templateUrl: './page-header.html',
   styleUrl: './page-header.scss',
 })

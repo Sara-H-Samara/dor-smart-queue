@@ -29,7 +29,7 @@
 .segmented-control-input:checked + .segmented-control-label {
   font-weight: var(--fw-bold);
   background: var(--color-segment-active);
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.14);
+  box-shadow: var(--shadow-segment-active);
 }
 
 .segmented-control-input:focus-visible + .segmented-control-label {

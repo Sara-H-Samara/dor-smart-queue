@@ -44,13 +44,25 @@ describe('PageHeader', () => {
   it('hides the sign-out button when sign-out is not enabled', () => {
     const fixture = renderHeader();
 
-    expect(buttonLabels(fixture)).toEqual([]);
+    expect(buttonLabels(fixture)).not.toContain('Sign out');
   });
 
   it('shows the sign-out button when sign-out is enabled', () => {
     const fixture = renderHeader({ showSignOut: true });
 
-    expect(buttonLabels(fixture)).toEqual(['Sign out']);
+    expect(buttonLabels(fixture)).toContain('Sign out');
+  });
+
+  it('shows the theme button when sign out is hidden', () => {
+    const fixture = renderHeader();
+
+    expect(buttonLabels(fixture)).toEqual(['Dark mode']);
+  });
+
+  it('shows the theme button together with sign out', () => {
+    const fixture = renderHeader({ showSignOut: true });
+
+    expect(buttonLabels(fixture)).toEqual(['Dark mode', 'Sign out']);
   });
 
   it('asks the page to sign out when the sign-out button is clicked', () => {
@@ -88,7 +100,7 @@ describe('PageHeader', () => {
   it('shows the secondary action button before the sign-out button', () => {
     const fixture = renderHeader({ secondaryActionLabel: 'Change counter', showSignOut: true });
 
-    expect(buttonLabels(fixture)).toEqual(['Change counter', 'Sign out']);
+    expect(buttonLabels(fixture)).toEqual(['Change counter', 'Dark mode', 'Sign out']);
   });
 
   it('shows an icon inside each header button', () => {
@@ -108,7 +120,7 @@ describe('PageHeader', () => {
       (fixture.nativeElement as HTMLElement).querySelectorAll('button app-icon'),
     );
 
-    expect(icons.map((icon) => icon.getAttribute('aria-hidden'))).toEqual(['true', 'true']);
+    expect(icons.map((icon) => icon.getAttribute('aria-hidden'))).toEqual(['true', 'true', 'true']);
   });
 
   it('asks the page to run the secondary action when its button is clicked', () => {

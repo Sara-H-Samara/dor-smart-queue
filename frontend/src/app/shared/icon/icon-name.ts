@@ -1,1 +1,2 @@
-export type IconName = 'pencil' | 'desk' | 'plus' | 'people' | 'clock' | 'signOut' | 'arrowRight';
+export type IconName =
+  'pencil' | 'desk' | 'plus' | 'people' | 'clock' | 'signOut' | 'arrowRight' | 'moon' | 'sun';

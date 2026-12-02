@@ -52,9 +52,9 @@
     width: 1.6875rem;
     height: 1.6875rem;
     content: '';
-    background: #ffffff;
+    background: var(--color-switch-thumb);
     border-radius: 50%;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.28);
+    box-shadow: var(--shadow-switch-thumb);
     transition: transform 0.25s var(--ease-out);
   }
 }
