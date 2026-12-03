@@ -39,3 +39,9 @@
 
   @include link-tap-target;
 }
+
+.text-arrow:dir(rtl) {
+  display: inline-block;
+  text-decoration: underline;
+  transform: scaleX(-1);
+}

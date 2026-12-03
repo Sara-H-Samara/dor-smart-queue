@@ -12,3 +12,7 @@ svg {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+
+:host(.mirrored-in-rtl:dir(rtl)) svg {
+  transform: scaleX(-1);
+}

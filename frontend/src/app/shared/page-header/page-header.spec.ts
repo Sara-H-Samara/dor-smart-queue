@@ -53,16 +53,26 @@ describe('PageHeader', () => {
     expect(buttonLabels(fixture)).toContain('Sign out');
   });
 
-  it('shows the theme button when sign out is hidden', () => {
+  it('shows the language and theme buttons when sign out is hidden', () => {
     const fixture = renderHeader();
 
-    expect(buttonLabels(fixture)).toEqual(['Dark mode']);
+    expect(buttonLabels(fixture)).toEqual(['العربية', 'Dark mode']);
   });
 
-  it('shows the theme button together with sign out', () => {
+  it('shows the language and theme buttons together with sign out', () => {
     const fixture = renderHeader({ showSignOut: true });
 
-    expect(buttonLabels(fixture)).toEqual(['Dark mode', 'Sign out']);
+    expect(buttonLabels(fixture)).toEqual(['العربية', 'Dark mode', 'Sign out']);
+  });
+
+  it('shows the language button before the theme button', () => {
+    const fixture = renderHeader();
+    const headerElement = fixture.nativeElement as HTMLElement;
+
+    const languageToggle = headerElement.querySelector('app-language-toggle');
+    const themeToggle = headerElement.querySelector('app-theme-toggle');
+
+    expect(languageToggle?.nextElementSibling).toBe(themeToggle);
   });
 
   it('asks the page to sign out when the sign-out button is clicked', () => {
@@ -100,17 +110,17 @@ describe('PageHeader', () => {
   it('shows the secondary action button before the sign-out button', () => {
     const fixture = renderHeader({ secondaryActionLabel: 'Change counter', showSignOut: true });
 
-    expect(buttonLabels(fixture)).toEqual(['Change counter', 'Dark mode', 'Sign out']);
+    expect(buttonLabels(fixture)).toEqual(['Change counter', 'العربية', 'Dark mode', 'Sign out']);
   });
 
-  it('shows an icon inside each header button', () => {
+  it('shows an icon inside each header button except the language button', () => {
     const fixture = renderHeader({ secondaryActionLabel: 'Change counter', showSignOut: true });
 
     const buttonsWithoutIcon = headerButtons(fixture).filter(
       (button) => button.querySelector('app-icon svg') === null,
     );
 
-    expect(buttonsWithoutIcon.length).toBe(0);
+    expect(buttonsWithoutIcon.map((button) => button.textContent?.trim())).toEqual(['العربية']);
   });
 
   it('hides the button icons from screen readers', () => {
@@ -121,6 +131,18 @@ describe('PageHeader', () => {
     );
 
     expect(icons.map((icon) => icon.getAttribute('aria-hidden'))).toEqual(['true', 'true', 'true']);
+  });
+
+  it('keeps Change counter as the accessible name when the counter button shows only its icon', () => {
+    const fixture = renderHeader({ secondaryActionLabel: 'Change counter' });
+
+    const counterButton = buttonWithLabel(fixture, 'Change counter');
+    const hiddenLabel = counterButton.querySelector('.page-header-action-label');
+
+    expect(hiddenLabel?.textContent?.trim()).toBe('Change counter');
+    expect(hiddenLabel?.getAttribute('aria-hidden')).toBeNull();
+    expect(counterButton.querySelector('app-icon')?.getAttribute('aria-hidden')).toBe('true');
+    expect(counterButton.getAttribute('aria-label')).toBeNull();
   });
 
   it('asks the page to run the secondary action when its button is clicked', () => {

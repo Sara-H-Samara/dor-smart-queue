@@ -1,8 +1,8 @@
-<section aria-label="Available services">
-  <p class="lede">Choose a service to take one.</p>
+<section [attr.aria-label]="'student.services.label' | transloco">
+  <p class="lede">{{ 'student.services.lede' | transloco }}</p>
 
   @if (services().length === 0) {
-    <p class="notice" role="status">No services are open right now.</p>
+    <p class="notice" role="status">{{ 'student.services.noneOpen' | transloco }}</p>
   } @else {
     <ul class="tiles">
       @for (service of services(); track service.id) {
@@ -20,9 +20,9 @@
             <span class="service-text">
               <span class="service-name">{{ service.name }}</span>
               @if (!service.hasOpenCounter) {
-                <span class="service-note" [id]="'service-note-' + service.id"
-                  >No counter open right now</span
-                >
+                <span class="service-note" [id]="'service-note-' + service.id">{{
+                  'student.services.noCounterOpen' | transloco
+                }}</span>
               }
             </span>
           </button>

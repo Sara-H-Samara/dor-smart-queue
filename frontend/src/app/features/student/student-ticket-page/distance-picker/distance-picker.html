@@ -1,5 +1,5 @@
 <fieldset class="distance-group">
-  <legend class="distance-heading">How far are you from the counters?</legend>
+  <legend class="distance-heading">{{ 'student.distance.heading' | transloco }}</legend>
   @for (option of distanceOptions; track option.value) {
     <input
       class="distance-input"
@@ -12,8 +12,8 @@
       (change)="distanceChosen.emit(option.value)"
     />
     <label class="distance-option" [for]="'ticket-distance-' + option.value">
-      <span class="distance-name">{{ option.name }}</span>
-      <span class="distance-description">{{ option.description }}</span>
+      <span class="distance-name">{{ option.nameKey | transloco }}</span>
+      <span class="distance-description">{{ option.descriptionKey | transloco }}</span>
     </label>
   }
 </fieldset>

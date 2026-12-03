@@ -1,5 +1,6 @@
 @use '../../../../shared/styles/empty-state';
 @use '../../../../shared/styles/list-group';
+@use '../../../../shared/styles/text-tracking';
 
 :host {
   display: block;
@@ -7,7 +8,7 @@
 
 h2 {
   margin: 0 0 var(--space-3);
-  letter-spacing: -0.015em;
+  @include text-tracking.text-tracking(-0.015em);
 }
 
 @media (max-width: 47.99rem) {

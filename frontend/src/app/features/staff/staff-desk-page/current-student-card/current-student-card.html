@@ -9,7 +9,9 @@
           <span class="state-chip">Called</span>
         </div>
 
-        <div class="ticket-code">{{ calledStudent.ticketCode }}</div>
+        <div class="ticket-code">
+          <bdi dir="ltr">{{ calledStudent.ticketCode }}</bdi>
+        </div>
 
         <div class="ticket-status">
           <b>{{ calledToText() }}</b>

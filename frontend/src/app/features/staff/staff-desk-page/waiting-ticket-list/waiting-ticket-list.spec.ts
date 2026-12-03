@@ -41,6 +41,22 @@ describe('WaitingTicketList', () => {
     });
   });
 
+  it('keeps each ticket code inside a left-to-right bdi', () => {
+    fixture.componentRef.setInput('tickets', waitingTickets);
+
+    fixture.detectChanges();
+
+    const isolatedCodes = Array.from(listElement.querySelectorAll('.waiting-code > bdi'));
+    expect(isolatedCodes.map((isolatedCode) => isolatedCode.getAttribute('dir'))).toEqual([
+      'ltr',
+      'ltr',
+    ]);
+    expect(isolatedCodes.map((isolatedCode) => isolatedCode.textContent)).toEqual([
+      'R-015',
+      'R-016',
+    ]);
+  });
+
   it('shows no heading and no list when nobody is waiting', () => {
     fixture.componentRef.setInput('tickets', []);
 

@@ -34,7 +34,7 @@
   min-width: 3.25rem;
   font-size: var(--fs-small);
   color: var(--color-text-muted);
-  text-align: right;
+  text-align: end;
 }
 
 .toggle-track {
@@ -48,7 +48,7 @@
   &::after {
     position: absolute;
     top: 2px;
-    left: 2px;
+    inset-inline-start: 2px;
     width: 1.6875rem;
     height: 1.6875rem;
     content: '';
@@ -64,6 +64,10 @@
 
   &::after {
     transform: translateX(1.25rem);
+  }
+
+  &:dir(rtl)::after {
+    transform: translateX(-1.25rem);
   }
 }
 

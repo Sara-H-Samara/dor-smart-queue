@@ -1,3 +1,5 @@
+@use 'app/shared/styles/text-tracking';
+
 :root {
   color-scheme: light dark;
 
@@ -97,6 +99,11 @@
   --shadow: var(--shadow-soft);
 }
 
+:root:lang(ar) {
+  --lh-tight: 1.3;
+  --lh-body: 1.6;
+}
+
 @media (min-width: 48rem) {
   :root {
     --page-gutter: var(--space-6);
@@ -188,7 +195,7 @@ h1 {
   font-size: var(--fs-large-title);
   font-weight: var(--fw-bold);
   line-height: var(--lh-tight);
-  letter-spacing: -0.02em;
+  @include text-tracking.text-tracking(-0.02em);
   text-wrap: balance;
 }
 

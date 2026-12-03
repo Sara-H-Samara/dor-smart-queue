@@ -7,7 +7,7 @@ import {
 import {
   isConflict,
   isNoActiveTicket,
-  messageForTicketFailure,
+  messageKeyForTicketFailure,
   serverMessageOf,
 } from './ticket-failure';
 
@@ -70,22 +70,20 @@ describe('serverMessageOf for tickets', () => {
   });
 });
 
-describe('messageForTicketFailure', () => {
-  it('returns the generic message for a server error', () => {
-    expect(messageForTicketFailure(httpErrorResponseWithStatus(500))).toBe(
-      'Something went wrong. Please try again.',
+describe('messageKeyForTicketFailure', () => {
+  it('returns the generic message key for a server error', () => {
+    expect(messageKeyForTicketFailure(httpErrorResponseWithStatus(500))).toBe(
+      'common.errors.generic',
     );
   });
 
-  it('returns the connection message when the network fails', () => {
-    expect(messageForTicketFailure(httpErrorResponseWithStatus(0))).toBe(
-      'Could not reach the server. Check your connection and try again.',
+  it('returns the connection message key when the network fails', () => {
+    expect(messageKeyForTicketFailure(httpErrorResponseWithStatus(0))).toBe(
+      'common.errors.noConnection',
     );
   });
 
-  it('returns the generic message for an error that is not an HTTP error', () => {
-    expect(messageForTicketFailure(new Error('boom'))).toBe(
-      'Something went wrong. Please try again.',
-    );
+  it('returns the generic message key for an error that is not an HTTP error', () => {
+    expect(messageKeyForTicketFailure(new Error('boom'))).toBe('common.errors.generic');
   });
 });

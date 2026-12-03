@@ -5,5 +5,5 @@
   (click)="switchTheme()"
 >
   <app-icon [iconName]="isDarkThemeActive() ? 'sun' : 'moon'" />
-  <span class="visually-hidden">Dark mode</span>
+  <span class="visually-hidden">{{ 'header.darkMode' | transloco }}</span>
 </button>

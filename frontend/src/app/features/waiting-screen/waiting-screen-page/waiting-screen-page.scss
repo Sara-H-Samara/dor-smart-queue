@@ -1,4 +1,5 @@
 @use '../../../shared/styles/empty-state';
+@use '../../../shared/styles/text-tracking';
 
 :host {
   --tv-unit: max(calc(100vw / 1920), 0.5px);
@@ -49,7 +50,7 @@ h2 {
   margin: 0 0 calc(28 * var(--tv-unit));
   font-size: calc(44 * var(--tv-unit));
   line-height: 1;
-  letter-spacing: -0.03em;
+  @include text-tracking.text-tracking(-0.03em);
 }
 
 .counter-tiles {

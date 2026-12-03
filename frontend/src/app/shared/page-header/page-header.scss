@@ -1,3 +1,4 @@
+@use '../styles/visually-hidden';
 @use '../styles/wordmark';
 
 :host {
@@ -27,7 +28,7 @@
 }
 
 .wordmark {
-  margin-right: auto;
+  margin-inline-end: auto;
 }
 
 .page-header-context {
@@ -80,8 +81,19 @@
 }
 
 @media (max-width: 23.99rem) {
-  .page-header-action app-icon {
+  .page-header-sign-out app-icon {
     display: none;
+  }
+}
+
+@media (max-width: 29.99rem) {
+  .page-header-secondary-action {
+    width: calc(var(--space-6) + var(--space-2));
+    padding: 0;
+  }
+
+  .page-header-action-label {
+    @include visually-hidden.visually-hidden;
   }
 }
 

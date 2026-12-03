@@ -3,7 +3,7 @@
 
   <main class="auth-main">
     <div class="hero">
-      <p class="hero-title">A digital queue for the Student Affairs office.</p>
+      <p class="hero-title">{{ 'auth.heroTitle' | transloco }}</p>
     </div>
 
     <div class="side">
@@ -11,12 +11,12 @@
         <form [formGroup]="loginForm" (ngSubmit)="signIn()" novalidate>
           <article class="ticket">
             <div class="ticket-body">
-              <span class="service-name">Student Affairs office</span>
-              <h1>Sign in</h1>
-              <p class="lede">Use the account you created for the office.</p>
+              <span class="service-name">{{ 'common.organizationName' | transloco }}</span>
+              <h1>{{ 'auth.signIn' | transloco }}</h1>
+              <p class="lede">{{ 'auth.login.lede' | transloco }}</p>
 
               @if (cameFromRegistration) {
-                <p class="notice" role="status">Account created. Please sign in.</p>
+                <p class="notice" role="status">{{ 'auth.login.accountCreated' | transloco }}</p>
               }
 
               @let email = loginForm.controls.email;
@@ -24,10 +24,11 @@
 
               <div class="field-group">
                 <div class="field-row">
-                  <label for="email">Email</label>
+                  <label for="email">{{ 'auth.fields.email' | transloco }}</label>
                   <input
                     id="email"
                     type="email"
+                    dir="ltr"
                     formControlName="email"
                     autocomplete="email"
                     inputmode="email"
@@ -38,15 +39,16 @@
                 </div>
                 @if (email.touched && email.invalid) {
                   <p class="field-error" id="email-error">
-                    Enter a valid email.
+                    {{ 'auth.errors.emailInvalid' | transloco }}
                   </p>
                 }
 
                 <div class="field-row">
-                  <label for="password">Password</label>
+                  <label for="password">{{ 'auth.fields.password' | transloco }}</label>
                   <input
                     id="password"
                     type="password"
+                    dir="ltr"
                     formControlName="password"
                     autocomplete="current-password"
                     aria-required="true"
@@ -55,26 +57,28 @@
                   />
                 </div>
                 @if (password.touched && password.invalid) {
-                  <p class="field-error" id="password-error">Enter your password.</p>
+                  <p class="field-error" id="password-error">
+                    {{ 'auth.errors.passwordRequired' | transloco }}
+                  </p>
                 }
               </div>
 
-              @if (errorMessage()) {
-                <p class="alert" role="alert">{{ errorMessage() }}</p>
+              @if (errorMessageKey(); as messageKey) {
+                <p class="alert" role="alert">{{ messageKey | transloco }}</p>
               }
             </div>
 
             <div class="ticket-stub">
               <button class="btn" type="submit" [disabled]="isSubmitting()">
-                {{ isSubmitting() ? 'Signing in...' : 'Sign in' }}
+                {{ (isSubmitting() ? 'auth.login.submitting' : 'auth.signIn') | transloco }}
               </button>
             </div>
           </article>
         </form>
       </div>
 
-      <p class="switch-prompt">New to Dor?</p>
-      <a class="btn btn-quiet" routerLink="/register">Create an account</a>
+      <p class="switch-prompt">{{ 'auth.login.newToDor' | transloco }}</p>
+      <a class="btn btn-quiet" routerLink="/register">{{ 'auth.createAccount' | transloco }}</a>
     </div>
   </main>
 </div>

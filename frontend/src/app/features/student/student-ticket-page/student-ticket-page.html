@@ -3,14 +3,14 @@
 <main class="student-main">
   <div class="page-heading">
     @if (studentFirstName()) {
-      <p class="greeting">Hi {{ studentFirstName() }}</p>
+      <p class="greeting">{{ 'student.page.greeting' | transloco: greetingParameters() }}</p>
     }
-    <h1>{{ screenHeading() }}</h1>
+    <h1>{{ screenHeadingKey() | transloco }}</h1>
   </div>
 
   @switch (screenState()) {
     @case ('loading') {
-      <p class="notice" role="status">Loading…</p>
+      <p class="notice" role="status">{{ 'common.loading' | transloco }}</p>
     }
     @case ('ticket') {
       @if (activeTicket(); as ticket) {
@@ -26,8 +26,10 @@
       }
     }
     @case ('failed') {
-      <p class="alert" role="alert">{{ failureMessage() }}</p>
-      <button class="btn" type="button" (click)="retryAfterFailure()">Try again</button>
+      <p class="alert" role="alert">{{ failureMessageKey() ?? '' | transloco }}</p>
+      <button class="btn" type="button" (click)="retryAfterFailure()">
+        {{ 'common.tryAgain' | transloco }}
+      </button>
     }
     @case ('noTicket') {
       @if (takeTicketConflictMessage(); as conflictMessage) {

@@ -66,6 +66,7 @@ describe('AdminHome', () => {
     );
 
     expect(usersLink?.textContent?.trim()).toBe('Manage users →');
+    expect(usersLink?.querySelector('.text-arrow[aria-hidden="true"]')?.textContent).toBe('→');
     expect(usersLink?.getAttribute('href')).toBe('/admin/users');
   });
 
@@ -75,6 +76,7 @@ describe('AdminHome', () => {
     );
 
     expect(statisticsLink?.textContent?.trim()).toBe('Daily statistics →');
+    expect(statisticsLink?.querySelector('.text-arrow[aria-hidden="true"]')?.textContent).toBe('→');
     expect(statisticsLink?.getAttribute('href')).toBe('/admin/statistics');
   });
 

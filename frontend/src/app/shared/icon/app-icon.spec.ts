@@ -25,6 +25,20 @@ describe('AppIcon', () => {
     expect(iconElement.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');
   });
 
+  it.each(['arrowRight', 'signOut'] as const)(
+    'marks the %s icon to be mirrored in right-to-left pages',
+    (iconName) => {
+      expect(renderIcon(iconName).classList).toContain('mirrored-in-rtl');
+    },
+  );
+
+  it.each(['pencil', 'desk', 'plus', 'people', 'clock', 'moon', 'sun'] as const)(
+    'does not mirror the %s icon',
+    (iconName) => {
+      expect(renderIcon(iconName).classList).not.toContain('mirrored-in-rtl');
+    },
+  );
+
   it('draws a non-empty path for every icon name', () => {
     const iconNames = Object.keys(ICON_PATHS) as IconName[];
 

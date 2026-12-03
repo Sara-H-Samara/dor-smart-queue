@@ -4,7 +4,7 @@
     <span class="service-name">{{ counter().serviceName }}</span>
   </div>
   @if (counter().ticketCode; as ticketCode) {
-    <span class="ticket-code">{{ ticketCode }}</span>
+    <span class="ticket-code" dir="ltr">{{ ticketCode }}</span>
   } @else {
     <span class="not-serving">Not serving</span>
   }

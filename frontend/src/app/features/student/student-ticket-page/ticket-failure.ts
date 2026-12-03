@@ -22,9 +22,9 @@ export function serverMessageOf(error: unknown): string | null {
   return typeof body.message === 'string' && body.message.trim() !== '' ? body.message : null;
 }
 
-export function messageForTicketFailure(error: unknown): string {
+export function messageKeyForTicketFailure(error: unknown): string {
   if (error instanceof HttpErrorResponse && error.status === 0) {
-    return 'Could not reach the server. Check your connection and try again.';
+    return 'common.errors.noConnection';
   }
-  return 'Something went wrong. Please try again.';
+  return 'common.errors.generic';
 }

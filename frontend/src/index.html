@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" dir="ltr">
 <head>
   <meta charset="utf-8">
   <title>Frontend</title>
@@ -11,6 +11,10 @@
       const savedTheme = localStorage.getItem('dor_theme');
       if (savedTheme === 'light' || savedTheme === 'dark') {
         document.documentElement.dataset.theme = savedTheme;
+      }
+      if (localStorage.getItem('dor_language') === 'ar') {
+        document.documentElement.lang = 'ar';
+        document.documentElement.dir = 'rtl';
       }
     } catch {}
   </script>

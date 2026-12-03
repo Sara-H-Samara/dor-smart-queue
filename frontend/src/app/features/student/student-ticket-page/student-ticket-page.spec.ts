@@ -9,6 +9,7 @@ import { PushSubscriptionService } from '../../../core/push/push-subscription.se
 import { AuthService } from '../../../core/services/auth.service';
 import { StudentCatalogService } from '../../../core/services/student-catalog.service';
 import { TicketService } from '../../../core/services/ticket.service';
+import { isolateText } from '../../../core/translations/isolate-text';
 import { FakeLiveUpdateService } from '../../../testing/fake-live-update-service';
 import { failingRequestWithMessage, failingRequestWithStatus } from '../../../testing/http-failure';
 import { StudentTicketPage } from './student-ticket-page';
@@ -151,6 +152,16 @@ describe('StudentTicketPage', () => {
     const fixture = createPage();
 
     expect(pageElement(fixture).querySelector('h1')?.textContent?.trim()).toBe('Your ticket');
+  });
+
+  it('greets the student with the first name isolated from the sentence', () => {
+    fetchMyActiveTicket.mockReturnValue(of(waitingTicket));
+
+    const fixture = createPage();
+
+    expect(pageElement(fixture).querySelector('.greeting')?.textContent?.trim()).toBe(
+      `Hi ${isolateText('Sara')}`,
+    );
   });
 
   it('shows the failed state when loading the ticket fails', () => {

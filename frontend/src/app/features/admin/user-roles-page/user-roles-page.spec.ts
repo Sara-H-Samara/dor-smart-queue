@@ -174,6 +174,7 @@ describe('UserRolesPage', () => {
 
     const backLink = pageElement.querySelector<HTMLAnchorElement>('a.back-link')!;
     expect(backLink.textContent?.trim()).toBe('← Admin');
+    expect(backLink.querySelector('.text-arrow[aria-hidden="true"]')?.textContent).toBe('←');
     expect(backLink.getAttribute('href')).toBe('/admin');
   });
 

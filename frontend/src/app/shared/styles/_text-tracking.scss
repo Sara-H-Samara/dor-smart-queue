@@ -1,0 +1,7 @@
+@mixin text-tracking($value) {
+  letter-spacing: $value;
+
+  &:lang(ar) {
+    letter-spacing: 0;
+  }
+}

@@ -41,6 +41,16 @@ describe('CurrentStudentCard', () => {
     expect(cardElement.querySelector('article')?.getAttribute('aria-label')).toBe('Ticket R-014');
   });
 
+  it('keeps the ticket code inside a left-to-right bdi', () => {
+    fixture.componentRef.setInput('student', calledStudent);
+
+    fixture.detectChanges();
+
+    const isolatedCode = cardElement.querySelector('.ticket-code > bdi');
+    expect(isolatedCode?.getAttribute('dir')).toBe('ltr');
+    expect(isolatedCode?.textContent).toBe('R-014');
+  });
+
   it('shows the called-to-counter line when the counter has a name', () => {
     fixture.componentRef.setInput('student', calledStudent);
 
