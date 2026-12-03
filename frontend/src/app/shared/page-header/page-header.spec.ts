@@ -41,6 +41,16 @@ describe('PageHeader', () => {
     expect(wordmark?.getAttribute('aria-label')).toBe('Dor');
   });
 
+  it('keeps the page direction on the wordmark and puts left-to-right only on its letters', () => {
+    const fixture = renderHeader();
+
+    const wordmark = (fixture.nativeElement as HTMLElement).querySelector('.wordmark');
+
+    expect(wordmark?.hasAttribute('dir')).toBe(false);
+    expect(wordmark?.querySelector(':scope > .wordmark-letters')?.getAttribute('dir')).toBe('ltr');
+    expect(wordmark?.querySelector('.wordmark-letters')?.textContent).toBe('Dr');
+  });
+
   it('hides the sign-out button when sign-out is not enabled', () => {
     const fixture = renderHeader();
 

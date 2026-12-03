@@ -83,7 +83,7 @@
     }
   },
   "header": {
-    "signOut": "تسجيل الخروج",
+    "signOut": "خروج",
     "darkMode": "الوضع الداكن"
   },
   "auth": {
