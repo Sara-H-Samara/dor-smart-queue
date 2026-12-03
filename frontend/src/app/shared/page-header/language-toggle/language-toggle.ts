@@ -22,6 +22,6 @@ export class LanguageToggle {
   );
 
   protected switchLanguage(): void {
-    this.languageService.switchLanguage();
+    void this.languageService.switchLanguage();
   }
 }

@@ -1,4 +1,5 @@
 import { Component, input, output } from '@angular/core';
+import { TranslocoPipe } from '@jsverse/transloco';
 
 import { AppIcon } from '../icon/app-icon';
 import { LanguageToggle } from './language-toggle/language-toggle';
@@ -6,7 +7,7 @@ import { ThemeToggle } from './theme-toggle/theme-toggle';
 
 @Component({
   selector: 'app-page-header',
-  imports: [AppIcon, LanguageToggle, ThemeToggle],
+  imports: [AppIcon, LanguageToggle, ThemeToggle, TranslocoPipe],
   templateUrl: './page-header.html',
   styleUrl: './page-header.scss',
 })

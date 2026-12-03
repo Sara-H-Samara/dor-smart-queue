@@ -1,11 +1,12 @@
 import { Component, computed, inject } from '@angular/core';
+import { TranslocoPipe } from '@jsverse/transloco';
 
 import { ThemeService } from '../../../core/services/theme.service';
 import { AppIcon } from '../../icon/app-icon';
 
 @Component({
   selector: 'app-theme-toggle',
-  imports: [AppIcon],
+  imports: [AppIcon, TranslocoPipe],
   templateUrl: './theme-toggle.html',
   styleUrl: './theme-toggle.scss',
 })

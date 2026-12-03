@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 
-import { LanguageCode } from '../models/language.model';
+import { LanguageCode, isLanguageCode } from '../models/language.model';
 
 export const LANGUAGE_CHOICE_STORAGE_KEY = 'dor_language';
 
@@ -13,7 +13,7 @@ export class LanguageChoiceStorage {
     } catch {
       return null;
     }
-    return storedText === 'en' || storedText === 'ar' ? storedText : null;
+    return isLanguageCode(storedText) ? storedText : null;
   }
 
   save(language: LanguageCode): void {

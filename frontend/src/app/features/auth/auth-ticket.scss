@@ -22,6 +22,7 @@
   max-width: var(--page-width);
   margin: 0 auto;
   padding: var(--space-5) var(--page-gutter) var(--space-7);
+  grid-template-columns: minmax(0, 1fr);
 
   @include page-layout.phone-centered-main;
 }
@@ -83,6 +84,11 @@
   label {
     flex: 0 0 4.875rem;
     font-size: var(--fs-body);
+  }
+
+  label:lang(ar) {
+    flex-basis: auto;
+    white-space: nowrap;
   }
 }
 

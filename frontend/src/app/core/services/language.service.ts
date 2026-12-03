@@ -1,12 +1,16 @@
 import { DOCUMENT, Injectable, computed, inject, signal } from '@angular/core';
+import { TranslocoService } from '@jsverse/transloco';
 
 import { LanguageCode, TEXT_DIRECTION_BY_LANGUAGE } from '../models/language.model';
+import { TranslationFileLoader } from '../translations/translation-file-loader';
 import { LanguageChoiceStorage } from './language-choice-storage';
 
 @Injectable({ providedIn: 'root' })
 export class LanguageService {
   private readonly document = inject(DOCUMENT);
   private readonly languageChoiceStorage = inject(LanguageChoiceStorage);
+  private readonly translationFileLoader = inject(TranslationFileLoader);
+  private readonly translocoService = inject(TranslocoService);
   private readonly chosenLanguage = signal<LanguageCode>(this.languageChoiceStorage.read() ?? 'en');
 
   readonly activeLanguage = this.chosenLanguage.asReadonly();
@@ -14,11 +18,36 @@ export class LanguageService {
     this.chosenLanguage() === 'en' ? 'ar' : 'en',
   );
 
-  switchLanguage(): void {
+  async loadActiveLanguage(): Promise<void> {
+    if (await this.loadTranslation(this.chosenLanguage())) {
+      this.translocoService.setActiveLang(this.chosenLanguage());
+      return;
+    }
+    this.chosenLanguage.set('en');
+    this.applyLanguage('en');
+    await this.loadTranslation('en');
+    this.translocoService.setActiveLang('en');
+  }
+
+  async switchLanguage(): Promise<void> {
     const nextLanguage = this.otherLanguage();
+    if (!(await this.loadTranslation(nextLanguage))) {
+      return;
+    }
+    this.translocoService.setActiveLang(nextLanguage);
     this.chosenLanguage.set(nextLanguage);
     this.languageChoiceStorage.save(nextLanguage);
     this.applyLanguage(nextLanguage);
+  }
+
+  private async loadTranslation(language: LanguageCode): Promise<boolean> {
+    try {
+      const translation = await this.translationFileLoader.getTranslation(language);
+      this.translocoService.setTranslation(translation, language, { emitChange: false });
+      return true;
+    } catch {
+      return false;
+    }
   }
 
   private applyLanguage(language: LanguageCode): void {

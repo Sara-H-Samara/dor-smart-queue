@@ -1,0 +1,44 @@
+{
+  "common": {
+    "errors": {
+      "generic": "Something went wrong. Please try again.",
+      "noConnection": "Could not reach the server. Check your connection and try again."
+    },
+    "organizationName": "Student Affairs office"
+  },
+  "header": {
+    "signOut": "Sign out",
+    "darkMode": "Dark mode"
+  },
+  "auth": {
+    "heroTitle": "A digital queue for the Student Affairs office.",
+    "signIn": "Sign in",
+    "createAccount": "Create an account",
+    "fields": {
+      "name": "Name",
+      "email": "Email",
+      "password": "Password"
+    },
+    "errors": {
+      "nameRequired": "Enter your name.",
+      "emailInvalid": "Enter a valid email.",
+      "passwordRequired": "Enter your password.",
+      "passwordLength": "Use 8 to 72 characters."
+    },
+    "login": {
+      "lede": "Use the account you created for the office.",
+      "accountCreated": "Account created. Please sign in.",
+      "submitting": "Signing in...",
+      "wrongCredentials": "Email or password is incorrect.",
+      "newToDor": "New to Dor?"
+    },
+    "register": {
+      "lede": "It takes a minute. You will sign in with your email.",
+      "submit": "Create account",
+      "submitting": "Creating account...",
+      "emailTaken": "This email is already registered.",
+      "failed": "Could not create the account. Check your details and try again.",
+      "alreadyRegistered": "Already registered?"
+    }
+  }
+}

@@ -2,17 +2,18 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
+import { TranslocoPipe } from '@jsverse/transloco';
 import { EMPTY, Observable, catchError, switchMap, tap } from 'rxjs';
 
 import { HOME_PATH_BY_ROLE } from '../../../core/role-routes';
 import { LoginResponse, RegisterRequest, Role } from '../../../core/models/auth.model';
 import { AuthService } from '../../../core/services/auth.service';
 import { PageHeader } from '../../../shared/page-header/page-header';
-import { registrationErrorMessage } from './registration-error-message';
+import { registrationErrorMessageKey } from './registration-error-message';
 
 @Component({
   selector: 'app-register',
-  imports: [PageHeader, ReactiveFormsModule, RouterLink],
+  imports: [PageHeader, ReactiveFormsModule, RouterLink, TranslocoPipe],
   templateUrl: './register.html',
   styleUrls: ['../auth-ticket.scss'],
 })
@@ -22,7 +23,7 @@ export class Register {
   private readonly router = inject(Router);
 
   protected readonly isSubmitting = signal(false);
-  protected readonly errorMessage = signal('');
+  protected readonly errorMessageKey = signal<string | null>(null);
 
   protected readonly registerForm = this.formBuilder.nonNullable.group({
     fullName: ['', [Validators.required, Validators.maxLength(100)]],
@@ -37,7 +38,7 @@ export class Register {
     }
 
     this.isSubmitting.set(true);
-    this.errorMessage.set('');
+    this.errorMessageKey.set(null);
 
     const { fullName, email, password } = this.registerForm.getRawValue();
 
@@ -73,6 +74,6 @@ export class Register {
 
   private showRegistrationError(error: HttpErrorResponse): void {
     this.isSubmitting.set(false);
-    this.errorMessage.set(registrationErrorMessage(error));
+    this.errorMessageKey.set(registrationErrorMessageKey(error));
   }
 }
