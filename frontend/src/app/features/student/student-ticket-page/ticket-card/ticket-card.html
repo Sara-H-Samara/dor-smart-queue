@@ -3,12 +3,12 @@
     class="ticket"
     [class.ticket-called]="isCalled()"
     [class.ticket-missed]="isMissed()"
-    [attr.aria-label]="'Ticket ' + ticket().ticketCode"
+    [attr.aria-label]="'student.ticket.label' | transloco: ticketLabelParameters()"
   >
     <div class="ticket-body">
       <div class="ticket-top">
         <span class="service-name">{{ ticket().serviceName }}</span>
-        <span class="state-chip">{{ stateLabel() }}</span>
+        <span class="state-chip">{{ stateLabelKey() | transloco }}</span>
       </div>
 
       <div class="ticket-code">
@@ -17,29 +17,42 @@
 
       <div class="ticket-status">
         @if (isMissed()) {
-          <b>You missed your turn</b>
-          <span>Your time at the counter ended.</span>
+          <b>{{ 'student.ticket.missedTitle' | transloco }}</b>
+          <span>{{ 'student.ticket.missedText' | transloco }}</span>
         } @else if (isCalled()) {
-          <b>{{ calledHeadingText() }}</b>
+          <b>{{ calledHeadingKey() | transloco: calledHeadingParameters() }}</b>
         } @else if (hasNoOpenCounter()) {
-          <b>No counter is open right now</b>
-          <span>Your place is kept.</span>
+          <b>{{ 'student.ticket.noOpenCounter' | transloco }}</b>
+          <span>{{ 'student.ticket.placeKept' | transloco }}</span>
         } @else {
-          @if (peopleAheadText(); as peopleAheadLine) {
-            <b><app-icon iconName="people" />{{ peopleAheadLine }}</b>
+          @if (peopleAheadCount() !== null) {
+            <b
+              ><app-icon iconName="people" />{{
+                'student.ticket.peopleAhead' | transloco: { count: peopleAheadCount() }
+              }}</b
+            >
           }
-          @if (estimatedWaitText(); as estimatedWaitLine) {
-            <span><app-icon iconName="clock" />{{ estimatedWaitLine }}</span>
+          @if (estimatedWaitMinutes() !== null) {
+            <span
+              ><app-icon iconName="clock" />{{
+                'student.ticket.estimatedWait' | transloco: { minutes: estimatedWaitMinutes() }
+              }}</span
+            >
           }
-          @if (alertPromiseText(); as alertPromiseLine) {
-            <span>{{ alertPromiseLine }}</span>
+          @if (alertPromiseCount() !== null) {
+            <span>{{
+              'student.ticket.alertPromise' | transloco: { count: alertPromiseCount() }
+            }}</span>
           }
         }
       </div>
 
       @if (isCalled() || isMissed()) {
         <p class="visually-hidden missed-turn-announcement" role="status">
-          {{ missedTurnAnnouncement() }}
+          @if (isMissed()) {
+            {{ 'student.ticket.missedTitle' | transloco }}.
+            {{ 'student.ticket.missedText' | transloco }}
+          }
         </p>
       }
 
@@ -51,10 +64,10 @@
         />
       }
 
-      @if (turnNearText(); as turnNearLine) {
+      @if (showsTurnNearNotice()) {
         <p class="turn-notice" role="status">
           <app-icon iconName="arrowRight" />
-          <span>{{ turnNearLine }}</span>
+          <span>{{ 'student.ticket.turnNear' | transloco }}</span>
         </p>
       }
     </div>
@@ -62,12 +75,12 @@
     <div class="ticket-stub">
       @if (isMissed()) {
         <button class="btn" type="button" (click)="newTicketRequested.emit()">
-          Get a new ticket
+          {{ 'student.ticket.newTicket' | transloco }}
         </button>
       } @else if (isCalled()) {
         <p>
           <app-icon iconName="arrowRight" />
-          <span>Please go to your counter.</span>
+          <span>{{ 'student.ticket.goToCounter' | transloco }}</span>
         </p>
       } @else {
         <button
@@ -76,7 +89,7 @@
           [disabled]="isLeaving()"
           (click)="leaveQueueRequested.emit()"
         >
-          Leave queue
+          {{ 'student.ticket.leaveQueue' | transloco }}
         </button>
       }
     </div>

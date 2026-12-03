@@ -1,4 +1,5 @@
 import { Component, computed, effect, input, signal } from '@angular/core';
+import { TranslocoPipe } from '@jsverse/transloco';
 
 import { AppIcon } from '../icon/app-icon';
 import { formatCountdown } from './countdown-format';
@@ -10,25 +11,25 @@ export const ENDING_SECONDS = 15;
 export const ANNOUNCEMENT_SECONDS = 30;
 const TICK_MILLISECONDS = 250;
 
-const COUNTDOWN_TEXTS: Record<
+const COUNTDOWN_TEXT_KEYS: Record<
   CountdownAudience,
   { counting: string; expired: string; announcement: string }
 > = {
   staff: {
-    counting: 'No-show in',
-    expired: 'Marking as no-show…',
-    announcement: 'Less than 30 seconds left before no-show.',
+    counting: 'countdown.staff.counting',
+    expired: 'countdown.staff.expired',
+    announcement: 'countdown.staff.announcement',
   },
   student: {
-    counting: 'Please arrive within',
-    expired: 'Your time is up',
-    announcement: 'Less than 30 seconds left. Please go to your counter.',
+    counting: 'countdown.student.counting',
+    expired: 'countdown.student.expired',
+    announcement: 'countdown.student.announcement',
   },
 };
 
 @Component({
   selector: 'app-no-show-countdown',
-  imports: [AppIcon],
+  imports: [AppIcon, TranslocoPipe],
   templateUrl: './no-show-countdown.html',
   styleUrl: './no-show-countdown.scss',
   host: {
@@ -57,13 +58,13 @@ export class NoShowCountdown {
     return remainingSeconds <= ENDING_SECONDS ? 'ending' : 'counting';
   });
 
-  protected readonly texts = computed(() => COUNTDOWN_TEXTS[this.audience()]);
+  protected readonly textKeys = computed(() => COUNTDOWN_TEXT_KEYS[this.audience()]);
   protected readonly remainingTimeText = computed(() => formatCountdown(this.remainingSeconds()));
   protected readonly remainingFraction = computed(() =>
     Math.min(1, this.remainingSeconds() / this.timeoutSeconds()),
   );
-  protected readonly announcementText = computed(() =>
-    this.remainingSeconds() <= ANNOUNCEMENT_SECONDS ? this.texts().announcement : '',
+  protected readonly announcementTextKey = computed(() =>
+    this.remainingSeconds() <= ANNOUNCEMENT_SECONDS ? this.textKeys().announcement : null,
   );
 
   constructor() {

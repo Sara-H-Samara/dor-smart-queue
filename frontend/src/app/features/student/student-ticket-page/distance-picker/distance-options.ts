@@ -2,12 +2,24 @@ import { TicketDistance } from '../../../../core/models/ticket.model';
 
 export interface DistanceOption {
   value: TicketDistance;
-  name: string;
-  description: string;
+  nameKey: string;
+  descriptionKey: string;
 }
 
 export const DISTANCE_OPTIONS: readonly DistanceOption[] = [
-  { value: 'NEAR', name: 'Near', description: 'I am close to the counters' },
-  { value: 'MEDIUM', name: 'Medium', description: 'A few minutes away' },
-  { value: 'FAR', name: 'Far', description: '10 minutes or more away' },
+  {
+    value: 'NEAR',
+    nameKey: 'student.distance.near.name',
+    descriptionKey: 'student.distance.near.description',
+  },
+  {
+    value: 'MEDIUM',
+    nameKey: 'student.distance.medium.name',
+    descriptionKey: 'student.distance.medium.description',
+  },
+  {
+    value: 'FAR',
+    nameKey: 'student.distance.far.name',
+    descriptionKey: 'student.distance.far.description',
+  },
 ];

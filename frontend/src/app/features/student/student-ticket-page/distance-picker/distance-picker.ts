@@ -1,10 +1,12 @@
 import { Component, input, output } from '@angular/core';
+import { TranslocoPipe } from '@jsverse/transloco';
 
 import { TicketDistance } from '../../../../core/models/ticket.model';
 import { DISTANCE_OPTIONS } from './distance-options';
 
 @Component({
   selector: 'app-distance-picker',
+  imports: [TranslocoPipe],
   templateUrl: './distance-picker.html',
   styleUrl: './distance-picker.scss',
 })

@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { ActiveTicket } from '../../../../core/models/ticket.model';
+import { isolateText } from '../../../../core/translations/isolate-text';
 import { TicketCard } from './ticket-card';
 
 describe('TicketCard', () => {
@@ -180,7 +181,7 @@ describe('TicketCard', () => {
 
     const cardElement = fixture.nativeElement as HTMLElement;
     expect(cardElement.querySelector('.ticket-status')?.textContent?.trim()).toBe(
-      'Your turn: Counter 2',
+      `Your turn: ${isolateText('Counter 2')}`,
     );
     expect(cardElement.textContent).not.toContain('No counter is open');
   });
@@ -240,7 +241,7 @@ describe('TicketCard', () => {
 
     const cardElement = fixture.nativeElement as HTMLElement;
     expect(cardElement.querySelector('.ticket-status')?.textContent?.trim()).toBe(
-      'Your turn: Counter 2',
+      `Your turn: ${isolateText('Counter 2')}`,
     );
     expect(cardElement.querySelector('.ticket-stub')?.textContent?.trim()).toBe(
       'Please go to your counter.',
@@ -343,6 +344,26 @@ describe('TicketCard', () => {
 
       expect(cardElement.querySelector('.ticket-status')?.textContent).toContain(
         'We will tell you when 6 people are ahead',
+      );
+    });
+
+    it('uses the singular for an alert at one person ahead', () => {
+      const cardElement = renderTicketCard(
+        waitingTicketWith({ position: 4, peopleAhead: 3, alertAtPeopleAhead: 1 }),
+      );
+
+      expect(cardElement.querySelector('.ticket-status')?.textContent).toContain(
+        'We will tell you when 1 person is ahead',
+      );
+    });
+
+    it('says the student is next for an alert at zero people ahead', () => {
+      const cardElement = renderTicketCard(
+        waitingTicketWith({ position: 4, peopleAhead: 3, alertAtPeopleAhead: 0 }),
+      );
+
+      expect(cardElement.querySelector('.ticket-status')?.textContent).toContain(
+        'We will tell you when you are next',
       );
     });
 
@@ -515,6 +536,32 @@ describe('TicketCard', () => {
       const cardElement = renderTicketCard(ticketWithStatus('CALLED', 'Counter 2'));
 
       expect(cardElement.querySelector('app-no-show-countdown')).toBeNull();
+    });
+  });
+
+  describe('text direction', () => {
+    it('keeps the ticket code inside a left-to-right bdi', () => {
+      const cardElement = renderTicketCard(ticketWithStatus('WAITING', null));
+
+      const isolatedCode = cardElement.querySelector('.ticket-code > bdi');
+      expect(isolatedCode?.getAttribute('dir')).toBe('ltr');
+      expect(isolatedCode?.textContent).toBe('A-009');
+    });
+
+    it('isolates the counter name inside the called heading', () => {
+      const cardElement = renderTicketCard(ticketWithStatus('CALLED', 'شباك 2'));
+
+      expect(cardElement.querySelector('.ticket-status b')?.textContent).toBe(
+        `Your turn: ${isolateText('شباك 2')}`,
+      );
+    });
+
+    it('isolates the ticket code inside the ticket label', () => {
+      const cardElement = renderTicketCard(ticketWithStatus('WAITING', null));
+
+      expect(cardElement.querySelector('article')?.getAttribute('aria-label')).toBe(
+        `Ticket ${isolateText('A-009')}`,
+      );
     });
   });
 });

@@ -45,6 +45,14 @@ describe('UserRoleRow', () => {
     expect(rowElement.querySelector('.state-chip')?.textContent?.trim()).toBe('Student');
   });
 
+  it('keeps the email inside a left-to-right bdi', () => {
+    fixture.detectChanges();
+
+    const isolatedEmail = rowElement.querySelector('.list-row-detail > bdi');
+    expect(isolatedEmail?.getAttribute('dir')).toBe('ltr');
+    expect(isolatedEmail?.textContent).toBe('lee@example.com');
+  });
+
   it('labels the role control with the name of the user', () => {
     fixture.detectChanges();
 

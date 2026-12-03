@@ -4,7 +4,83 @@
       "generic": "Something went wrong. Please try again.",
       "noConnection": "Could not reach the server. Check your connection and try again."
     },
-    "organizationName": "Student Affairs office"
+    "organizationName": "Student Affairs office",
+    "loading": "Loading…",
+    "tryAgain": "Try again"
+  },
+  "countdown": {
+    "student": {
+      "counting": "Please arrive within",
+      "expired": "Your time is up",
+      "announcement": "Less than 30 seconds left. Please go to your counter."
+    },
+    "staff": {
+      "counting": "No-show in",
+      "expired": "Marking as no-show…",
+      "announcement": "Less than 30 seconds left before no-show."
+    }
+  },
+  "student": {
+    "page": {
+      "greeting": "Hi {name}",
+      "yourTicket": "Your ticket",
+      "noTicket": "You have no ticket"
+    },
+    "services": {
+      "label": "Available services",
+      "lede": "Choose a service to take one.",
+      "noneOpen": "No services are open right now.",
+      "noCounterOpen": "No counter open right now"
+    },
+    "distance": {
+      "heading": "How far are you from the counters?",
+      "near": {
+        "name": "Near",
+        "description": "I am close to the counters"
+      },
+      "medium": {
+        "name": "Medium",
+        "description": "A few minutes away"
+      },
+      "far": {
+        "name": "Far",
+        "description": "10 minutes or more away"
+      }
+    },
+    "ticket": {
+      "label": "Ticket {ticketCode}",
+      "states": {
+        "waiting": "Waiting",
+        "called": "Called",
+        "missed": "Missed"
+      },
+      "missedTitle": "You missed your turn",
+      "missedText": "Your time at the counter ended.",
+      "yourTurn": "Your turn",
+      "yourTurnAtCounter": "Your turn: {counterName}",
+      "noOpenCounter": "No counter is open right now",
+      "placeKept": "Your place is kept.",
+      "peopleAhead": "{count, plural, =0 {You are next} one {{count} person ahead of you} other {{count} people ahead of you}}",
+      "estimatedWait": "About {minutes} min",
+      "alertPromise": "{count, plural, =0 {We will tell you when you are next} one {We will tell you when {count} person is ahead} other {We will tell you when {count} people are ahead}}",
+      "turnNear": "Your turn is near. Please come to the counters.",
+      "newTicket": "Get a new ticket",
+      "goToCounter": "Please go to your counter.",
+      "leaveQueue": "Leave queue"
+    },
+    "alerts": {
+      "label": "Turn-near alerts",
+      "turnOn": "Notify me when my turn is near",
+      "turnOff": "Turn off",
+      "unsupported": "This browser cannot send alerts. Keep this page open.",
+      "turningOn": "Turning on alerts…",
+      "on": "Alerts are on for this device",
+      "turningOff": "Turning off alerts…",
+      "denied": "Alerts are blocked for this site. To allow them, open the site settings next to the address bar, set Notifications to Allow, and reload this page. Until then, keep this page open. It shows when your turn is near.",
+      "turnOnFailed": "Alerts could not be turned on. Try again.",
+      "pushServiceRejected": "This browser cannot get alerts from Dor. Keep this page open.",
+      "turnOffFailed": "Alerts could not be turned off. Try again."
+    }
   },
   "header": {
     "signOut": "Sign out",

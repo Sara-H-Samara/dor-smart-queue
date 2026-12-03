@@ -1,6 +1,7 @@
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
+import { TranslocoPipe } from '@jsverse/transloco';
 import { EMPTY, Observable, catchError, ignoreElements, switchMap, tap } from 'rxjs';
 
 import { LiveUpdateService } from '../../../core/live-updates/live-update.service';
@@ -10,6 +11,7 @@ import { PushSubscriptionService } from '../../../core/push/push-subscription.se
 import { AuthService } from '../../../core/services/auth.service';
 import { StudentCatalogService } from '../../../core/services/student-catalog.service';
 import { TicketService } from '../../../core/services/ticket.service';
+import { isolateText } from '../../../core/translations/isolate-text';
 import { PageHeader } from '../../../shared/page-header/page-header';
 import { DistancePicker } from './distance-picker/distance-picker';
 import { firstNameOf } from './first-name';
@@ -19,7 +21,7 @@ import { TurnNearPushToggle } from './turn-near-push-toggle/turn-near-push-toggl
 import {
   isConflict,
   isNoActiveTicket,
-  messageForTicketFailure,
+  messageKeyForTicketFailure,
   serverMessageOf,
 } from './ticket-failure';
 
@@ -27,7 +29,14 @@ type StudentScreenState = 'loading' | 'ticket' | 'noTicket' | 'failed';
 
 @Component({
   selector: 'app-student-ticket-page',
-  imports: [PageHeader, TicketCard, ServiceTileList, DistancePicker, TurnNearPushToggle],
+  imports: [
+    PageHeader,
+    TicketCard,
+    ServiceTileList,
+    DistancePicker,
+    TurnNearPushToggle,
+    TranslocoPipe,
+  ],
   templateUrl: './student-ticket-page.html',
   styleUrl: './student-ticket-page.scss',
 })
@@ -41,15 +50,18 @@ export class StudentTicketPage {
   private readonly pushSubscriptionService = inject(PushSubscriptionService);
 
   protected readonly studentFirstName = computed(() => firstNameOf(this.authService.fullName()));
+  protected readonly greetingParameters = computed(() => ({
+    name: isolateText(this.studentFirstName()),
+  }));
   protected readonly screenState = signal<StudentScreenState>('loading');
-  protected readonly screenHeading = computed(() =>
-    this.screenState() === 'noTicket' ? 'You have no ticket' : 'Your ticket',
+  protected readonly screenHeadingKey = computed(() =>
+    this.screenState() === 'noTicket' ? 'student.page.noTicket' : 'student.page.yourTicket',
   );
   protected readonly activeTicket = signal<ActiveTicket | null>(null);
   protected readonly activeServices = signal<ActiveService[]>([]);
   protected readonly chosenDistance = signal<TicketDistance>('NEAR');
   protected readonly isSubmitting = signal(false);
-  protected readonly failureMessage = signal<string | null>(null);
+  protected readonly failureMessageKey = signal<string | null>(null);
   protected readonly takeTicketConflictMessage = signal<string | null>(null);
 
   constructor() {
@@ -97,7 +109,7 @@ export class StudentTicketPage {
   }
 
   protected retryAfterFailure(): void {
-    this.failureMessage.set(null);
+    this.failureMessageKey.set(null);
     this.loadMyActiveTicket();
   }
 
@@ -206,14 +218,14 @@ export class StudentTicketPage {
   }
 
   private startSubmitting(): void {
-    this.failureMessage.set(null);
+    this.failureMessageKey.set(null);
     this.takeTicketConflictMessage.set(null);
     this.isSubmitting.set(true);
   }
 
   private showFailure(error: unknown): void {
     this.takeTicketConflictMessage.set(null);
-    this.failureMessage.set(messageForTicketFailure(error));
+    this.failureMessageKey.set(messageKeyForTicketFailure(error));
     this.isSubmitting.set(false);
     this.screenState.set('failed');
   }

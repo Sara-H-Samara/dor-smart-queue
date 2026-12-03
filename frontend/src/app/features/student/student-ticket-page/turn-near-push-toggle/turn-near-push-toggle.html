@@ -1,14 +1,18 @@
 @if (controlState() !== 'hidden') {
-  <section class="push-control" aria-label="Turn-near alerts">
-    <p class="push-status" role="status">{{ statusText() }}</p>
+  <section class="push-control" [attr.aria-label]="'student.alerts.label' | transloco">
+    <p class="push-status" role="status">
+      @if (statusTextKey(); as statusKey) {
+        {{ statusKey | transloco }}
+      }
+    </p>
     @if (showsTurnOnButton()) {
       <button class="btn" type="button" [disabled]="isBusy()" (click)="turnOn()">
-        Notify me when my turn is near
+        {{ 'student.alerts.turnOn' | transloco }}
       </button>
     }
     @if (showsTurnOffButton()) {
       <button class="btn btn-secondary" type="button" [disabled]="isBusy()" (click)="turnOff()">
-        Turn off
+        {{ 'student.alerts.turnOff' | transloco }}
       </button>
     }
   </section>
