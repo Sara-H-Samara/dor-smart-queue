@@ -34,6 +34,15 @@ describe('CounterTile', () => {
     expect(tileElement.querySelector('.not-serving')).toBeNull();
   });
 
+  it('keeps the ticket code inside a left-to-right bdi and the page direction on its span', () => {
+    const tileElement = renderWithCounter(calledCounter);
+
+    const codeElement = tileElement.querySelector('.ticket-code');
+    expect(codeElement?.hasAttribute('dir')).toBe(false);
+    expect(codeElement?.querySelector(':scope > bdi')?.getAttribute('dir')).toBe('ltr');
+    expect(codeElement?.querySelector('bdi')?.textContent).toBe('R-014');
+  });
+
   it('marks the tile as called when a ticket is called', () => {
     const tileElement = renderWithCounter(calledCounter);
 

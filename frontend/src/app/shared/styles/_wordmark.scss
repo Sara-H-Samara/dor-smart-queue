@@ -6,6 +6,11 @@
   letter-spacing: -0.04em;
 }
 
+.wordmark-letters {
+  display: inline-flex;
+  align-items: baseline;
+}
+
 .wordmark-o {
   display: inline-block;
   width: 0.5em;
