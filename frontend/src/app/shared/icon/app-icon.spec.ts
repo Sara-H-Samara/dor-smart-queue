@@ -32,7 +32,7 @@ describe('AppIcon', () => {
     },
   );
 
-  it.each(['pencil', 'desk', 'plus', 'people', 'clock', 'moon', 'sun'] as const)(
+  it.each(['pencil', 'desk', 'plus', 'people', 'clock', 'moon', 'sun', 'monitor'] as const)(
     'does not mirror the %s icon',
     (iconName) => {
       expect(renderIcon(iconName).classList).not.toContain('mirrored-in-rtl');

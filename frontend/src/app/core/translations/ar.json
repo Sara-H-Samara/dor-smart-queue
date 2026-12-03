@@ -84,7 +84,12 @@
   },
   "header": {
     "signOut": "خروج",
-    "darkMode": "الوضع الداكن"
+    "theme": {
+      "label": "المظهر: {themeName}",
+      "light": "فاتح",
+      "dark": "داكن",
+      "system": "حسب الجهاز"
+    }
   },
   "auth": {
     "heroTitle": "طابور رقمي لمكتب شؤون الطلاب.",

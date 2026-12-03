@@ -1,9 +1,6 @@
-<button
-  class="theme-toggle"
-  type="button"
-  [attr.aria-pressed]="isDarkThemeActive()"
-  (click)="switchTheme()"
->
-  <app-icon [iconName]="isDarkThemeActive() ? 'sun' : 'moon'" />
-  <span class="visually-hidden">{{ 'header.darkMode' | transloco }}</span>
+<button class="theme-toggle" type="button" (click)="cycleThemeChoice()">
+  <app-icon [iconName]="themeChoiceIcon()" />
+  <span class="visually-hidden">{{
+    'header.theme.label' | transloco: { themeName: 'header.theme.' + themeChoice() | transloco }
+  }}</span>
 </button>

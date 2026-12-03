@@ -1,7 +1,8 @@
 import { DOCUMENT, Injectable, computed, inject, signal } from '@angular/core';
 
-import { ThemeName } from '../models/theme.model';
+import { ThemeChoice, ThemeName } from '../models/theme.model';
 import { ThemeChoiceStorage } from './theme-choice-storage';
+import { nextThemeChoice } from './theme-choice-order';
 
 const DEVICE_DARK_MEDIA_QUERY = '(prefers-color-scheme: dark)';
 
@@ -13,10 +14,14 @@ function themeForDeviceDark(deviceIsDark: boolean): ThemeName {
 export class ThemeService {
   private readonly document = inject(DOCUMENT);
   private readonly themeChoiceStorage = inject(ThemeChoiceStorage);
-  private readonly chosenTheme = signal<ThemeName | null>(this.themeChoiceStorage.read());
+  private readonly chosenThemeChoice = signal<ThemeChoice>(this.themeChoiceStorage.read());
   private readonly deviceTheme = signal<ThemeName>('light');
 
-  readonly activeTheme = computed(() => this.chosenTheme() ?? this.deviceTheme());
+  readonly themeChoice = this.chosenThemeChoice.asReadonly();
+  readonly activeTheme = computed(() => {
+    const themeChoice = this.chosenThemeChoice();
+    return themeChoice === 'system' ? this.deviceTheme() : themeChoice;
+  });
 
   constructor() {
     const deviceDarkQuery = this.document.defaultView?.matchMedia?.(DEVICE_DARK_MEDIA_QUERY);
@@ -29,14 +34,18 @@ export class ThemeService {
     );
   }
 
-  switchTheme(): void {
-    const nextTheme: ThemeName = this.activeTheme() === 'dark' ? 'light' : 'dark';
-    this.chosenTheme.set(nextTheme);
-    this.themeChoiceStorage.save(nextTheme);
-    this.applyTheme(nextTheme);
+  cycleThemeChoice(): void {
+    const nextChoice = nextThemeChoice(this.chosenThemeChoice());
+    this.chosenThemeChoice.set(nextChoice);
+    this.themeChoiceStorage.save(nextChoice);
+    this.applyThemeChoice(nextChoice);
   }
 
-  private applyTheme(theme: ThemeName): void {
-    this.document.documentElement.dataset['theme'] = theme;
+  private applyThemeChoice(themeChoice: ThemeChoice): void {
+    if (themeChoice === 'system') {
+      delete this.document.documentElement.dataset['theme'];
+    } else {
+      this.document.documentElement.dataset['theme'] = themeChoice;
+    }
   }
 }

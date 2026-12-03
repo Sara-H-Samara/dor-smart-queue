@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 
-import { ThemeName } from '../models/theme.model';
+import { ThemeChoice } from '../models/theme.model';
 import { ThemeChoiceStorage } from './theme-choice-storage';
 import { ThemeService } from './theme.service';
 
@@ -26,23 +26,23 @@ class FakeDeviceDarkQuery {
 
 describe('ThemeService', () => {
   let deviceDarkQuery: FakeDeviceDarkQuery;
-  let savedThemes: ThemeName[];
+  let savedThemeChoices: ThemeChoice[];
 
   function createService(
-    options: { deviceIsDark?: boolean; savedTheme?: ThemeName | null } = {},
+    options: { deviceIsDark?: boolean; savedThemeChoice?: ThemeChoice } = {},
   ): ThemeService {
     deviceDarkQuery = new FakeDeviceDarkQuery(options.deviceIsDark ?? false);
     vi.stubGlobal('matchMedia', (mediaQuery: string) =>
       mediaQuery === '(prefers-color-scheme: dark)' ? deviceDarkQuery : null,
     );
-    savedThemes = [];
+    savedThemeChoices = [];
     TestBed.configureTestingModule({
       providers: [
         {
           provide: ThemeChoiceStorage,
           useValue: {
-            read: () => options.savedTheme ?? null,
-            save: (theme: ThemeName) => savedThemes.push(theme),
+            read: () => options.savedThemeChoice ?? 'system',
+            save: (themeChoice: ThemeChoice) => savedThemeChoices.push(themeChoice),
           },
         },
       ],
@@ -77,38 +77,80 @@ describe('ThemeService', () => {
     expect(themeOnHtmlElement()).toBeUndefined();
   });
 
-  it('uses the saved theme instead of the device setting', () => {
-    const themeService = createService({ deviceIsDark: true, savedTheme: 'light' });
+  it('starts on device when nothing was saved', () => {
+    const themeService = createService();
+
+    expect(themeService.themeChoice()).toBe('system');
+  });
+
+  it('starts on the saved choice instead of the device setting', () => {
+    const themeService = createService({ deviceIsDark: true, savedThemeChoice: 'light' });
+
+    expect(themeService.themeChoice()).toBe('light');
+    expect(themeService.activeTheme()).toBe('light');
+  });
+
+  it('cycles from light to dark to device and back to light', () => {
+    const themeService = createService({ savedThemeChoice: 'light' });
+    const visitedChoices: ThemeChoice[] = [];
+
+    for (let step = 0; step < 3; step++) {
+      themeService.cycleThemeChoice();
+      visitedChoices.push(themeService.themeChoice());
+    }
+
+    expect(visitedChoices).toEqual(['dark', 'system', 'light']);
+  });
+
+  it('saves every choice while cycling', () => {
+    const themeService = createService({ savedThemeChoice: 'light' });
+
+    themeService.cycleThemeChoice();
+    themeService.cycleThemeChoice();
+    themeService.cycleThemeChoice();
+
+    expect(savedThemeChoices).toEqual(['dark', 'system', 'light']);
+  });
+
+  it.each([
+    ['system', 'light'],
+    ['light', 'dark'],
+  ] as const)(
+    'puts the next theme on the html element when cycling from %s',
+    (startChoice, expectedTheme) => {
+      const themeService = createService({ savedThemeChoice: startChoice });
+
+      themeService.cycleThemeChoice();
+
+      expect(themeOnHtmlElement()).toBe(expectedTheme);
+    },
+  );
+
+  it('removes the theme attribute from the html element when device is chosen', () => {
+    const themeService = createService({ savedThemeChoice: 'dark' });
+    document.documentElement.dataset['theme'] = 'dark';
+
+    themeService.cycleThemeChoice();
+
+    expect(themeService.themeChoice()).toBe('system');
+    expect(themeOnHtmlElement()).toBeUndefined();
+  });
+
+  it('ignores device setting changes while light is chosen', () => {
+    const themeService = createService({ deviceIsDark: false, savedThemeChoice: 'light' });
+
+    deviceDarkQuery.changeDeviceTo(true);
 
     expect(themeService.activeTheme()).toBe('light');
   });
 
-  it('switches from light to dark and saves the choice', () => {
-    const themeService = createService({ deviceIsDark: false });
+  it('follows the device setting again after cycling back to device', () => {
+    const themeService = createService({ deviceIsDark: false, savedThemeChoice: 'dark' });
+    themeService.cycleThemeChoice();
 
-    themeService.switchTheme();
+    deviceDarkQuery.changeDeviceTo(true);
 
     expect(themeService.activeTheme()).toBe('dark');
-    expect(savedThemes).toEqual(['dark']);
-  });
-
-  it('switches from dark to light and saves the choice', () => {
-    const themeService = createService({ savedTheme: 'dark' });
-
-    themeService.switchTheme();
-
-    expect(themeService.activeTheme()).toBe('light');
-    expect(savedThemes).toEqual(['light']);
-  });
-
-  it('puts the chosen theme on the html element', () => {
-    const themeService = createService({ deviceIsDark: false });
-
-    themeService.switchTheme();
-    expect(themeOnHtmlElement()).toBe('dark');
-
-    themeService.switchTheme();
-    expect(themeOnHtmlElement()).toBe('light');
   });
 
   it('follows a device setting change while nothing is saved', () => {
@@ -119,9 +161,8 @@ describe('ThemeService', () => {
     expect(themeService.activeTheme()).toBe('dark');
   });
 
-  it('ignores device setting changes after the user has chosen', () => {
-    const themeService = createService({ deviceIsDark: false });
-    themeService.switchTheme();
+  it('ignores device setting changes while dark is chosen', () => {
+    const themeService = createService({ deviceIsDark: true, savedThemeChoice: 'dark' });
 
     deviceDarkQuery.changeDeviceTo(false);
 
@@ -130,20 +171,22 @@ describe('ThemeService', () => {
 
   it('keeps the chosen theme for this visit when storage is blocked', () => {
     TestBed.overrideProvider(ThemeChoiceStorage, {
-      useValue: { read: () => null, save: () => undefined },
+      useValue: { read: () => 'system', save: () => undefined },
     });
     const themeService = createService({ deviceIsDark: false });
 
-    themeService.switchTheme();
+    themeService.cycleThemeChoice();
 
-    expect(themeService.activeTheme()).toBe('dark');
-    expect(themeOnHtmlElement()).toBe('dark');
+    expect(themeService.activeTheme()).toBe('light');
+    expect(themeOnHtmlElement()).toBe('light');
   });
 
   it('uses the light theme when the browser cannot report the device setting', () => {
     vi.stubGlobal('matchMedia', undefined);
     TestBed.configureTestingModule({
-      providers: [{ provide: ThemeChoiceStorage, useValue: { read: () => null, save: vi.fn() } }],
+      providers: [
+        { provide: ThemeChoiceStorage, useValue: { read: () => 'system', save: vi.fn() } },
+      ],
     });
 
     expect(TestBed.inject(ThemeService).activeTheme()).toBe('light');

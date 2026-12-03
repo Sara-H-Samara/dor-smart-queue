@@ -84,7 +84,12 @@
   },
   "header": {
     "signOut": "Sign out",
-    "darkMode": "Dark mode"
+    "theme": {
+      "label": "Theme: {themeName}",
+      "light": "Light",
+      "dark": "Dark",
+      "system": "Device"
+    }
   },
   "auth": {
     "heroTitle": "A digital queue for the Student Affairs office.",

@@ -66,13 +66,13 @@ describe('PageHeader', () => {
   it('shows the language and theme buttons when sign out is hidden', () => {
     const fixture = renderHeader();
 
-    expect(buttonLabels(fixture)).toEqual(['العربية', 'Dark mode']);
+    expect(buttonLabels(fixture)).toEqual(['العربية', 'Theme: Device']);
   });
 
   it('shows the language and theme buttons together with sign out', () => {
     const fixture = renderHeader({ showSignOut: true });
 
-    expect(buttonLabels(fixture)).toEqual(['العربية', 'Dark mode', 'Sign out']);
+    expect(buttonLabels(fixture)).toEqual(['العربية', 'Theme: Device', 'Sign out']);
   });
 
   it('shows the language button before the theme button', () => {
@@ -120,7 +120,12 @@ describe('PageHeader', () => {
   it('shows the secondary action button before the sign-out button', () => {
     const fixture = renderHeader({ secondaryActionLabel: 'Change counter', showSignOut: true });
 
-    expect(buttonLabels(fixture)).toEqual(['Change counter', 'العربية', 'Dark mode', 'Sign out']);
+    expect(buttonLabels(fixture)).toEqual([
+      'Change counter',
+      'العربية',
+      'Theme: Device',
+      'Sign out',
+    ]);
   });
 
   it('shows an icon inside each header button except the language button', () => {
