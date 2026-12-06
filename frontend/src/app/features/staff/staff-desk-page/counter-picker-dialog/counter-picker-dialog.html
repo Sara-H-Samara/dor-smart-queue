@@ -4,14 +4,14 @@
   aria-labelledby="counter-picker-title"
   (close)="emitClosedUnlessCounterWasChosen()"
 >
-  <h3 id="counter-picker-title">Choose a counter</h3>
+  <h3 id="counter-picker-title">{{ 'staff.counterPicker.title' | transloco }}</h3>
 
-  @if (failureMessage(); as failureText) {
-    <p class="alert" role="alert">{{ failureText }}</p>
+  @if (failureMessage(); as failure) {
+    <p class="alert" role="alert">{{ failure.serverText ?? (failure.key | transloco) }}</p>
   }
 
   @if (isLoading() && counters().length === 0) {
-    <p class="notice" role="status">Loading…</p>
+    <p class="notice" role="status">{{ 'common.loading' | transloco }}</p>
   } @else if (counters().length > 0) {
     <ul class="counter-list list-group">
       @for (counter of counters(); track counter.id) {
@@ -27,7 +27,9 @@
               <span class="list-row-detail">{{ counter.serviceName }}</span>
             </span>
             @if (counter.id === chosenCounterId()) {
-              <span class="counter-current-label">Current</span>
+              <span class="counter-current-label">{{
+                'staff.counterPicker.current' | transloco
+              }}</span>
             }
           </button>
         </li>
@@ -35,12 +37,14 @@
     </ul>
   } @else if (!failureMessage()) {
     <div class="empty-state">
-      <p class="empty-state-title">No counters available</p>
-      <p class="empty-state-text">Ask an admin to add a counter for a service.</p>
+      <p class="empty-state-title">{{ 'staff.counterPicker.noneAvailable.title' | transloco }}</p>
+      <p class="empty-state-text">{{ 'staff.counterPicker.noneAvailable.text' | transloco }}</p>
     </div>
   }
 
   <div class="dialog-actions">
-    <button class="btn btn-quiet btn-sm" type="button" (click)="closeWithoutChoosing()">Cancel</button>
+    <button class="btn btn-quiet btn-sm" type="button" (click)="closeWithoutChoosing()">
+      {{ 'common.actions.cancel' | transloco }}
+    </button>
   </div>
 </dialog>

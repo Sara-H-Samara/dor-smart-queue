@@ -1,9 +1,12 @@
 import { Component, ElementRef, input, output, viewChild } from '@angular/core';
+import { TranslocoPipe } from '@jsverse/transloco';
 
+import { FailureMessage } from '../../../../core/failure-message';
 import { AvailableCounter } from '../../../../core/models/staff-desk.model';
 
 @Component({
   selector: 'app-counter-picker-dialog',
+  imports: [TranslocoPipe],
   templateUrl: './counter-picker-dialog.html',
   styleUrl: './counter-picker-dialog.scss',
 })
@@ -11,7 +14,7 @@ export class CounterPickerDialog {
   readonly counters = input<AvailableCounter[]>([]);
   readonly chosenCounterId = input<number | null>(null);
   readonly isLoading = input(false);
-  readonly failureMessage = input<string | null>(null);
+  readonly failureMessage = input<FailureMessage | null>(null);
 
   readonly counterChosen = output<number>();
   readonly closed = output<void>();

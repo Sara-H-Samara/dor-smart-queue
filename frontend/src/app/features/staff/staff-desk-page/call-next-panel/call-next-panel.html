@@ -4,8 +4,10 @@
   [disabled]="!canCallNext() || isCalling()"
   (click)="callNextRequested.emit()"
 >
-  Call next
+  {{ 'staff.callNext.button' | transloco }}
 </button>
-@if (waitingCountText(); as waitingCountLine) {
-  <p class="waiting-count">{{ waitingCountLine }}</p>
+@if (waitingCount() !== null) {
+  <p class="waiting-count">
+    {{ 'staff.callNext.waitingCount' | transloco: waitingCountParameters() }}
+  </p>
 }

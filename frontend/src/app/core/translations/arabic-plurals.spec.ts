@@ -5,7 +5,7 @@ import arabicTranslation from './ar.json';
 
 const ARABIC_INDIC_DIGITS = /[٠-٩۰-۹]/;
 
-function arabicText(key: string, parameters: Record<string, number>): string {
+function arabicText(key: string, parameters: Record<string, number | string>): string {
   const translocoService = TestBed.inject(TranslocoService);
   translocoService.setTranslation(arabicTranslation, 'ar');
   translocoService.setActiveLang('ar');
@@ -28,6 +28,29 @@ describe('Arabic plurals', () => {
     [100, 'أمامك 100 شخص'],
   ])('uses the right form for %i people ahead', (count, expectedText) => {
     expect(arabicText('student.ticket.peopleAhead', { count })).toBe(expectedText);
+  });
+
+  it.each([
+    [0, 'لا أحد في الانتظار لخدمة Registration'],
+    [1, 'شخص واحد في الانتظار لخدمة Registration'],
+    [2, 'شخصان في الانتظار لخدمة Registration'],
+    [5, '5 أشخاص في الانتظار لخدمة Registration'],
+    [15, '15 شخصًا في الانتظار لخدمة Registration'],
+    [100, '100 شخص في الانتظار لخدمة Registration'],
+  ])('uses the right form for %i waiting at the staff desk', (count, expectedText) => {
+    expect(arabicText('staff.callNext.waitingCount', { count, serviceName: 'Registration' })).toBe(
+      expectedText,
+    );
+  });
+
+  it.each([
+    [1, 'شخص واحد آخر في الانتظار'],
+    [2, 'شخصان آخران في الانتظار'],
+    [4, '4 أشخاص آخرون في الانتظار'],
+    [15, '15 شخصًا آخر في الانتظار'],
+    [100, '100 شخص آخر في الانتظار'],
+  ])('uses the right form for %i more people waiting on the TV screen', (count, expectedText) => {
+    expect(arabicText('tv.moreWaiting', { count })).toBe(expectedText);
   });
 
   it.each([

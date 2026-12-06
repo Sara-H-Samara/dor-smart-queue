@@ -1,5 +1,5 @@
 @if (nextTickets().length === 0) {
-  <p class="no-one-waiting">No one is waiting</p>
+  <p class="no-one-waiting">{{ 'tv.noOneWaiting' | transloco }}</p>
 } @else {
   <ul class="next-tickets">
     @for (nextTicket of nextTickets(); track nextTicket.ticketCode) {
@@ -10,6 +10,6 @@
     }
   </ul>
   @if (moreWaitingCount() > 0) {
-    <p class="more-waiting">{{ moreWaitingCount() }} more waiting</p>
+    <p class="more-waiting">{{ 'tv.moreWaiting' | transloco: { count: moreWaitingCount() } }}</p>
   }
 }

@@ -1,5 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
+import { isolateText } from '../../../../core/translations/isolate-text';
+import { switchTestTranslationsToArabic } from '../../../../testing/test-translations';
 import { CallNextPanel } from './call-next-panel';
 
 describe('CallNextPanel', () => {
@@ -46,8 +48,35 @@ describe('CallNextPanel', () => {
     fixture.detectChanges();
 
     expect(panelElement.querySelector('.waiting-count')?.textContent?.trim()).toBe(
-      '3 waiting for Course registration',
+      `3 waiting for ${isolateText('Course registration')}`,
     );
+  });
+
+  it.each([
+    [0, 'لا أحد في الانتظار لخدمة'],
+    [1, 'شخص واحد في الانتظار لخدمة'],
+    [2, 'شخصان في الانتظار لخدمة'],
+    [5, '5 أشخاص في الانتظار لخدمة'],
+    [15, '15 شخصًا في الانتظار لخدمة'],
+    [100, '100 شخص في الانتظار لخدمة'],
+  ])('shows the Arabic plural form when %i are waiting', (waitingCount, expectedStart) => {
+    switchTestTranslationsToArabic();
+    fixture.componentRef.setInput('waitingCount', waitingCount);
+    fixture.componentRef.setInput('serviceName', 'Registration');
+
+    fixture.detectChanges();
+
+    expect(panelElement.querySelector('.waiting-count')?.textContent?.trim()).toBe(
+      `${expectedStart} ${isolateText('Registration')}`,
+    );
+  });
+
+  it('shows the Arabic call next button when the language is Arabic', () => {
+    switchTestTranslationsToArabic();
+
+    fixture.detectChanges();
+
+    expect(callNextButton().textContent?.trim()).toBe('نداء التالي');
   });
 
   it('shows zero waiting and keeps the button enabled', () => {
@@ -57,7 +86,7 @@ describe('CallNextPanel', () => {
     fixture.detectChanges();
 
     expect(panelElement.querySelector('.waiting-count')?.textContent?.trim()).toBe(
-      '0 waiting for Course registration',
+      `0 waiting for ${isolateText('Course registration')}`,
     );
     expect(callNextButton().disabled).toBe(false);
   });

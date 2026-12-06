@@ -1,5 +1,5 @@
 @if (tickets().length > 0) {
-  <h3 class="waiting-heading">Waiting</h3>
+  <h3 class="waiting-heading">{{ 'staff.waitingList.heading' | transloco }}</h3>
   <ul class="waiting-list list-group">
     @for (ticket of tickets(); track ticket.ticketCode) {
       <li class="waiting-row list-row">
@@ -9,7 +9,7 @@
         <span class="list-row-meta">
           <span class="list-row-name">{{ serviceName() }}</span>
         </span>
-        <span class="state-chip">Waiting</span>
+        <span class="state-chip">{{ 'common.ticket.states.waiting' | transloco }}</span>
       </li>
     }
   </ul>

@@ -2,11 +2,27 @@
   "common": {
     "errors": {
       "generic": "Something went wrong. Please try again.",
-      "noConnection": "Could not reach the server. Check your connection and try again."
+      "noConnection": "Could not reach the server. Check your connection and try again.",
+      "accessDenied": "You do not have access to this page. Please sign in again."
     },
     "organizationName": "Student Affairs office",
     "loading": "Loading…",
-    "tryAgain": "Try again"
+    "tryAgain": "Try again",
+    "actions": {
+      "cancel": "Cancel"
+    },
+    "ticket": {
+      "label": "Ticket {ticketCode}",
+      "states": {
+        "waiting": "Waiting",
+        "called": "Called",
+        "missed": "Missed"
+      }
+    },
+    "outcomes": {
+      "served": "Served",
+      "noShow": "No-show"
+    }
   },
   "countdown": {
     "student": {
@@ -48,12 +64,6 @@
       }
     },
     "ticket": {
-      "label": "Ticket {ticketCode}",
-      "states": {
-        "waiting": "Waiting",
-        "called": "Called",
-        "missed": "Missed"
-      },
       "missedTitle": "You missed your turn",
       "missedText": "Your time at the counter ended.",
       "yourTurn": "Your turn",
@@ -80,6 +90,61 @@
       "turnOnFailed": "Alerts could not be turned on. Try again.",
       "pushServiceRejected": "This browser cannot get alerts from Dor. Keep this page open.",
       "turnOffFailed": "Alerts could not be turned off. Try again."
+    }
+  },
+  "tv": {
+    "title": "Waiting room",
+    "loadFailed": "Cannot load the queue. Trying again…",
+    "nowServing": "Now serving",
+    "next": "Next",
+    "noCountersOpen": "No counters are open right now",
+    "notServing": "Not serving",
+    "noOneWaiting": "No one is waiting",
+    "moreWaiting": "{count} more waiting",
+    "footerNote": "Go to the counter shown when your number appears."
+  },
+  "staff": {
+    "header": {
+      "changeCounter": "Change counter"
+    },
+    "callNext": {
+      "button": "Call next",
+      "waitingCount": "{count, plural, other {{count} waiting for {serviceName}}}"
+    },
+    "currentStudent": {
+      "heading": "Current student",
+      "calledTo": "Called to {counterName}",
+      "markOutcomeHint": "Mark the outcome when they are done.",
+      "noStudent": "No student at your desk"
+    },
+    "waitingList": {
+      "heading": "Waiting"
+    },
+    "counterPicker": {
+      "title": "Choose a counter",
+      "current": "Current",
+      "noneAvailable": {
+        "title": "No counters available",
+        "text": "Ask an admin to add a counter for a service."
+      }
+    },
+    "desk": {
+      "counterSection": "Counter",
+      "queueSection": "Queue",
+      "counterSummary": "{counterName} · {serviceName}",
+      "noCounterChosen": {
+        "title": "No counter chosen",
+        "text": "Choose the counter you are working at to start calling students.",
+        "button": "Choose a counter"
+      }
+    },
+    "errors": {
+      "loadDesk": "Could not load the staff desk. Please try again.",
+      "loadCounters": "Could not load the counters. Please try again.",
+      "action": "The action could not be completed. Please try again."
+    },
+    "notices": {
+      "counterGone": "Your counter is no longer available. Choose another one."
     }
   },
   "header": {

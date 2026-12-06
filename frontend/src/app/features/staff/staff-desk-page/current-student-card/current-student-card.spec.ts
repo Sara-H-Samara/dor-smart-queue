@@ -1,6 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { CalledStudent } from '../../../../core/models/staff-desk.model';
+import { isolateText } from '../../../../core/translations/isolate-text';
+import { switchTestTranslationsToArabic } from '../../../../testing/test-translations';
 import { CurrentStudentCard } from './current-student-card';
 
 const calledStudent: CalledStudent = {
@@ -38,7 +40,26 @@ describe('CurrentStudentCard', () => {
     expect(cardElement.querySelector('.service-name')?.textContent?.trim()).toBe('Sample Student');
     expect(cardElement.querySelector('.ticket-code')?.textContent?.trim()).toBe('R-014');
     expect(cardElement.querySelector('.state-chip')?.textContent?.trim()).toBe('Called');
-    expect(cardElement.querySelector('article')?.getAttribute('aria-label')).toBe('Ticket R-014');
+    expect(cardElement.querySelector('article')?.getAttribute('aria-label')).toBe(
+      `Ticket ${isolateText('R-014')}`,
+    );
+  });
+
+  it('shows the Arabic texts of a called student when the language is Arabic', () => {
+    switchTestTranslationsToArabic();
+    fixture.componentRef.setInput('student', calledStudent);
+
+    fixture.detectChanges();
+
+    expect(cardElement.querySelector('.current-student-heading')?.textContent?.trim()).toBe(
+      'الطالب الحالي',
+    );
+    expect(cardElement.querySelector('.state-chip')?.textContent?.trim()).toBe('تم النداء');
+    expect(cardElement.querySelector('.ticket-status b')?.textContent?.trim()).toBe(
+      `تم النداء إلى ${isolateText('Counter 2')}`,
+    );
+    expect(cardElement.querySelector('.btn-done')?.textContent?.trim()).toBe('تمت الخدمة');
+    expect(cardElement.querySelector('.btn-no-show')?.textContent?.trim()).toBe('لم يحضر');
   });
 
   it('keeps the ticket code inside a left-to-right bdi', () => {
@@ -57,7 +78,7 @@ describe('CurrentStudentCard', () => {
     fixture.detectChanges();
 
     expect(cardElement.querySelector('.ticket-status b')?.textContent?.trim()).toBe(
-      'Called to Counter 2',
+      `Called to ${isolateText('Counter 2')}`,
     );
   });
 

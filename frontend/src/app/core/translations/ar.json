@@ -2,11 +2,27 @@
   "common": {
     "errors": {
       "generic": "حدث خطأ. حاول مرة أخرى.",
-      "noConnection": "تعذّر الوصول إلى الخادم. تحقق من اتصالك وحاول مرة أخرى."
+      "noConnection": "تعذّر الوصول إلى الخادم. تحقق من اتصالك وحاول مرة أخرى.",
+      "accessDenied": "ليس لديك صلاحية الوصول إلى هذه الصفحة. سجّل الدخول من جديد."
     },
     "organizationName": "مكتب شؤون الطلاب",
     "loading": "جارٍ التحميل…",
-    "tryAgain": "أعد المحاولة"
+    "tryAgain": "أعد المحاولة",
+    "actions": {
+      "cancel": "إلغاء"
+    },
+    "ticket": {
+      "label": "تذكرة {ticketCode}",
+      "states": {
+        "waiting": "في الانتظار",
+        "called": "تم النداء",
+        "missed": "فاتك الدور"
+      }
+    },
+    "outcomes": {
+      "served": "تمت الخدمة",
+      "noShow": "لم يحضر"
+    }
   },
   "countdown": {
     "student": {
@@ -48,12 +64,6 @@
       }
     },
     "ticket": {
-      "label": "تذكرة {ticketCode}",
-      "states": {
-        "waiting": "في الانتظار",
-        "called": "تم النداء",
-        "missed": "فاتك الدور"
-      },
       "missedTitle": "فاتك دورك",
       "missedText": "انتهى وقتك عند الشباك.",
       "yourTurn": "حان دورك",
@@ -80,6 +90,61 @@
       "turnOnFailed": "تعذّر تشغيل التنبيهات. حاول مرة أخرى.",
       "pushServiceRejected": "هذا المتصفح لا يستقبل تنبيهات Dor. أبقِ هذه الصفحة مفتوحة.",
       "turnOffFailed": "تعذّر إيقاف التنبيهات. حاول مرة أخرى."
+    }
+  },
+  "tv": {
+    "title": "غرفة الانتظار",
+    "loadFailed": "تعذّر تحميل الطابور. نعيد المحاولة…",
+    "nowServing": "الخدمة الآن",
+    "next": "التالي",
+    "noCountersOpen": "لا توجد شبابيك مفتوحة الآن",
+    "notServing": "لا يخدم الآن",
+    "noOneWaiting": "لا أحد في الانتظار",
+    "moreWaiting": "{count, plural, one {شخص واحد آخر في الانتظار} two {شخصان آخران في الانتظار} few {{count} أشخاص آخرون في الانتظار} many {{count} شخصًا آخر في الانتظار} other {{count} شخص آخر في الانتظار}}",
+    "footerNote": "توجّه إلى الشباك المعروض عندما يظهر رقمك."
+  },
+  "staff": {
+    "header": {
+      "changeCounter": "تغيير الشباك"
+    },
+    "callNext": {
+      "button": "نداء التالي",
+      "waitingCount": "{count, plural, =0 {لا أحد في الانتظار لخدمة {serviceName}} one {شخص واحد في الانتظار لخدمة {serviceName}} two {شخصان في الانتظار لخدمة {serviceName}} few {{count} أشخاص في الانتظار لخدمة {serviceName}} many {{count} شخصًا في الانتظار لخدمة {serviceName}} other {{count} شخص في الانتظار لخدمة {serviceName}}}"
+    },
+    "currentStudent": {
+      "heading": "الطالب الحالي",
+      "calledTo": "تم النداء إلى {counterName}",
+      "markOutcomeHint": "سجّل النتيجة عند الانتهاء.",
+      "noStudent": "لا يوجد طالب عند شباكك"
+    },
+    "waitingList": {
+      "heading": "في الانتظار"
+    },
+    "counterPicker": {
+      "title": "اختر شباكًا",
+      "current": "الحالي",
+      "noneAvailable": {
+        "title": "لا توجد شبابيك متاحة",
+        "text": "اطلب من مدير إضافة شباك لخدمة."
+      }
+    },
+    "desk": {
+      "counterSection": "الشباك",
+      "queueSection": "الطابور",
+      "counterSummary": "{counterName} · {serviceName}",
+      "noCounterChosen": {
+        "title": "لم تختر شباكًا",
+        "text": "اختر الشباك الذي تعمل عليه لبدء نداء الطلاب.",
+        "button": "اختر شباكًا"
+      }
+    },
+    "errors": {
+      "loadDesk": "تعذّر تحميل مكتب الموظف. حاول مرة أخرى.",
+      "loadCounters": "تعذّر تحميل الشبابيك. حاول مرة أخرى.",
+      "action": "تعذّر إكمال الإجراء. حاول مرة أخرى."
+    },
+    "notices": {
+      "counterGone": "شباكك لم يعد متاحًا. اختر شباكًا آخر."
     }
   },
   "header": {

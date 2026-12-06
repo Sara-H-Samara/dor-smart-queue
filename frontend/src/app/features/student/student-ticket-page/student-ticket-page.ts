@@ -11,6 +11,7 @@ import { PushSubscriptionService } from '../../../core/push/push-subscription.se
 import { AuthService } from '../../../core/services/auth.service';
 import { StudentCatalogService } from '../../../core/services/student-catalog.service';
 import { TicketService } from '../../../core/services/ticket.service';
+import { serverTextOf } from '../../../core/failure-message';
 import { isolateText } from '../../../core/translations/isolate-text';
 import { PageHeader } from '../../../shared/page-header/page-header';
 import { DistancePicker } from './distance-picker/distance-picker';
@@ -18,12 +19,7 @@ import { firstNameOf } from './first-name';
 import { ServiceTileList } from './service-tile-list/service-tile-list';
 import { TicketCard } from './ticket-card/ticket-card';
 import { TurnNearPushToggle } from './turn-near-push-toggle/turn-near-push-toggle';
-import {
-  isConflict,
-  isNoActiveTicket,
-  messageKeyForTicketFailure,
-  serverMessageOf,
-} from './ticket-failure';
+import { isConflict, isNoActiveTicket, messageKeyForTicketFailure } from './ticket-failure';
 
 type StudentScreenState = 'loading' | 'ticket' | 'noTicket' | 'failed';
 
@@ -78,7 +74,7 @@ export class StudentTicketPage {
       next: () => this.loadMyActiveTicket(),
       error: (error: unknown) => {
         if (isConflict(error)) {
-          this.takeTicketConflictMessage.set(serverMessageOf(error));
+          this.takeTicketConflictMessage.set(serverTextOf(error));
           this.loadMyActiveTicket();
         } else {
           this.showFailure(error);

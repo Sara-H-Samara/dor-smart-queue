@@ -1,5 +1,6 @@
 import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { TranslocoPipe } from '@jsverse/transloco';
 import { EMPTY, Observable, catchError, ignoreElements, merge, switchMap, tap } from 'rxjs';
 
 import { LiveUpdateService } from '../../../core/live-updates/live-update.service';
@@ -7,14 +8,13 @@ import { WaitingRoom } from '../../../core/models/waiting-room.model';
 import { WaitingRoomService } from '../../../core/services/waiting-room.service';
 import { CounterTile } from './counter-tile/counter-tile';
 import { NextTicketList } from './next-ticket-list/next-ticket-list';
-import { ORGANIZATION_NAME } from './organization-name';
 import { WaitingScreenHeader } from './waiting-screen-header/waiting-screen-header';
 
 type WaitingScreenState = 'loading' | 'ready' | 'failed';
 
 @Component({
   selector: 'app-waiting-screen-page',
-  imports: [WaitingScreenHeader, CounterTile, NextTicketList],
+  imports: [WaitingScreenHeader, CounterTile, NextTicketList, TranslocoPipe],
   templateUrl: './waiting-screen-page.html',
   styleUrl: './waiting-screen-page.scss',
 })
@@ -23,7 +23,6 @@ export class WaitingScreenPage {
   private readonly waitingRoomService = inject(WaitingRoomService);
   private readonly liveUpdateService = inject(LiveUpdateService);
 
-  protected readonly organizationName = ORGANIZATION_NAME;
   protected readonly screenState = signal<WaitingScreenState>('loading');
   protected readonly waitingRoom = signal<WaitingRoom | null>(null);
 
