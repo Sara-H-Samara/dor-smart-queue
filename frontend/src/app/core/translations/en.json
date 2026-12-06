@@ -324,5 +324,15 @@
       "failed": "Could not create the account. Check your details and try again.",
       "alreadyRegistered": "Already registered?"
     }
+  },
+  "pageTitles": {
+    "login": "Sign in",
+    "register": "Create an account",
+    "student": "My ticket",
+    "staff": "Staff desk",
+    "admin": "Admin",
+    "users": "Users",
+    "statistics": "Daily statistics",
+    "waitingRoom": "Waiting room"
   }
 }
