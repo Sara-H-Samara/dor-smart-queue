@@ -64,7 +64,7 @@ Not yet in the project: Flyway migrations, Docker Compose, GitHub Actions. The t
 
 ## How to run
 
-You need Java 21, PostgreSQL (running), and Node 26.9.0 with npm.
+You need Git, Java 21, PostgreSQL (running), Node 26.9.0 with npm, and `openssl`. You do not need to install Maven. The first run downloads packages, so you need an internet connection. The commands are for macOS and Linux.
 
 ### 1. Clone
 
@@ -80,11 +80,11 @@ createdb <database-name>
 createdb dor_test
 ```
 
-`dor_test` is only used by the backend tests.
+`dor_test` is only used by the backend tests. The example settings expect PostgreSQL on `localhost:5432`.
 
 ### 3. Backend
 
-The file `application.properties` is not in the repository. Copy the example and fill in your database user and password:
+The file `application.properties` is not in the repository. Copy the example. Then, in the new file, replace `<database-name>` (the name from step 2), `<database-user>` and `<database-password>`:
 
 ```bash
 cp backend/src/main/resources/application.properties.example backend/src/main/resources/application.properties
@@ -92,17 +92,20 @@ cp backend/src/main/resources/application.properties.example backend/src/main/re
 
 Set these environment variables before you start the backend:
 
-| Name                     | Meaning                                                |
-| ------------------------ | ------------------------------------------------------ |
-| `JWT_SECRET`             | Secret that signs the login tokens. It must be Base64. |
-| `JWT_EXPIRATION_MINUTES` | How long a login token is valid, in minutes.           |
-| `ADMIN_PASSWORD`         | Password of the seeded admin account.                  |
-| `STAFF_PASSWORD`         | Password of the seeded staff account.                  |
+| Name                     | Meaning                                                          | Example                   |
+| ------------------------ | ---------------------------------------------------------------- | ------------------------- |
+| `JWT_SECRET`             | Secret that signs the login tokens. Base64 of at least 32 bytes. | made by the command below |
+| `JWT_EXPIRATION_MINUTES` | How long a login token is valid, in minutes.                     | `60`                      |
+| `ADMIN_PASSWORD`         | Password of the seeded admin account.                            | `change-me-admin`         |
+| `STAFF_PASSWORD`         | Password of the seeded staff account.                            | `change-me-staff`         |
 
-To make a Base64 secret:
+Run these in the terminal where you will start the backend. Use your own passwords. They last only in that terminal. A new `JWT_SECRET` ends all earlier logins.
 
 ```bash
-openssl rand -base64 32
+export JWT_SECRET="$(openssl rand -base64 32)"
+export JWT_EXPIRATION_MINUTES=60
+export ADMIN_PASSWORD='change-me-admin'
+export STAFF_PASSWORD='change-me-staff'
 ```
 
 The example file sets `dor.cors.allowed-origins=http://localhost:4200`. This is the address the browser may call the backend from. Change it if the frontend runs on another address.
@@ -135,9 +138,11 @@ cd backend
 ./mvnw spring-boot:run
 ```
 
-The backend runs on `http://localhost:8080`. The admin and staff accounts are created on the first start.
+The backend runs on `http://localhost:8080`. The admin and staff accounts are created on the first start. Changing `ADMIN_PASSWORD` or `STAFF_PASSWORD` later does not change their passwords.
 
 ### 4. Frontend
+
+Keep the backend running. Open a new terminal in the project root:
 
 ```bash
 cd frontend
@@ -151,13 +156,13 @@ Open `http://localhost:4200`. The development build calls the backend at `http:/
 
 **Backend.** The tests use the `test` profile and the `dor_test` database, so PostgreSQL must be running. The tables are created for the tests and dropped after (`create-drop`), so the tests do not touch your development data.
 
-You need both settings files. The test file only sets the database URL (`dor_test`). The database user and password come from the main `application.properties` (step 3). Copy the test example too:
+You need both settings files. The test file sets the test database (`dor_test`) and test options. The database user and password come from the main `application.properties` (step 3). Open a new terminal in the project root and copy the test example too:
 
 ```bash
 cp backend/src/test/resources/application-test.properties.example backend/src/test/resources/application-test.properties
 ```
 
-Set the same environment variables as in step 3, then run:
+In the same terminal, set the environment variables as in step 3, then run:
 
 ```bash
 cd backend
@@ -166,7 +171,7 @@ cd backend
 
 Run only one Maven test command at a time. The tests share one test database (`dor_test`).
 
-**Frontend.**
+**Frontend.** Open a new terminal in the project root. `npm test` stays open and runs again when a file changes. To run the tests once, use `npm test -- --watch=false`.
 
 ```bash
 cd frontend
@@ -174,6 +179,8 @@ npm test
 ```
 
 ## How to use it: one student visit
+
+All tabs of one browser share one login. Use a second browser or a private window for the student.
 
 1. Log in as the admin. Create a service (for example name `Course registration`, code `R`) and a counter for it.
 2. Log in as the staff user. Choose the counter.
