@@ -10,6 +10,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
+import { TranslocoPipe } from '@jsverse/transloco';
 import {
   EMPTY,
   Observable,
@@ -23,13 +24,15 @@ import {
   tap,
 } from 'rxjs';
 
-import { CONFLICT_STATUS, NOT_FOUND_STATUS, isHttpStatus, serverMessageOf } from '../../../core/api-failure';
+import { CONFLICT_STATUS, NOT_FOUND_STATUS, isHttpStatus } from '../../../core/api-failure';
+import { FailureMessage, failureMessageOf } from '../../../core/failure-message';
 import { LiveUpdateService } from '../../../core/live-updates/live-update.service';
 import { AvailableCounter, CalledStudent, WaitingList } from '../../../core/models/staff-desk.model';
 import { AuthService } from '../../../core/services/auth.service';
 import { ChosenCounterStorage } from '../../../core/services/chosen-counter-storage';
 import { StaffCounterService } from '../../../core/services/staff-counter.service';
 import { StaffDeskService } from '../../../core/services/staff-desk.service';
+import { isolateText } from '../../../core/translations/isolate-text';
 import { PageHeader } from '../../../shared/page-header/page-header';
 import { CallNextPanel } from './call-next-panel/call-next-panel';
 import { CounterPickerDialog } from './counter-picker-dialog/counter-picker-dialog';
@@ -38,10 +41,10 @@ import { WaitingTicketList } from './waiting-ticket-list/waiting-ticket-list';
 
 type StaffDeskState = 'loading' | 'noCounterChosen' | 'ready' | 'failed';
 
-const LOAD_DESK_FAILURE_MESSAGE = 'Could not load the staff desk. Please try again.';
-const LOAD_COUNTERS_FAILURE_MESSAGE = 'Could not load the counters. Please try again.';
-const ACTION_FAILURE_MESSAGE = 'The action could not be completed. Please try again.';
-const COUNTER_GONE_NOTICE = 'Your counter is no longer available. Choose another one.';
+const LOAD_DESK_FAILURE_KEY = 'staff.errors.loadDesk';
+const LOAD_COUNTERS_FAILURE_KEY = 'staff.errors.loadCounters';
+const ACTION_FAILURE_KEY = 'staff.errors.action';
+const COUNTER_GONE_NOTICE_KEY = 'staff.notices.counterGone';
 
 function ignoreWaitingListFailure(): void {
   return;
@@ -49,7 +52,14 @@ function ignoreWaitingListFailure(): void {
 
 @Component({
   selector: 'app-staff-desk-page',
-  imports: [CallNextPanel, CurrentStudentCard, CounterPickerDialog, PageHeader, WaitingTicketList],
+  imports: [
+    CallNextPanel,
+    CurrentStudentCard,
+    CounterPickerDialog,
+    PageHeader,
+    TranslocoPipe,
+    WaitingTicketList,
+  ],
   templateUrl: './staff-desk-page.html',
   styleUrl: './staff-desk-page.scss',
 })
@@ -70,20 +80,20 @@ export class StaffDeskPage {
   protected readonly chosenCounterId = signal<number | null>(this.chosenCounterStorage.read());
   protected readonly currentStudent = signal<CalledStudent | null>(null);
   protected readonly isSubmitting = signal(false);
-  protected readonly failureMessage = signal<string | null>(null);
-  protected readonly actionFailureMessage = signal<string | null>(null);
-  protected readonly counterNotice = signal<string | null>(null);
+  protected readonly failureMessage = signal<FailureMessage | null>(null);
+  protected readonly actionFailureMessage = signal<FailureMessage | null>(null);
+  protected readonly counterNoticeKey = signal<string | null>(null);
   protected readonly waitingList = signal<WaitingList | null>(null);
   protected readonly isLoadingCounters = signal(false);
-  protected readonly counterListFailureMessage = signal<string | null>(null);
+  protected readonly counterListFailureMessage = signal<FailureMessage | null>(null);
 
   protected readonly chosenCounter = computed(() =>
     this.availableCounters().find((counter) => counter.id === this.chosenCounterId()),
   );
-  protected readonly counterSummaryText = computed(() => {
-    const counter = this.chosenCounter();
-    return counter ? `${counter.name} · ${counter.serviceName}` : null;
-  });
+  protected readonly counterSummaryParameters = computed(() => ({
+    counterName: isolateText(this.chosenCounter()?.name ?? ''),
+    serviceName: isolateText(this.chosenCounter()?.serviceName ?? ''),
+  }));
   protected readonly chosenServiceName = computed(() => this.chosenCounter()?.serviceName ?? '');
   protected readonly waitingCount = computed(() => this.waitingList()?.waitingCount ?? null);
   protected readonly waitingTickets = computed(() => this.waitingList()?.tickets ?? []);
@@ -106,7 +116,7 @@ export class StaffDeskPage {
   protected chooseCounter(counterId: number): void {
     this.chosenCounterStorage.save(counterId);
     this.chosenCounterId.set(counterId);
-    this.counterNotice.set(null);
+    this.counterNoticeKey.set(null);
     this.actionFailureMessage.set(null);
     this.discardWaitingList();
     this.currentStudent.set(null);
@@ -166,7 +176,7 @@ export class StaffDeskPage {
         this.availableCounters.set(counters);
         this.resumeWithChosenCounter();
       },
-      error: (error: unknown) => this.showLoadFailure(error, LOAD_DESK_FAILURE_MESSAGE),
+      error: (error: unknown) => this.showLoadFailure(error, LOAD_DESK_FAILURE_KEY),
     });
   }
 
@@ -176,7 +186,7 @@ export class StaffDeskPage {
     } else if (this.chosenCounter() === undefined) {
       this.chosenCounterStorage.clear();
       this.chosenCounterId.set(null);
-      this.counterNotice.set(COUNTER_GONE_NOTICE);
+      this.counterNoticeKey.set(COUNTER_GONE_NOTICE_KEY);
       this.showNoCounterChosen();
     } else {
       this.loadCurrentStudent(this.chosenCounterId()!);
@@ -192,7 +202,7 @@ export class StaffDeskPage {
         this.isSubmitting.set(false);
         this.loadWaitingList(counterId);
       },
-      error: (error: unknown) => this.showLoadFailure(error, LOAD_DESK_FAILURE_MESSAGE),
+      error: (error: unknown) => this.showLoadFailure(error, LOAD_DESK_FAILURE_KEY),
     });
   }
 
@@ -283,7 +293,7 @@ export class StaffDeskPage {
         this.isLoadingCounters.set(false);
       },
       error: (error: unknown) => {
-        this.counterListFailureMessage.set(serverMessageOf(error, LOAD_COUNTERS_FAILURE_MESSAGE));
+        this.counterListFailureMessage.set(failureMessageOf(error, LOAD_COUNTERS_FAILURE_KEY));
         this.isLoadingCounters.set(false);
       },
     });
@@ -303,7 +313,7 @@ export class StaffDeskPage {
   }
 
   private handleActionFailure(error: unknown): void {
-    this.actionFailureMessage.set(serverMessageOf(error, ACTION_FAILURE_MESSAGE));
+    this.actionFailureMessage.set(failureMessageOf(error, ACTION_FAILURE_KEY));
     if (isHttpStatus(error, NOT_FOUND_STATUS) || isHttpStatus(error, CONFLICT_STATUS)) {
       this.loadDesk();
     } else {
@@ -311,8 +321,8 @@ export class StaffDeskPage {
     }
   }
 
-  private showLoadFailure(error: unknown, fallbackMessage: string): void {
-    this.failureMessage.set(serverMessageOf(error, fallbackMessage));
+  private showLoadFailure(error: unknown, fallbackKey: string): void {
+    this.failureMessage.set(failureMessageOf(error, fallbackKey));
     this.screenState.set('failed');
     this.isSubmitting.set(false);
   }

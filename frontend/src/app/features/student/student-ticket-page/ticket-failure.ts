@@ -11,17 +11,6 @@ export function isConflict(error: unknown): boolean {
   return error instanceof HttpErrorResponse && error.status === CONFLICT_STATUS;
 }
 
-export function serverMessageOf(error: unknown): string | null {
-  if (!(error instanceof HttpErrorResponse)) {
-    return null;
-  }
-  const body: unknown = error.error;
-  if (typeof body !== 'object' || body === null || !('message' in body)) {
-    return null;
-  }
-  return typeof body.message === 'string' && body.message.trim() !== '' ? body.message : null;
-}
-
 export function messageKeyForTicketFailure(error: unknown): string {
   if (error instanceof HttpErrorResponse && error.status === 0) {
     return 'common.errors.noConnection';

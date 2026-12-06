@@ -1,15 +1,5 @@
-import { HttpErrorResponse } from '@angular/common/http';
-
-import {
-  httpErrorResponseWithMessage,
-  httpErrorResponseWithStatus,
-} from '../../../testing/http-failure';
-import {
-  isConflict,
-  isNoActiveTicket,
-  messageKeyForTicketFailure,
-  serverMessageOf,
-} from './ticket-failure';
+import { httpErrorResponseWithStatus } from '../../../testing/http-failure';
+import { isConflict, isNoActiveTicket, messageKeyForTicketFailure } from './ticket-failure';
 
 describe('isNoActiveTicket', () => {
   it('returns true for a not-found status', () => {
@@ -36,37 +26,6 @@ describe('isConflict', () => {
 
   it('returns false for an error that is not an HTTP error', () => {
     expect(isConflict(new Error('boom'))).toBe(false);
-  });
-});
-
-describe('serverMessageOf for tickets', () => {
-  it('returns the message from the response body', () => {
-    const noOpenCounterError = httpErrorResponseWithMessage(
-      409,
-      'No counter is open for Registration right now.',
-    );
-
-    expect(serverMessageOf(noOpenCounterError)).toBe(
-      'No counter is open for Registration right now.',
-    );
-  });
-
-  it('returns null when the response has no body', () => {
-    expect(serverMessageOf(httpErrorResponseWithStatus(409))).toBeNull();
-  });
-
-  it('returns null when the body has no message', () => {
-    const errorWithoutMessage = new HttpErrorResponse({ status: 409, error: { status: 409 } });
-
-    expect(serverMessageOf(errorWithoutMessage)).toBeNull();
-  });
-
-  it('returns null when the message is blank', () => {
-    expect(serverMessageOf(httpErrorResponseWithMessage(409, '   '))).toBeNull();
-  });
-
-  it('returns null for an error that is not an HTTP error', () => {
-    expect(serverMessageOf(new Error('boom'))).toBeNull();
   });
 });
 

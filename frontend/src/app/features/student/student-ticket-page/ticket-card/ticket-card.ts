@@ -23,9 +23,9 @@ export class TicketCard {
   protected readonly isMissed = computed(() => this.ticket().status === 'NO_SHOW');
   protected readonly stateLabelKey = computed(() => {
     if (this.isMissed()) {
-      return 'student.ticket.states.missed';
+      return 'common.ticket.states.missed';
     }
-    return this.isCalled() ? 'student.ticket.states.called' : 'student.ticket.states.waiting';
+    return this.isCalled() ? 'common.ticket.states.called' : 'common.ticket.states.waiting';
   });
   protected readonly hasNoOpenCounter = computed(
     () => this.ticket().status === 'WAITING' && !this.ticket().hasOpenCounter,

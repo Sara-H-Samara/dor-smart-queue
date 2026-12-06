@@ -1,46 +1,62 @@
 <app-page-header
-  [contextText]="counterSummaryText()"
-  secondaryActionLabel="Change counter"
+  [contextText]="
+    chosenCounter() ? ('staff.desk.counterSummary' | transloco: counterSummaryParameters()) : null
+  "
+  [secondaryActionLabel]="'staff.header.changeCounter' | transloco"
   [showSignOut]="true"
   (secondaryActionRequested)="changeCounter()"
   (signOutRequested)="signOut()"
 />
 
 <main class="staff-desk-main">
-  @if (actionFailureMessage(); as actionFailureText) {
-    <p class="alert" role="alert">{{ actionFailureText }}</p>
+  @if (actionFailureMessage(); as actionFailure) {
+    <p class="alert" role="alert">
+      {{ actionFailure.serverText ?? (actionFailure.key | transloco) }}
+    </p>
   }
-  @if (counterNotice(); as counterNoticeText) {
-    <p class="notice" role="status">{{ counterNoticeText }}</p>
+  @if (counterNoticeKey(); as noticeKey) {
+    <p class="notice" role="status">{{ noticeKey | transloco }}</p>
   }
 
   @switch (screenState()) {
     @case ('loading') {
-      <p class="notice" role="status">Loading…</p>
+      <p class="notice" role="status">{{ 'common.loading' | transloco }}</p>
     }
     @case ('failed') {
-      <p class="alert" role="alert">{{ failureMessage() }}</p>
-      <button class="btn retry-button" type="button" (click)="retryAfterFailure()">Try again</button>
+      @if (failureMessage(); as loadFailure) {
+        <p class="alert" role="alert">
+          {{ loadFailure.serverText ?? (loadFailure.key | transloco) }}
+        </p>
+      }
+      <button class="btn retry-button" type="button" (click)="retryAfterFailure()">
+        {{ 'common.tryAgain' | transloco }}
+      </button>
     }
     @case ('noCounterChosen') {
       <div class="desk-columns">
-        <section aria-label="Counter" class="choose-counter current-student-area">
+        <section
+          [attr.aria-label]="'staff.desk.counterSection' | transloco"
+          class="choose-counter current-student-area"
+        >
           <div class="empty-state">
-            <p class="empty-state-title">No counter chosen</p>
-            <p class="empty-state-text">Choose the counter you are working at to start calling students.</p>
+            <p class="empty-state-title">{{ 'staff.desk.noCounterChosen.title' | transloco }}</p>
+            <p class="empty-state-text">{{ 'staff.desk.noCounterChosen.text' | transloco }}</p>
           </div>
           <button class="btn choose-counter-button" type="button" (click)="changeCounter()">
-            Choose a counter
+            {{ 'staff.desk.noCounterChosen.button' | transloco }}
           </button>
         </section>
-        <section aria-label="Queue" class="call-next-area">
+        <section [attr.aria-label]="'staff.desk.queueSection' | transloco" class="call-next-area">
           <app-call-next-panel [canCallNext]="false" />
         </section>
       </div>
     }
     @case ('ready') {
       <div class="desk-columns">
-        <section aria-label="Current student" class="current-student-area">
+        <section
+          [attr.aria-label]="'staff.currentStudent.heading' | transloco"
+          class="current-student-area"
+        >
           <app-current-student-card
             [student]="currentStudent()"
             [isSubmitting]="isSubmitting()"

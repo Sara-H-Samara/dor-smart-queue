@@ -1,7 +1,9 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
+import { failureMessageForKey } from '../../../../core/failure-message';
 import { AvailableCounter } from '../../../../core/models/staff-desk.model';
 import { installDialogSupport } from '../../../../testing/dialog-support';
+import { switchTestTranslationsToArabic } from '../../../../testing/test-translations';
 import { CounterPickerDialog } from './counter-picker-dialog';
 
 const counterTwo: AvailableCounter = {
@@ -106,15 +108,45 @@ describe('CounterPickerDialog', () => {
     expect(counterButtons().length).toBe(1);
   });
 
-  it('shows the failure alert without the empty state', () => {
-    fixture.componentRef.setInput('failureMessage', 'Could not reach the server.');
+  it('shows the translated failure alert without the empty state', () => {
+    fixture.componentRef.setInput(
+      'failureMessage',
+      failureMessageForKey('common.errors.noConnection'),
+    );
 
     fixture.detectChanges();
 
     expect(pickerElement.querySelector('.alert')?.textContent?.trim()).toBe(
-      'Could not reach the server.',
+      'Could not reach the server. Check your connection and try again.',
     );
     expect(pickerElement.querySelector('.empty-state')).toBeNull();
+  });
+
+  it('shows the server text instead of the translated key when the server sent one', () => {
+    fixture.componentRef.setInput('failureMessage', {
+      key: 'staff.errors.loadCounters',
+      serverText: 'Counters are being updated.',
+    });
+
+    fixture.detectChanges();
+
+    expect(pickerElement.querySelector('.alert')?.textContent?.trim()).toBe(
+      'Counters are being updated.',
+    );
+  });
+
+  it('shows the translated failure alert in Arabic when the server sent no text', () => {
+    switchTestTranslationsToArabic();
+    fixture.componentRef.setInput(
+      'failureMessage',
+      failureMessageForKey('staff.errors.loadCounters'),
+    );
+
+    fixture.detectChanges();
+
+    expect(pickerElement.querySelector('.alert')?.textContent?.trim()).toBe(
+      'تعذّر تحميل الشبابيك. حاول مرة أخرى.',
+    );
   });
 
   it('emits the counter id and closes the dialog without emitting closed', () => {

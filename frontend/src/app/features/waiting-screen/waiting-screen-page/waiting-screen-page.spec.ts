@@ -6,6 +6,7 @@ import { WaitingRoom } from '../../../core/models/waiting-room.model';
 import { WaitingRoomService } from '../../../core/services/waiting-room.service';
 import { FakeLiveUpdateService } from '../../../testing/fake-live-update-service';
 import { failingRequestWithStatus } from '../../../testing/http-failure';
+import { switchTestTranslationsToArabic } from '../../../testing/test-translations';
 import { WaitingScreenPage } from './waiting-screen-page';
 
 const waitingRoomWithCalledAndIdleCounter: WaitingRoom = {
@@ -108,6 +109,18 @@ describe('WaitingScreenPage', () => {
 
     expect(textsOf(fixture, '.organization-name')).toEqual(['Student Affairs office']);
     expect(pageElement(fixture).querySelector('.wordmark')?.getAttribute('aria-label')).toBe('Dor');
+  });
+
+  it('shows the headings, the header and the footer note in Arabic when the language is Arabic', () => {
+    switchTestTranslationsToArabic();
+    fetchWaitingRoom.mockReturnValue(of(waitingRoomWithCalledAndIdleCounter));
+
+    const fixture = createPage();
+
+    expect(textsOf(fixture, 'h1')).toEqual(['غرفة الانتظار']);
+    expect(textsOf(fixture, 'h2')).toEqual(['الخدمة الآن', 'التالي']);
+    expect(textsOf(fixture, '.organization-name')).toEqual(['مكتب شؤون الطلاب']);
+    expect(textsOf(fixture, '.footer-note')).toEqual(['توجّه إلى الشباك المعروض عندما يظهر رقمك.']);
   });
 
   it('shows the empty state when no counter is open', () => {

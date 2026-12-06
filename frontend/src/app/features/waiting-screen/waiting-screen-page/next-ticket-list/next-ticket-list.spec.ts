@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { NextTicketOnScreen } from '../../../../core/models/waiting-room.model';
+import { switchTestTranslationsToArabic } from '../../../../testing/test-translations';
 import { NextTicketList } from './next-ticket-list';
 
 const nextTickets: NextTicketOnScreen[] = [
@@ -36,6 +37,22 @@ describe('NextTicketList', () => {
     const listElement = renderWith(nextTickets, 4);
 
     expect(textsOf(listElement, '.more-waiting')).toEqual(['4 more waiting']);
+  });
+
+  it('shows the Arabic plural form of the more waiting line when the language is Arabic', () => {
+    switchTestTranslationsToArabic();
+
+    const listElement = renderWith(nextTickets, 4);
+
+    expect(textsOf(listElement, '.more-waiting')).toEqual(['4 أشخاص آخرون في الانتظار']);
+  });
+
+  it('shows the Arabic note when no ticket is waiting and the language is Arabic', () => {
+    switchTestTranslationsToArabic();
+
+    const listElement = renderWith([], 0);
+
+    expect(textsOf(listElement, '.no-one-waiting')).toEqual(['لا أحد في الانتظار']);
   });
 
   it('hides the more waiting line when nobody else is waiting', () => {

@@ -1,22 +1,22 @@
-<h1 class="visually-hidden">Waiting room</h1>
-<app-waiting-screen-header [organizationName]="organizationName" />
+<h1 class="visually-hidden">{{ 'tv.title' | transloco }}</h1>
+<app-waiting-screen-header />
 
 <main class="waiting-screen-main">
   @switch (screenState()) {
     @case ('loading') {
-      <p class="notice screen-message" role="status">Loading…</p>
+      <p class="notice screen-message" role="status">{{ 'common.loading' | transloco }}</p>
     }
     @case ('failed') {
-      <p class="alert screen-message" role="alert">Cannot load the queue. Trying again…</p>
+      <p class="alert screen-message" role="alert">{{ 'tv.loadFailed' | transloco }}</p>
     }
     @case ('ready') {
       @if (waitingRoom(); as currentWaitingRoom) {
         <div class="columns">
-          <section class="now-serving" aria-label="Now serving">
-            <h2>Now serving</h2>
+          <section class="now-serving" [attr.aria-label]="'tv.nowServing' | transloco">
+            <h2>{{ 'tv.nowServing' | transloco }}</h2>
             @if (currentWaitingRoom.counters.length === 0) {
               <div class="empty-state">
-                <p class="empty-state-title">No counters are open right now</p>
+                <p class="empty-state-title">{{ 'tv.noCountersOpen' | transloco }}</p>
               </div>
             } @else {
               <ul class="counter-tiles">
@@ -29,13 +29,13 @@
             }
           </section>
 
-          <section class="next-section" aria-label="Next">
-            <h2>Next</h2>
+          <section class="next-section" [attr.aria-label]="'tv.next' | transloco">
+            <h2>{{ 'tv.next' | transloco }}</h2>
             <app-next-ticket-list
               [nextTickets]="currentWaitingRoom.nextTickets"
               [moreWaitingCount]="currentWaitingRoom.moreWaitingCount"
             />
-            <p class="footer-note">Go to the counter shown when your number appears.</p>
+            <p class="footer-note">{{ 'tv.footerNote' | transloco }}</p>
           </section>
         </div>
       }

@@ -1,12 +1,15 @@
-<h2 class="current-student-heading">Current student</h2>
+<h2 class="current-student-heading">{{ 'staff.currentStudent.heading' | transloco }}</h2>
 
 @if (student(); as calledStudent) {
   <div class="ticket-shadow">
-    <article class="ticket current-ticket" [attr.aria-label]="'Ticket ' + calledStudent.ticketCode">
+    <article
+      class="ticket current-ticket"
+      [attr.aria-label]="'common.ticket.label' | transloco: ticketLabelParameters()"
+    >
       <div class="ticket-body">
         <div class="ticket-top">
           <span class="service-name">{{ calledStudent.studentName }}</span>
-          <span class="state-chip">Called</span>
+          <span class="state-chip">{{ 'common.ticket.states.called' | transloco }}</span>
         </div>
 
         <div class="ticket-code">
@@ -14,8 +17,8 @@
         </div>
 
         <div class="ticket-status">
-          <b>{{ calledToText() }}</b>
-          <span>Mark the outcome when they are done.</span>
+          <b>{{ calledToKey() | transloco: calledToParameters() }}</b>
+          <span>{{ 'staff.currentStudent.markOutcomeHint' | transloco }}</span>
         </div>
 
         @if (noShowCountdownTiming(); as countdownTiming) {
@@ -29,7 +32,7 @@
 
       <div class="ticket-stub">
         <button class="btn btn-done" type="button" [disabled]="isSubmitting()" (click)="doneRequested.emit()">
-          Served
+          {{ 'common.outcomes.served' | transloco }}
         </button>
         <button
           class="btn btn-secondary btn-destructive btn-no-show"
@@ -37,7 +40,7 @@
           [disabled]="isSubmitting()"
           (click)="noShowRequested.emit()"
         >
-          No-show
+          {{ 'common.outcomes.noShow' | transloco }}
         </button>
       </div>
     </article>
@@ -46,7 +49,9 @@
   <div class="ticket-shadow">
     <div class="ticket current-ticket idle-ticket">
       <div class="ticket-body">
-        <p class="idle-ticket-message" role="status">No student at your desk</p>
+        <p class="idle-ticket-message" role="status">
+          {{ 'staff.currentStudent.noStudent' | transloco }}
+        </p>
       </div>
     </div>
   </div>

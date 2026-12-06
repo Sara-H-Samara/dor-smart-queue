@@ -12,12 +12,14 @@ import { AuthService } from '../../../core/services/auth.service';
 import { ChosenCounterStorage } from '../../../core/services/chosen-counter-storage';
 import { StaffCounterService } from '../../../core/services/staff-counter.service';
 import { StaffDeskService } from '../../../core/services/staff-desk.service';
+import { isolateText } from '../../../core/translations/isolate-text';
 import {
   installDialogSupport,
   installDialogSupportThatFocusesFirstControl,
 } from '../../../testing/dialog-support';
 import { FakeLiveUpdateService } from '../../../testing/fake-live-update-service';
 import { failingRequestWithMessage, failingRequestWithStatus } from '../../../testing/http-failure';
+import { switchTestTranslationsToArabic } from '../../../testing/test-translations';
 import { StaffDeskPage } from './staff-desk-page';
 
 const counterTwo: AvailableCounter = {
@@ -138,6 +140,14 @@ describe('StaffDeskPage', () => {
     );
   }
 
+  function waitingCountText(count: number, serviceName: string): string {
+    return `${count} waiting for ${isolateText(serviceName)}`;
+  }
+
+  function counterSummaryText(counterName: string, serviceName: string): string {
+    return `${isolateText(counterName)} · ${isolateText(serviceName)}`;
+  }
+
   function textOf(fixture: ComponentFixture<StaffDeskPage>, selector: string): string | undefined {
     return pageElement(fixture).querySelector(selector)?.textContent?.replace(/\s+/g, ' ').trim();
   }
@@ -172,7 +182,9 @@ describe('StaffDeskPage', () => {
   it('shows the counter and service in the header when the stored counter is listed', async () => {
     const fixture = await createPage();
 
-    expect(textOf(fixture, '.page-header-context')).toBe('Counter 2 · Course registration');
+    expect(textOf(fixture, '.page-header-context')).toBe(
+      counterSummaryText('Counter 2', 'Course registration'),
+    );
     expect(fetchCurrentStudent).toHaveBeenCalledWith(2);
     expect(buttonWithText(fixture, 'Change counter')).toBeDefined();
   });
@@ -206,7 +218,9 @@ describe('StaffDeskPage', () => {
     await clickAndSettle(fixture, buttonWithText(fixture, 'Try again'));
 
     expect(pageElement(fixture).querySelector('.alert')).toBeNull();
-    expect(textOf(fixture, '.page-header-context')).toBe('Counter 2 · Course registration');
+    expect(textOf(fixture, '.page-header-context')).toBe(
+      counterSummaryText('Counter 2', 'Course registration'),
+    );
   });
 
   it('shows the server message with Try again when the called student fails to load', async () => {
@@ -249,7 +263,7 @@ describe('StaffDeskPage', () => {
     const fixture = await createPage();
 
     expect(fetchWaitingList).toHaveBeenCalledWith(2);
-    expect(textOf(fixture, '.waiting-count')).toBe('2 waiting for Course registration');
+    expect(textOf(fixture, '.waiting-count')).toBe(waitingCountText(2, 'Course registration'));
     expect(pageElement(fixture).querySelectorAll('.waiting-row')).toHaveLength(2);
     expect(textOf(fixture, '.waiting-row .list-row-name')).toBe('Course registration');
   });
@@ -279,7 +293,7 @@ describe('StaffDeskPage', () => {
   it('shows a zero count and keeps Call next enabled when the waiting list is empty', async () => {
     const fixture = await createPage();
 
-    expect(textOf(fixture, '.waiting-count')).toBe('0 waiting for Course registration');
+    expect(textOf(fixture, '.waiting-count')).toBe(waitingCountText(0, 'Course registration'));
     expect(pageElement(fixture).querySelector('.waiting-heading')).toBeNull();
     expect(pageElement(fixture).querySelector<HTMLButtonElement>('.call-next-button')?.disabled).toBe(false);
   });
@@ -317,7 +331,7 @@ describe('StaffDeskPage', () => {
 
     await clickAndSettle(fixture, buttonWithText(fixture, 'Call next'));
 
-    expect(textOf(fixture, '.waiting-count')).toBe('1 waiting for Course registration');
+    expect(textOf(fixture, '.waiting-count')).toBe(waitingCountText(1, 'Course registration'));
     expect(pageElement(fixture).querySelectorAll('.waiting-row')).toHaveLength(1);
   });
 
@@ -395,7 +409,7 @@ describe('StaffDeskPage', () => {
     await clickAndSettle(fixture, buttonWithText(fixture, 'Served'));
 
     expect(fetchWaitingList).toHaveBeenCalledTimes(2);
-    expect(textOf(fixture, '.waiting-count')).toBe('1 waiting for Course registration');
+    expect(textOf(fixture, '.waiting-count')).toBe(waitingCountText(1, 'Course registration'));
   });
 
   it('reloads the waiting list after a student is marked as a no-show', async () => {
@@ -409,7 +423,7 @@ describe('StaffDeskPage', () => {
     await clickAndSettle(fixture, buttonWithText(fixture, 'No-show'));
 
     expect(fetchWaitingList).toHaveBeenCalledTimes(2);
-    expect(textOf(fixture, '.waiting-count')).toBe('1 waiting for Course registration');
+    expect(textOf(fixture, '.waiting-count')).toBe(waitingCountText(1, 'Course registration'));
   });
 
   it('sends the no-show for the ticket and reloads the called student', async () => {
@@ -464,7 +478,7 @@ describe('StaffDeskPage', () => {
 
     expect(saveChosenCounter).toHaveBeenCalledWith(3);
     expect(fetchCurrentStudent).toHaveBeenCalledWith(3);
-    expect(textOf(fixture, '.page-header-context')).toBe('Counter 3 · Document requests');
+    expect(textOf(fixture, '.page-header-context')).toBe(counterSummaryText('Counter 3', 'Document requests'));
     expect(pageElement(fixture).querySelector('.notice')).toBeNull();
   });
 
@@ -487,7 +501,7 @@ describe('StaffDeskPage', () => {
     waitingListOfNewCounter.next(oneWaitingList);
     fixture.detectChanges();
 
-    expect(textOf(fixture, '.waiting-count')).toBe('1 waiting for Document requests');
+    expect(textOf(fixture, '.waiting-count')).toBe(waitingCountText(1, 'Document requests'));
   });
 
   it("ignores a late answer for the old counter's waiting list after the counter changes", async () => {
@@ -504,7 +518,89 @@ describe('StaffDeskPage', () => {
     waitingListOfOldCounter.next(twoWaitingList);
     fixture.detectChanges();
 
-    expect(textOf(fixture, '.waiting-count')).toBe('1 waiting for Document requests');
+    expect(textOf(fixture, '.waiting-count')).toBe(waitingCountText(1, 'Document requests'));
+  });
+
+  describe('in Arabic', () => {
+    beforeEach(() => switchTestTranslationsToArabic());
+
+    it('shows the Arabic desk texts and the isolated counter summary for a called student', async () => {
+      fetchCurrentStudent.mockReturnValue(of(calledStudent));
+
+      const fixture = await createPage();
+
+      expect(textOf(fixture, '.page-header-context')).toBe(
+        counterSummaryText('Counter 2', 'Course registration'),
+      );
+      expect(textOf(fixture, '.current-student-heading')).toBe('الطالب الحالي');
+      expect(buttonWithText(fixture, 'تغيير الشباك')).toBeDefined();
+      expect(buttonWithText(fixture, 'نداء التالي')).toBeDefined();
+      expect(buttonWithText(fixture, 'تمت الخدمة')).toBeDefined();
+      expect(buttonWithText(fixture, 'لم يحضر')).toBeDefined();
+    });
+
+    it('shows the Arabic waiting count and the Arabic waiting chips', async () => {
+      fetchWaitingList.mockReturnValue(of(twoWaitingList));
+
+      const fixture = await createPage();
+
+      expect(textOf(fixture, '.waiting-count')).toBe(
+        `شخصان في الانتظار لخدمة ${isolateText('Course registration')}`,
+      );
+      expect(textOf(fixture, '.waiting-heading')).toBe('في الانتظار');
+    });
+
+    it('shows the Arabic notice when the stored counter is not in the list', async () => {
+      readChosenCounter.mockReturnValue(99);
+
+      const fixture = await createPage();
+
+      expect(textOf(fixture, '.notice')).toBe('شباكك لم يعد متاحًا. اختر شباكًا آخر.');
+      expect(textOf(fixture, '.empty-state-title')).toBe('لم تختر شباكًا');
+    });
+
+    it('shows the Arabic failure message when the server sent no text', async () => {
+      callNextStudent.mockReturnValue(failingRequestWithStatus(500));
+      const fixture = await createPage();
+      fetchCurrentStudent.mockReturnValue(of(null));
+
+      await clickAndSettle(fixture, buttonWithText(fixture, 'نداء التالي'));
+
+      expect(textOf(fixture, '.alert')).toBe('تعذّر إكمال الإجراء. حاول مرة أخرى.');
+    });
+
+    it('shows the Arabic no connection message when the server cannot be reached', async () => {
+      callNextStudent.mockReturnValue(failingRequestWithStatus(0));
+      const fixture = await createPage();
+      fetchCurrentStudent.mockReturnValue(of(null));
+
+      await clickAndSettle(fixture, buttonWithText(fixture, 'نداء التالي'));
+
+      expect(textOf(fixture, '.alert')).toBe(
+        'تعذّر الوصول إلى الخادم. تحقق من اتصالك وحاول مرة أخرى.',
+      );
+    });
+
+    it('keeps the English server text when the server sent one', async () => {
+      callNextStudent.mockReturnValue(
+        failingRequestWithMessage(409, 'This counter is already serving a student.'),
+      );
+      const fixture = await createPage();
+      fetchCurrentStudent.mockReturnValue(of(calledStudent));
+
+      await clickAndSettle(fixture, buttonWithText(fixture, 'نداء التالي'));
+
+      expect(textOf(fixture, '.alert')).toBe('This counter is already serving a student.');
+    });
+
+    it('shows the Arabic Try again button when the desk fails to load', async () => {
+      fetchCurrentStudent.mockReturnValue(failingRequestWithStatus(500));
+
+      const fixture = await createPage();
+
+      expect(textOf(fixture, '.alert')).toBe('تعذّر تحميل مكتب الموظف. حاول مرة أخرى.');
+      expect(buttonWithText(fixture, 'أعد المحاولة')).toBeDefined();
+    });
   });
 
   describe('live refresh of the desk', () => {
@@ -529,7 +625,7 @@ describe('StaffDeskPage', () => {
       requestRefresh(fixture);
 
       expect(fetchWaitingList).toHaveBeenCalledTimes(2);
-      expect(textOf(fixture, '.waiting-count')).toBe('1 waiting for Course registration');
+      expect(textOf(fixture, '.waiting-count')).toBe(waitingCountText(1, 'Course registration'));
     });
 
     it('constructor_beforeFirstLoadRequest_doesNotFetchAnything', () => {
@@ -598,7 +694,7 @@ describe('StaffDeskPage', () => {
       requestRefresh(fixture);
 
       expect(buttonWithText(fixture, 'Served')).toBeDefined();
-      expect(textOf(fixture, '.waiting-count')).toBe('1 waiting for Course registration');
+      expect(textOf(fixture, '.waiting-count')).toBe(waitingCountText(1, 'Course registration'));
       expect(pageElement(fixture).querySelector('.alert')).toBeNull();
     });
 
@@ -676,7 +772,7 @@ describe('StaffDeskPage', () => {
       slowAnswer.next(twoWaitingList);
       fixture.detectChanges();
 
-      expect(textOf(fixture, '.waiting-count')).toBe('1 waiting for Course registration');
+      expect(textOf(fixture, '.waiting-count')).toBe(waitingCountText(1, 'Course registration'));
       expect(fetchWaitingList).toHaveBeenCalledTimes(3);
     });
 
@@ -688,7 +784,7 @@ describe('StaffDeskPage', () => {
       requestRefresh(fixture);
 
       expect(fetchWaitingList).toHaveBeenCalledTimes(2);
-      expect(textOf(fixture, '.waiting-count')).toBe('2 waiting for Course registration');
+      expect(textOf(fixture, '.waiting-count')).toBe(waitingCountText(2, 'Course registration'));
       expect(pageElement(fixture).querySelector('.alert')).toBeNull();
     });
 
@@ -701,7 +797,7 @@ describe('StaffDeskPage', () => {
       requestRefresh(fixture);
 
       expect(fetchWaitingList).toHaveBeenCalledTimes(3);
-      expect(textOf(fixture, '.waiting-count')).toBe('1 waiting for Course registration');
+      expect(textOf(fixture, '.waiting-count')).toBe(waitingCountText(1, 'Course registration'));
     });
 
     it('sends no request while a staff action is running', async () => {
@@ -749,7 +845,7 @@ describe('StaffDeskPage', () => {
       lateAnswer.next(twoWaitingList);
       fixture.detectChanges();
 
-      expect(textOf(fixture, '.waiting-count')).toBe('1 waiting for Document requests');
+      expect(textOf(fixture, '.waiting-count')).toBe(waitingCountText(1, 'Document requests'));
     });
 
     it('ignores a late refresh answer after a staff action reloaded the list', async () => {
@@ -766,7 +862,7 @@ describe('StaffDeskPage', () => {
       lateAnswer.next(twoWaitingList);
       fixture.detectChanges();
 
-      expect(textOf(fixture, '.waiting-count')).toBe('1 waiting for Course registration');
+      expect(textOf(fixture, '.waiting-count')).toBe(waitingCountText(1, 'Course registration'));
     });
 
     it('sends no request after the page is destroyed', async () => {

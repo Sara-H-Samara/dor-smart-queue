@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { CounterOnScreen } from '../../../../core/models/waiting-room.model';
+import { switchTestTranslationsToArabic } from '../../../../testing/test-translations';
 import { CounterTile } from './counter-tile';
 
 const calledCounter: CounterOnScreen = {
@@ -54,6 +55,14 @@ describe('CounterTile', () => {
 
     expect(tileElement.querySelector('.not-serving')?.textContent?.trim()).toBe('Not serving');
     expect(tileElement.querySelector('.ticket-code')).toBeNull();
+  });
+
+  it('shows the Arabic text when no ticket is called and the language is Arabic', () => {
+    switchTestTranslationsToArabic();
+
+    const tileElement = renderWithCounter(idleCounter);
+
+    expect(tileElement.querySelector('.not-serving')?.textContent?.trim()).toBe('لا يخدم الآن');
   });
 
   it('does not mark the tile as called when no ticket is called', () => {
