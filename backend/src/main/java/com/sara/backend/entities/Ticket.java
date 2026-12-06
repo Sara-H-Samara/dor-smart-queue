@@ -7,7 +7,13 @@ import java.time.LocalDateTime;
 @Entity
 @Table(
         name = "tickets",
-        uniqueConstraints = @UniqueConstraint(columnNames = {"service_type_id", "ticket_date", "number"})
+        uniqueConstraints = @UniqueConstraint(columnNames = {"service_type_id", "ticket_date", "number"}),
+        indexes = {
+                @Index(name = "idx_tickets_student_date", columnList = "student_id, ticket_date"),
+                @Index(name = "idx_tickets_status_called_at", columnList = "status, called_at"),
+                @Index(name = "idx_tickets_date_status", columnList = "ticket_date, status"),
+                @Index(name = "idx_tickets_service_finished_at", columnList = "service_type_id, finished_at")
+        }
 )
 public class Ticket {
 

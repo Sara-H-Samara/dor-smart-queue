@@ -232,6 +232,7 @@ Protected endpoints need the header `Authorization: Bearer <token>`. See [API.md
 - Staff are not tied to a counter. Any staff member can use any counter and can mark any ticket as done or no-show.
 - When an admin turns a service off, the tickets already waiting stay waiting. They disappear from the waiting screen and cannot be called. The student still sees the ticket and can leave the queue. If the service is turned on again, they come back.
 - There is no end-of-day close. Tickets belong to a date, and old waiting tickets are simply ignored the next day. Old called tickets become no-shows automatically.
+- Old tickets are never deleted. The tickets table grows every day, and the statistics and the estimated wait read from it. A server that runs for years needs a cleanup of old tickets.
 - The automatic no-show check has no date limit. The first check after the server starts or after a deploy turns every ticket that is still called and was called more than 2 minutes ago into a no-show. This includes tickets of earlier days, and students who were served while the server was down but were not marked done.
 - The statistics count automatic no-shows and no-shows marked by staff together. They cannot be told apart.
 - "Today" is the date of the server, so the server time zone decides when the ticket numbers start again.
