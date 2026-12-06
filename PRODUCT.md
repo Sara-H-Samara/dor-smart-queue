@@ -26,7 +26,7 @@ A university Student Affairs office with several services (for example course re
 
 ## Capabilities and Constraints
 
-**Built in Release 1:**
+**Built:**
 - Login and registration (name, email, password; email unique; password 8 to 72 characters).
 - Role-based redirects after login (student, staff, admin).
 - Take a ticket: one active ticket (waiting or called) at a time per student, and only when the service has an open counter.
@@ -42,9 +42,10 @@ A university Student Affairs office with several services (for example course re
 - Admin daily statistics screen at `/admin/statistics`: for today or an earlier day, the tickets served, the no-shows, the cancelled tickets and the average wait from taking a ticket to being called. It does not refresh by itself.
 - Waiting screen at `/waiting-room` (no login) showing who is served at each open counter and the next tickets.
 - Live updates on the student ticket screen, the current student and the waiting list of the staff desk, the waiting screen and the admin screen. They refresh when the server sends an event. While the live connection is not open, they ask the server every 5 seconds instead.
+- Turn-near push alerts (Web Push, optional, needs VAPID keys), a theme choice (light, dark, device) and English and Arabic (right to left), each saved in the browser.
 
-**Planned (not built; do not present as existing):**
-- Early alerts (Release 2).
+**Later ideas (not built; do not present as existing):**
+- Email alerts, and push alerts on iPhone (needs HTTPS and an installed app).
 
 **Technical:** Angular frontend; Java 21 Spring Boot backend with Spring Security (JWT); PostgreSQL. Planned, not set up yet: Flyway migrations, Docker Compose, GitHub Actions. The first staff and admin accounts are seeded in the database. Other staff and admin accounts are made by an admin, who changes the role of a registered user on the users screen.
 
@@ -64,4 +65,4 @@ No logo, brand assets, testimonials, usage data, or customer names exist; do not
 
 ## Accessibility & Inclusion
 
-English-only interface for now. Target WCAG 2.2 AA.
+English and Arabic (right to left) interface. Target WCAG 2.2 AA.

@@ -1,5 +1,7 @@
 # Frontend
 
+This is the Angular frontend of Dor. How to run it, the tests and the project structure are in the [root README](../README.md).
+
 This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.1.8.
 
 ## Development server
