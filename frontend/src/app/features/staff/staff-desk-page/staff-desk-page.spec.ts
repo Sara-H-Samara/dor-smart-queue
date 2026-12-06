@@ -629,7 +629,7 @@ describe('StaffDeskPage', () => {
       );
       expect(textOf(fixture, '.current-student-heading')).toBe('الطالب الحالي');
       expect(buttonWithText(fixture, 'تغيير الشباك')).toBeDefined();
-      expect(buttonWithText(fixture, 'نداء التالي')).toBeDefined();
+      expect(buttonWithText(fixture, 'نادِ التالي')).toBeDefined();
       expect(buttonWithText(fixture, 'تمت الخدمة')).toBeDefined();
       expect(buttonWithText(fixture, 'لم يحضر')).toBeDefined();
     });
@@ -659,7 +659,7 @@ describe('StaffDeskPage', () => {
       const fixture = await createPage();
       fetchCurrentStudent.mockReturnValue(of(null));
 
-      await clickAndSettle(fixture, buttonWithText(fixture, 'نداء التالي'));
+      await clickAndSettle(fixture, buttonWithText(fixture, 'نادِ التالي'));
 
       expect(textOf(fixture, '.alert')).toBe('تعذّر إكمال الإجراء. حاول مرة أخرى.');
     });
@@ -669,7 +669,7 @@ describe('StaffDeskPage', () => {
       const fixture = await createPage();
       fetchCurrentStudent.mockReturnValue(of(null));
 
-      await clickAndSettle(fixture, buttonWithText(fixture, 'نداء التالي'));
+      await clickAndSettle(fixture, buttonWithText(fixture, 'نادِ التالي'));
 
       expect(textOf(fixture, '.alert')).toBe(
         'تعذّر الوصول إلى الخادم. تحقق من اتصالك وحاول مرة أخرى.',
@@ -683,7 +683,7 @@ describe('StaffDeskPage', () => {
       const fixture = await createPage();
       fetchCurrentStudent.mockReturnValue(of(calledStudent));
 
-      await clickAndSettle(fixture, buttonWithText(fixture, 'نداء التالي'));
+      await clickAndSettle(fixture, buttonWithText(fixture, 'نادِ التالي'));
 
       expect(textOf(fixture, '.alert')).toBe('This counter is already serving a student.');
     });
@@ -693,7 +693,7 @@ describe('StaffDeskPage', () => {
 
       const fixture = await createPage();
 
-      expect(textOf(fixture, '.alert')).toBe('تعذّر تحميل مكتب الموظف. حاول مرة أخرى.');
+      expect(textOf(fixture, '.alert')).toBe('تعذّر تحميل شاشة الموظف. حاول مرة أخرى.');
       expect(buttonWithText(fixture, 'أعد المحاولة')).toBeDefined();
     });
   });

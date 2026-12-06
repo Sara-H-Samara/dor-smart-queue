@@ -79,7 +79,7 @@ describe('CallNextPanel', () => {
 
     fixture.detectChanges();
 
-    expect(callNextButton().textContent?.trim()).toBe('نداء التالي');
+    expect(callNextButton().textContent?.trim()).toBe('نادِ التالي');
   });
 
   it('shows zero waiting and keeps the button enabled', () => {

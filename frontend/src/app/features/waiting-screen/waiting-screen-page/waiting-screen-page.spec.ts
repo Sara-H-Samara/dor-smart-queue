@@ -124,7 +124,7 @@ describe('WaitingScreenPage', () => {
     const fixture = createPage();
 
     expect(textsOf(fixture, 'h1')).toEqual(['غرفة الانتظار']);
-    expect(textsOf(fixture, 'h2')).toEqual(['الخدمة الآن', 'التالي']);
+    expect(textsOf(fixture, 'h2')).toEqual(['يُخدمون الآن', 'التالي']);
     expect(textsOf(fixture, '.organization-name')).toEqual(['مكتب شؤون الطلاب']);
     expect(textsOf(fixture, '.footer-note')).toEqual(['توجّه إلى الشباك المعروض عندما يظهر رقمك.']);
   });
