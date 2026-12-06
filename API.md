@@ -199,7 +199,7 @@ Errors: `400` invalid fields, `401` `Email or password is incorrect.`
 
 ### GET /api/public/queue-status
 
-No token needed. Shows the open counters with their newest called ticket today, up to 3 next waiting tickets, and how many more are waiting.
+No token needed. Shows the open counters with the ticket that is called now at each counter, up to 3 next waiting tickets, and how many more are waiting.
 
 Response `200`:
 
@@ -217,7 +217,7 @@ Response `200`:
 }
 ```
 
-`ticketCode` of a counter is `null` when no ticket was called there today.
+`ticketCode` of a counter is `null` when no ticket is called at the counter now (for example after the student was marked done).
 
 ## Student endpoints
 
