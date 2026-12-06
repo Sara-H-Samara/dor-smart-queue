@@ -159,7 +159,7 @@ Request:
 }
 ```
 
-`fullName`: 1 to 100 characters. `email`: valid email, up to 150 characters, saved in lower case. `password`: 8 to 72 characters.
+`fullName`: 1 to 100 characters. `email`: valid email, up to 150 characters, saved in lower case. `password`: at least 8 characters and at most 72 bytes in UTF-8. English letters use 1 byte and Arabic letters use 2 bytes, so an Arabic password can have at most 36 letters. A longer password returns `400` `Invalid value for: password.`
 
 Response `201`:
 
@@ -195,7 +195,7 @@ Response `200`:
 }
 ```
 
-Errors: `400` invalid fields, `401` `Email or password is incorrect.`
+Errors: `400` invalid fields, `401` `Email or password is incorrect.` (also for a password longer than 72 bytes)
 
 ### GET /api/public/queue-status
 

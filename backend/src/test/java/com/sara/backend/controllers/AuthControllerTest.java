@@ -14,6 +14,7 @@ import org.springframework.http.MediaType;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultActions;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -26,6 +27,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @ActiveProfiles("test")
 @DisplayName("Registration, login and roles")
 class AuthControllerTest {
+
+    private static final String ARABIC_LETTER = "ا";
 
     @Autowired
     private MockMvc mockMvc;
@@ -110,6 +113,61 @@ class AuthControllerTest {
                                 {"fullName":"Layla Ahmad","email":"not-an-email","password":"secret123"}
                                 """))
                 .andExpect(status().isBadRequest());
+    }
+
+    private ResultActions registerWithPassword(String password) throws Exception {
+        return mockMvc.perform(post("/api/auth/register")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"fullName\":\"Layla Ahmad\",\"email\":\"layla@example.com\",\"password\":\"%s\"}"
+                        .formatted(password)));
+    }
+
+    @Test
+    @DisplayName("Registration accepts a password of 72 ASCII characters")
+    void register_withPasswordOf72AsciiCharacters_returnsCreated() throws Exception {
+        registerWithPassword("a".repeat(72)).andExpect(status().isCreated());
+    }
+
+    @Test
+    @DisplayName("Registration rejects a password of 73 ASCII characters")
+    void register_withPasswordOf73AsciiCharacters_returnsBadRequest() throws Exception {
+        registerWithPassword("a".repeat(73))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("Invalid value for: password."));
+    }
+
+    @Test
+    @DisplayName("Registration accepts a password of exactly 72 bytes in UTF-8")
+    void register_withPasswordOf72Bytes_returnsCreated() throws Exception {
+        registerWithPassword(ARABIC_LETTER.repeat(36)).andExpect(status().isCreated());
+    }
+
+    @Test
+    @DisplayName("Registration rejects a password of 73 bytes in UTF-8")
+    void register_withPasswordOf73Bytes_returnsBadRequest() throws Exception {
+        registerWithPassword(ARABIC_LETTER.repeat(36) + "a")
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("Invalid value for: password."));
+    }
+
+    @Test
+    @DisplayName("Registration rejects a password of 40 Arabic letters")
+    void register_withFortyArabicLetters_returnsBadRequest() throws Exception {
+        registerWithPassword(ARABIC_LETTER.repeat(40))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("Invalid value for: password."));
+    }
+
+    @Test
+    @DisplayName("Login with a password over 72 bytes is answered like a wrong password")
+    void login_withPasswordOver72Bytes_returnsUnauthorized() throws Exception {
+        registerStudent();
+
+        mockMvc.perform(post("/api/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"email\":\"layla@example.com\",\"password\":\"%s\"}"
+                                .formatted(ARABIC_LETTER.repeat(40))))
+                .andExpect(status().isUnauthorized());
     }
 
     @Test

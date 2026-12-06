@@ -27,7 +27,7 @@ A university Student Affairs office with several services (for example course re
 ## Capabilities and Constraints
 
 **Built:**
-- Login and registration (name, email, password; email unique; password 8 to 72 characters).
+- Login and registration (name, email, password; email unique; password at least 8 characters and at most 72 bytes in UTF-8, so Arabic letters count as two).
 - Role-based redirects after login (student, staff, admin).
 - Take a ticket: one active ticket (waiting or called) at a time per student, and only when the service has an open counter.
 - Student ticket screen: position, estimated wait (the average service time of the latest finished tickets of the same service from the last 14 days, measured from the call to Done; services shorter than 30 seconds or longer than 60 minutes are ignored; 5 minutes per person until there are 3 usable tickets; divided by the number of open counters of the service), called state with the counter name, leave the queue.

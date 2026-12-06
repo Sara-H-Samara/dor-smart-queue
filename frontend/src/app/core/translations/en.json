@@ -306,7 +306,8 @@
       "nameRequired": "Enter your name.",
       "emailInvalid": "Enter a valid email.",
       "passwordRequired": "Enter your password.",
-      "passwordLength": "Use 8 to 72 characters."
+      "passwordLength": "Use 8 to 72 characters.",
+      "passwordTooLong": "This password is too long. Use 8 to 72 characters. Arabic letters count as two."
     },
     "login": {
       "lede": "Use the account you created for the office.",

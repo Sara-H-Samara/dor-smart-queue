@@ -73,7 +73,12 @@
                 </div>
                 @if (password.touched && password.invalid) {
                   <p class="field-error" id="password-error">
-                    {{ 'auth.errors.passwordLength' | transloco }}
+                    {{
+                      (password.hasError('maxUtf8Bytes')
+                        ? 'auth.errors.passwordTooLong'
+                        : 'auth.errors.passwordLength'
+                      ) | transloco
+                    }}
                   </p>
                 }
               </div>
