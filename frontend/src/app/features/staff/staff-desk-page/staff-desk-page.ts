@@ -201,15 +201,25 @@ export class StaffDeskPage {
   }
 
   private loadCurrentStudent(counterId: number): void {
+    if (!this.isChosenCounter(counterId)) {
+      return;
+    }
     this.isSubmitting.set(true);
     this.staffDeskService.fetchCurrentStudent(counterId).subscribe({
       next: (student) => {
+        if (!this.isChosenCounter(counterId)) {
+          return;
+        }
         this.currentStudent.set(student);
         this.screenState.set('ready');
         this.isSubmitting.set(false);
         this.loadWaitingList(counterId);
       },
-      error: (error: unknown) => this.showLoadFailure(error, LOAD_DESK_FAILURE_KEY),
+      error: (error: unknown) => {
+        if (this.isChosenCounter(counterId)) {
+          this.showLoadFailure(error, LOAD_DESK_FAILURE_KEY);
+        }
+      },
     });
   }
 
@@ -269,8 +279,12 @@ export class StaffDeskPage {
 
   private isDeskIdleAt(counterId: number): boolean {
     return (
-      this.chosenCounterId() === counterId && this.screenState() === 'ready' && !this.isSubmitting()
+      this.isChosenCounter(counterId) && this.screenState() === 'ready' && !this.isSubmitting()
     );
+  }
+
+  private isChosenCounter(counterId: number): boolean {
+    return this.chosenCounterId() === counterId;
   }
 
   private requestWaitingList(counterId: number): void {

@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { Subject, of } from 'rxjs';
@@ -167,6 +168,14 @@ describe('StaffDeskPage', () => {
     fixture.detectChanges();
     await fixture.whenStable();
     fixture.detectChanges();
+  }
+
+  async function changeToCounterThree(fixture: ComponentFixture<StaffDeskPage>): Promise<void> {
+    await clickAndSettle(fixture, buttonWithText(fixture, 'Change counter'));
+    const counterThreeButton = Array.from(
+      pageElement(fixture).querySelectorAll<HTMLButtonElement>('.counter-option'),
+    ).find((button) => button.textContent?.includes('Counter 3'));
+    await clickAndSettle(fixture, counterThreeButton);
   }
 
   it('opens the counter picker and disables Call next when no counter is stored', async () => {
@@ -522,6 +531,74 @@ describe('StaffDeskPage', () => {
     fixture.detectChanges();
 
     expect(textOf(fixture, '.waiting-count')).toBe(waitingCountText(1, 'Document requests'));
+  });
+
+  it('loads the student of the saved counter and then the student of the newly chosen counter', async () => {
+    const studentAtCounterThree: CalledStudent = {
+      ...calledStudent,
+      id: 21,
+      ticketCode: 'D-021',
+      counterName: 'Counter 3',
+    };
+    fetchCurrentStudent.mockImplementation((counterId: number) =>
+      of(counterId === 2 ? calledStudent : studentAtCounterThree),
+    );
+
+    const fixture = await createPage();
+
+    expect(fetchCurrentStudent).toHaveBeenLastCalledWith(2);
+    expect(textOf(fixture, '.ticket-code')).toBe('R-014');
+
+    await changeToCounterThree(fixture);
+
+    expect(fetchCurrentStudent).toHaveBeenLastCalledWith(3);
+    expect(textOf(fixture, '.ticket-code')).toBe('D-021');
+    expect(buttonWithText(fixture, 'Served')?.disabled).toBe(false);
+  });
+
+  it("does not load the old counter's student when Call next answers after the counter changed", async () => {
+    const lateCallNextAnswer = new Subject<CalledStudent | null>();
+    callNextStudent.mockReturnValue(lateCallNextAnswer);
+    const fixture = await createPage();
+    fetchCurrentStudent.mockImplementation((counterId: number) =>
+      of(counterId === 2 ? calledStudent : null),
+    );
+    await clickAndSettle(fixture, buttonWithText(fixture, 'Call next'));
+
+    await changeToCounterThree(fixture);
+    lateCallNextAnswer.next(calledStudent);
+    fixture.detectChanges();
+
+    expect(buttonWithText(fixture, 'Served')).toBeUndefined();
+    expect(buttonWithText(fixture, 'Call next')?.disabled).toBe(false);
+    expect(fetchCurrentStudent).toHaveBeenLastCalledWith(3);
+  });
+
+  it('ignores a late student answer for the old counter after the counter changed', async () => {
+    const lateStudentAnswer = new Subject<CalledStudent | null>();
+    fetchCurrentStudent.mockReturnValueOnce(lateStudentAnswer);
+    const fixture = await createPage();
+
+    await changeToCounterThree(fixture);
+    lateStudentAnswer.next(calledStudent);
+    fixture.detectChanges();
+
+    expect(buttonWithText(fixture, 'Served')).toBeUndefined();
+    expect(textOf(fixture, '.idle-ticket-message')).toBe('No student at your desk');
+    expect(fetchWaitingList).not.toHaveBeenCalledWith(2);
+  });
+
+  it('ignores a late student failure for the old counter after the counter changed', async () => {
+    const lateStudentAnswer = new Subject<CalledStudent | null>();
+    fetchCurrentStudent.mockReturnValueOnce(lateStudentAnswer);
+    const fixture = await createPage();
+
+    await changeToCounterThree(fixture);
+    lateStudentAnswer.error(new HttpErrorResponse({ status: 500 }));
+    fixture.detectChanges();
+
+    expect(pageElement(fixture).querySelector('.alert')).toBeNull();
+    expect(buttonWithText(fixture, 'Call next')?.disabled).toBe(false);
   });
 
   describe('with Arabic names', () => {
