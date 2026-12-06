@@ -1036,4 +1036,56 @@ describe('StaffDeskPage', () => {
     expect(logout).toHaveBeenCalledTimes(1);
     expect(navigateByUrl).toHaveBeenCalledWith('/login');
   });
+
+  describe('main heading', () => {
+    function expectOneHiddenMainHeading(
+      fixture: ComponentFixture<StaffDeskPage>,
+      expectedText: string,
+    ): void {
+      const mainHeadings = pageElement(fixture).querySelectorAll('h1');
+      expect(mainHeadings.length).toBe(1);
+      expect(mainHeadings[0].matches('main > h1.visually-hidden')).toBe(true);
+      expect(mainHeadings[0].textContent?.trim()).toBe(expectedText);
+    }
+
+    it('has one hidden main heading while the desk is loading', () => {
+      const fixture = createPageBeforeFirstLoad();
+
+      expect(textOf(fixture, '.notice')).toBe('Loading…');
+      expectOneHiddenMainHeading(fixture, 'Staff desk');
+    });
+
+    it('has one hidden main heading when the desk fails to load', async () => {
+      listAvailableCounters.mockReturnValue(failingRequestWithStatus(500));
+
+      const fixture = await createPage();
+
+      expect(buttonWithText(fixture, 'Try again')).toBeDefined();
+      expectOneHiddenMainHeading(fixture, 'Staff desk');
+    });
+
+    it('has one hidden main heading when no counter is chosen', async () => {
+      readChosenCounter.mockReturnValue(null);
+
+      const fixture = await createPage();
+
+      expect(textOf(fixture, '.empty-state-title')).toBe('No counter chosen');
+      expectOneHiddenMainHeading(fixture, 'Staff desk');
+    });
+
+    it('has one hidden main heading when the desk is ready', async () => {
+      const fixture = await createPage();
+
+      expect(pageElement(fixture).querySelector('app-current-student-card')).not.toBeNull();
+      expectOneHiddenMainHeading(fixture, 'Staff desk');
+    });
+
+    it('shows the main heading in Arabic', async () => {
+      switchTestTranslationsToArabic();
+
+      const fixture = await createPage();
+
+      expectOneHiddenMainHeading(fixture, 'شاشة الموظف');
+    });
+  });
 });

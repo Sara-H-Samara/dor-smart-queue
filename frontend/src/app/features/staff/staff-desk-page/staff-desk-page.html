@@ -9,6 +9,7 @@
 />
 
 <main class="staff-desk-main">
+  <h1 class="visually-hidden">{{ 'pageTitles.staff' | transloco }}</h1>
   @if (actionFailureMessage(); as actionFailure) {
     <p class="alert" role="alert">
       {{ actionFailure.serverText ?? (actionFailure.key | transloco) }}
