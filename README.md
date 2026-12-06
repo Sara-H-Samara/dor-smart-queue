@@ -217,18 +217,18 @@ frontend/src/app/
 
 ## API overview
 
-| Who     | Endpoints                                                                                                                                                                                                                       |
-| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Public  | `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/public/queue-status`, `GET /api/public/queue-stream`                                                                                                               |
-| Student | `GET /api/services`, `POST /api/tickets`, `GET /api/tickets/me`, `POST /api/tickets/me/cancel`, `GET /api/tickets/me/stream`, `GET /api/push/public-key`, `POST /api/push/subscriptions`, `POST /api/push/subscriptions/remove` |
-| Staff   | `GET /api/counters`, `POST /api/counters/{id}/call-next`, `GET /api/counters/{id}/current`, `GET /api/counters/{id}/waiting`, `POST /api/tickets/{id}/done`, `POST /api/tickets/{id}/no-show`, `GET /api/staff/stream`          |
-| Admin   | `GET /api/counters`, `GET /api/admin/stream`, and `GET`, `POST`, `PUT /{id}`, `PATCH /{id}/active` on `/api/admin/services` and `/api/admin/counters`                                                                           |
+| Who     | Endpoints                                                                                                                                                                                                                                            |
+| ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Public  | `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/public/queue-status`, `GET /api/public/queue-stream`                                                                                                                                    |
+| Student | `GET /api/services`, `POST /api/tickets`, `GET /api/tickets/me`, `POST /api/tickets/me/cancel`, `GET /api/tickets/me/stream`, `GET /api/push/public-key`, `POST /api/push/subscriptions`, `POST /api/push/subscriptions/remove`                      |
+| Staff   | `GET /api/counters`, `POST /api/counters/{id}/call-next`, `GET /api/counters/{id}/current`, `GET /api/counters/{id}/waiting`, `POST /api/tickets/{id}/done`, `POST /api/tickets/{id}/no-show`, `GET /api/staff/stream`                               |
+| Admin   | `GET /api/counters`, `GET /api/admin/stream`, and `GET`, `POST`, `PUT /{id}`, `PATCH /{id}/active` on `/api/admin/services` and `/api/admin/counters`, `GET /api/admin/users`, `PATCH /api/admin/users/{id}/role`, `GET /api/admin/statistics/daily` |
 
 Protected endpoints need the header `Authorization: Bearer <token>`. See [API.md](API.md) for every endpoint with examples.
 
 ## Known limitations
 
-- There is no rate limit on login and register.
+- Login and register attempts are not limited. Anyone can try passwords without a delay.
 - Staff are not tied to a counter. Any staff member can use any counter and can mark any ticket as done or no-show.
 - When an admin turns a service off, the tickets already waiting stay waiting. They disappear from the waiting screen and cannot be called. The student still sees the ticket and can leave the queue. If the service is turned on again, they come back.
 - There is no end-of-day close. Tickets belong to a date, and old waiting tickets are simply ignored the next day. Old called tickets become no-shows automatically.
@@ -236,7 +236,9 @@ Protected endpoints need the header `Authorization: Bearer <token>`. See [API.md
 - The statistics count automatic no-shows and no-shows marked by staff together. They cannot be told apart.
 - "Today" is the date of the server, so the server time zone decides when the ticket numbers start again.
 - The estimated wait is the position times the average service time of the latest finished tickets of the same service from the last 14 days. The service time is measured from the call to Done, so it includes the walk to the counter. Services shorter than 30 seconds or longer than 60 minutes are ignored. Until there are 3 usable tickets, 5 minutes per person is used. The result is divided by the number of open counters of the service. The numbers are set with the `dor.estimated-wait.*` properties (see `API.md`).
-- Live updates have no limit on the number of open streams, in total or for one user.
+- Live updates are limited to 100 open streams per client address and 1000 in total. The address is the one of the direct connection, so behind a proxy or a shared network all users share the same 100 (see "How many streams can be open" in `API.md`).
+- Every ticket change sends a signal to every connected student, staff and waiting screen, not only to the ones of that service. Each student screen then asks the server for its ticket again.
+- There are no database migrations. Hibernate creates and extends the tables (ddl-auto=update), but it does not change existing columns or constraints. Such a change needs manual SQL.
 - Live updates work with one server only. The open streams are kept in the memory of that server, so a second server would not tell the screens connected to the first.
 - A live stream sends only a signal that something changed. The screen must ask the server for the data. Events that came while a screen was disconnected are not sent again.
 - If the heartbeat interval of the live streams is raised above about 50 seconds, the silence limit in `stream-live-update-watch.ts` must be raised too. Otherwise a healthy stream looks silent and reconnects every time the tab is shown.
