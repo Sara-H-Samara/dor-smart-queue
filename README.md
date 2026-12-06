@@ -246,38 +246,41 @@ Protected endpoints need the header `Authorization: Bearer <token>`. See [API.md
 
 ## Screenshots
 
-| Screen                       | File                              |
-| ---------------------------- | --------------------------------- |
-| Login                        | `screenshots/login.png`           |
-| Student: ticket waiting      | `screenshots/student-waiting.png` |
-| Student: ticket called       | `screenshots/student-called.png`  |
-| Staff desk                   | `screenshots/staff-desk.png`      |
-| Admin: services and counters | `screenshots/admin.png`           |
-| Waiting screen               | `screenshots/waiting-screen.png`  |
+| Screen                       | Theme and language | File                                    |
+| ---------------------------- | ------------------ | --------------------------------------- |
+| Login                        | light, English     | `screenshots/login-light.png`           |
+| Student: ticket waiting      | light, English     | `screenshots/student-waiting-light.png` |
+| Student: ticket waiting      | dark, English      | `screenshots/student-waiting-dark.png`  |
+| Student: ticket waiting      | light, Arabic      | `screenshots/student-waiting-ar.png`    |
+| Student: ticket called       | light, English     | `screenshots/student-called-light.png`  |
+| Staff desk                   | light, English     | `screenshots/staff-desk-light.png`      |
+| Admin: services and counters | light, English     | `screenshots/admin-light.png`           |
+| Waiting screen               | dark, English      | `screenshots/waiting-screen-dark.png`   |
+| Waiting screen               | light, Arabic      | `screenshots/waiting-screen-ar.png`     |
 
 ### Login
 
-![Login screen with email and password fields](screenshots/login.png)
+![Login screen with email and password fields, light theme](screenshots/login-light.png)
 
-### Student: ticket waiting
+### Student
 
-![Student screen showing a waiting ticket with position and estimated wait](screenshots/student-waiting.png)
+Ticket waiting in the light theme, in the dark theme and in Arabic, and ticket called.
 
-### Student: ticket called
-
-![Student screen showing a called ticket with the counter name](screenshots/student-called.png)
+<img src="screenshots/student-waiting-light.png" alt="Student screen showing a waiting ticket with position and estimated wait, light theme" width="240"> <img src="screenshots/student-waiting-dark.png" alt="Student screen showing a waiting ticket, dark theme" width="240"> <img src="screenshots/student-waiting-ar.png" alt="Student screen showing a waiting ticket in Arabic, right to left" width="240"> <img src="screenshots/student-called-light.png" alt="Student screen showing a called ticket with the counter name and the time left to arrive" width="240">
 
 ### Staff desk
 
-![Staff desk with the current student and the waiting list](screenshots/staff-desk.png)
+![Staff desk with the current student and the waiting list](screenshots/staff-desk-light.png)
 
 ### Admin: services and counters
 
-![Admin screen for managing services and counters](screenshots/admin.png)
+![Admin screen for managing services and counters](screenshots/admin-light.png)
 
 ### Waiting screen
 
-![Public waiting screen with counters and next tickets](screenshots/waiting-screen.png)
+![Public waiting screen with counters and next tickets, dark theme](screenshots/waiting-screen-dark.png)
+
+![Public waiting screen in Arabic, right to left, light theme](screenshots/waiting-screen-ar.png)
 
 ## License
 
