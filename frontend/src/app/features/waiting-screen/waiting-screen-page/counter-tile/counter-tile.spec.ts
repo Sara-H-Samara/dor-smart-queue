@@ -1,7 +1,10 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { CounterOnScreen } from '../../../../core/models/waiting-room.model';
-import { switchTestTranslationsToArabic } from '../../../../testing/test-translations';
+import {
+  provideActiveLanguage,
+  switchTestTranslationsToArabic,
+} from '../../../../testing/test-translations';
 import { CounterTile } from './counter-tile';
 
 const calledCounter: CounterOnScreen = {
@@ -69,5 +72,36 @@ describe('CounterTile', () => {
     const tileElement = renderWithCounter(idleCounter);
 
     expect(tileElement.querySelector('.counter-tile-called')).toBeNull();
+  });
+});
+
+describe('CounterTile when the language is Arabic', () => {
+  beforeEach(() => {
+    TestBed.configureTestingModule({ providers: [provideActiveLanguage('ar')] });
+    switchTestTranslationsToArabic();
+  });
+
+  it('shows the Arabic counter name and the Arabic service name', () => {
+    const fixture = TestBed.createComponent(CounterTile);
+    fixture.componentRef.setInput('counter', calledCounter);
+    fixture.detectChanges();
+    const tileElement = fixture.nativeElement as HTMLElement;
+
+    expect(tileElement.querySelector('.counter-name')?.textContent?.trim()).toBe('شباك 2');
+    expect(tileElement.querySelector('.service-name')?.textContent?.trim()).toBe('التسجيل');
+  });
+
+  it('keeps the names of a counter and a service that are not known', () => {
+    const fixture = TestBed.createComponent(CounterTile);
+    fixture.componentRef.setInput('counter', {
+      counterName: 'Front desk',
+      serviceName: 'Library loans',
+      ticketCode: null,
+    });
+    fixture.detectChanges();
+    const tileElement = fixture.nativeElement as HTMLElement;
+
+    expect(tileElement.querySelector('.counter-name')?.textContent?.trim()).toBe('Front desk');
+    expect(tileElement.querySelector('.service-name')?.textContent?.trim()).toBe('Library loans');
   });
 });

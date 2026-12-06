@@ -18,7 +18,7 @@
           >
             <span class="code-tile" aria-hidden="true">{{ service.code }}</span>
             <span class="service-text">
-              <span class="service-name">{{ service.name }}</span>
+              <span class="service-name">{{ service.name | catalogDisplayName }}</span>
               @if (!service.hasOpenCounter) {
                 <span class="service-note" [id]="'service-note-' + service.id">{{
                   'student.services.noCounterOpen' | transloco

@@ -19,7 +19,10 @@ import {
 } from '../../../testing/dialog-support';
 import { FakeLiveUpdateService } from '../../../testing/fake-live-update-service';
 import { failingRequestWithMessage, failingRequestWithStatus } from '../../../testing/http-failure';
-import { switchTestTranslationsToArabic } from '../../../testing/test-translations';
+import {
+  provideActiveLanguage,
+  switchTestTranslationsToArabic,
+} from '../../../testing/test-translations';
 import { StaffDeskPage } from './staff-desk-page';
 
 const counterTwo: AvailableCounter = {
@@ -519,6 +522,21 @@ describe('StaffDeskPage', () => {
     fixture.detectChanges();
 
     expect(textOf(fixture, '.waiting-count')).toBe(waitingCountText(1, 'Document requests'));
+  });
+
+  describe('with Arabic names', () => {
+    beforeEach(() => {
+      TestBed.configureTestingModule({ providers: [provideActiveLanguage('ar')] });
+      switchTestTranslationsToArabic();
+    });
+
+    it('shows the isolated Arabic counter and service names in the header', async () => {
+      const fixture = await createPage();
+
+      expect(textOf(fixture, '.page-header-context')).toBe(
+        counterSummaryText('شباك 2', 'تسجيل المقررات'),
+      );
+    });
   });
 
   describe('in Arabic', () => {

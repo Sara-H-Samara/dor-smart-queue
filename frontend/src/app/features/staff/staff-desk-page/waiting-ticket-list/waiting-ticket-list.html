@@ -7,7 +7,7 @@
           ><bdi dir="ltr">{{ ticket.ticketCode }}</bdi></span
         >
         <span class="list-row-meta">
-          <span class="list-row-name">{{ serviceName() }}</span>
+          <span class="list-row-name">{{ serviceName() | catalogDisplayName }}</span>
         </span>
         <span class="state-chip">{{ 'common.ticket.states.waiting' | transloco }}</span>
       </li>

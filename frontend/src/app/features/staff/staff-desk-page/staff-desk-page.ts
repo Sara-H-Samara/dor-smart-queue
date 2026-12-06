@@ -30,8 +30,10 @@ import { LiveUpdateService } from '../../../core/live-updates/live-update.servic
 import { AvailableCounter, CalledStudent, WaitingList } from '../../../core/models/staff-desk.model';
 import { AuthService } from '../../../core/services/auth.service';
 import { ChosenCounterStorage } from '../../../core/services/chosen-counter-storage';
+import { LanguageService } from '../../../core/services/language.service';
 import { StaffCounterService } from '../../../core/services/staff-counter.service';
 import { StaffDeskService } from '../../../core/services/staff-desk.service';
+import { catalogDisplayName } from '../../../core/translations/catalog-display-name';
 import { isolateText } from '../../../core/translations/isolate-text';
 import { PageHeader } from '../../../shared/page-header/page-header';
 import { CallNextPanel } from './call-next-panel/call-next-panel';
@@ -72,6 +74,7 @@ export class StaffDeskPage {
   private readonly chosenCounterStorage = inject(ChosenCounterStorage);
   private readonly destroyRef = inject(DestroyRef);
   private readonly liveUpdateService = inject(LiveUpdateService);
+  private readonly languageService = inject(LanguageService);
 
   private readonly counterPicker = viewChild.required(CounterPickerDialog);
 
@@ -91,8 +94,8 @@ export class StaffDeskPage {
     this.availableCounters().find((counter) => counter.id === this.chosenCounterId()),
   );
   protected readonly counterSummaryParameters = computed(() => ({
-    counterName: isolateText(this.chosenCounter()?.name ?? ''),
-    serviceName: isolateText(this.chosenCounter()?.serviceName ?? ''),
+    counterName: this.isolatedDisplayNameOf(this.chosenCounter()?.name ?? ''),
+    serviceName: this.isolatedDisplayNameOf(this.chosenCounter()?.serviceName ?? ''),
   }));
   protected readonly chosenServiceName = computed(() => this.chosenCounter()?.serviceName ?? '');
   protected readonly waitingCount = computed(() => this.waitingList()?.waitingCount ?? null);
@@ -106,6 +109,10 @@ export class StaffDeskPage {
 
   constructor() {
     this.loadAfterStreamIsReadyAndRefreshWaitingListOnLiveUpdates();
+  }
+
+  private isolatedDisplayNameOf(englishName: string): string {
+    return isolateText(catalogDisplayName(englishName, this.languageService.activeLanguage()));
   }
 
   protected changeCounter(): void {

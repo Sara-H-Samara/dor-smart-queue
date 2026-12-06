@@ -5,7 +5,7 @@
     @for (nextTicket of nextTickets(); track nextTicket.ticketCode) {
       <li class="next-ticket">
         <span class="next-ticket-code" dir="ltr">{{ nextTicket.ticketCode }}</span>
-        <span class="next-ticket-service">{{ nextTicket.serviceName }}</span>
+        <span class="next-ticket-service">{{ nextTicket.serviceName | catalogDisplayName }}</span>
       </li>
     }
   </ul>

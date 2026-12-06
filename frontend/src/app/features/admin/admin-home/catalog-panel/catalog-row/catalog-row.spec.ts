@@ -1,6 +1,9 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { switchTestTranslationsToArabic } from '../../../../../testing/test-translations';
+import {
+  provideActiveLanguage,
+  switchTestTranslationsToArabic,
+} from '../../../../../testing/test-translations';
 import { CatalogRow } from './catalog-row';
 
 describe('CatalogRow', () => {
@@ -85,5 +88,23 @@ describe('CatalogRow', () => {
 
     expect(rowElement.querySelector('.toggle-state')?.textContent?.trim()).toBe('Inactive');
     expect(rowElement.querySelector<HTMLInputElement>('input[role="switch"]')?.checked).toBe(false);
+  });
+});
+
+describe('CatalogRow when the language is Arabic', () => {
+  it('shows the stored English name and uses it as the switch label', () => {
+    TestBed.configureTestingModule({ providers: [provideActiveLanguage('ar')] });
+    switchTestTranslationsToArabic();
+    const fixture = TestBed.createComponent(CatalogRow);
+    fixture.componentRef.setInput('item', { id: 1, name: 'Registration', code: 'R', active: true });
+    fixture.componentRef.setInput('tileText', 'R');
+    fixture.componentRef.setInput('editLabel', 'Edit Registration');
+    fixture.detectChanges();
+    const rowElement = fixture.nativeElement as HTMLElement;
+
+    expect(rowElement.querySelector('.list-row-name')?.textContent?.trim()).toBe('Registration');
+    expect(rowElement.querySelector('input[role="switch"]')?.getAttribute('aria-label')).toBe(
+      'Registration',
+    );
   });
 });

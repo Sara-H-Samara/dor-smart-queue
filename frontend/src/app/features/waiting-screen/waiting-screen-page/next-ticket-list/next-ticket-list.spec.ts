@@ -1,7 +1,10 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { NextTicketOnScreen } from '../../../../core/models/waiting-room.model';
-import { switchTestTranslationsToArabic } from '../../../../testing/test-translations';
+import {
+  provideActiveLanguage,
+  switchTestTranslationsToArabic,
+} from '../../../../testing/test-translations';
 import { NextTicketList } from './next-ticket-list';
 
 const nextTickets: NextTicketOnScreen[] = [
@@ -66,5 +69,22 @@ describe('NextTicketList', () => {
 
     expect(textsOf(listElement, '.no-one-waiting')).toEqual(['No one is waiting']);
     expect(listElement.querySelector('.next-tickets')).toBeNull();
+  });
+});
+
+describe('NextTicketList when the language is Arabic', () => {
+  it('shows the Arabic service name of each next ticket', () => {
+    TestBed.configureTestingModule({ providers: [provideActiveLanguage('ar')] });
+    switchTestTranslationsToArabic();
+    const fixture = TestBed.createComponent(NextTicketList);
+    fixture.componentRef.setInput('nextTickets', nextTickets);
+    fixture.componentRef.setInput('moreWaitingCount', 0);
+    fixture.detectChanges();
+
+    const shownServices = Array.from(
+      (fixture.nativeElement as HTMLElement).querySelectorAll('.next-ticket-service'),
+    ).map((serviceElement) => serviceElement.textContent?.trim());
+
+    expect(shownServices).toEqual(['التسجيل', 'الوثائق']);
   });
 });

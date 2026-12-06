@@ -50,7 +50,7 @@ The student ticket screen, the waiting screen, the staff desk (current student a
 
 Every screen with a header (login, register, student, staff and admin) has a theme button. Each press goes to the next choice: light, dark, device. The first time, Dor follows the device setting. After a choice, the choice is saved in the browser and used on the next visit. The waiting screen has no button and follows the saved choice or the device setting.
 
-Dor is available in English and Arabic. Arabic is shown right to left. Every screen with a header has a language button. English is used the first time. After a choice, the choice is saved in the browser and used on the next visit. The waiting screen has no button and uses the saved language.
+Dor is available in English and Arabic. Arabic is shown right to left. Every screen with a header has a language button. English is used the first time. After a choice, the choice is saved in the browser and used on the next visit. The waiting screen has no button and uses the saved language. Opening `/waiting-room?lang=ar` or `/waiting-room?lang=en` sets and saves the language of that screen. Any other value is ignored.
 
 ## Tech stack
 
@@ -241,6 +241,7 @@ Protected endpoints need the header `Authorization: Bearer <token>`. See [API.md
 - A live stream sends only a signal that something changed. The screen must ask the server for the data. Events that came while a screen was disconnected are not sent again.
 - If the heartbeat interval of the live streams is raised above about 50 seconds, the silence limit in `stream-live-update-watch.ts` must be raised too. Otherwise a healthy stream looks silent and reconnects every time the tab is shown.
 - Texts that come from the server, such as the reason a request failed, stay in English in the Arabic screens. The plan is that the backend sends error codes and the screens translate them.
+- Service and counter names are shown in Arabic only when the frontend knows them: names in a small built-in dictionary (`catalog-name-dictionary.ts`), and names like "Counter 2" or "Window 2", which become "شباك 2". Any other name stays as the admin typed it, and names in the admin screens and in the "Your turn is near" alert always stay in English. The names are not stored in the database.
 - Staff and admin accounts cannot be created directly. A new person registers as a student, and an admin then changes the role on the users screen. The seed creates the first admin and staff accounts.
 
 ## Screenshots

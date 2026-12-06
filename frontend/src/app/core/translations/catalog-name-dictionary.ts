@@ -1,0 +1,18 @@
+export const ARABIC_NAMES_BY_ENGLISH_NAME: ReadonlyMap<string, string> = new Map([
+  ['registration', 'التسجيل'],
+  ['course registration', 'تسجيل المقررات'],
+  ['document requests', 'طلبات الوثائق'],
+  ['documents', 'الوثائق'],
+  ['fees', 'الرسوم'],
+  ['tuition fees', 'الرسوم الدراسية'],
+  ['certificates', 'الشهادات'],
+  ['transcripts', 'كشوف الدرجات'],
+  ['exams', 'الامتحانات'],
+  ['scholarships', 'المنح الدراسية'],
+  ['student id', 'بطاقة الطالب'],
+  ['admissions', 'القبول'],
+  ['graduation', 'التخرج'],
+  ['academic advising', 'الإرشاد الأكاديمي'],
+  ['general inquiries', 'الاستفسارات العامة'],
+  ['complaints', 'الشكاوى'],
+]);

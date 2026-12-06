@@ -23,8 +23,8 @@
             (click)="chooseCounter(counter)"
           >
             <span class="list-row-meta">
-              <span class="list-row-name">{{ counter.name }}</span>
-              <span class="list-row-detail">{{ counter.serviceName }}</span>
+              <span class="list-row-name">{{ counter.name | catalogDisplayName }}</span>
+              <span class="list-row-detail">{{ counter.serviceName | catalogDisplayName }}</span>
             </span>
             @if (counter.id === chosenCounterId()) {
               <span class="counter-current-label">{{

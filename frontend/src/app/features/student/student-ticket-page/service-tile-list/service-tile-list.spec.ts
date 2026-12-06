@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { ActiveService } from '../../../../core/models/active-service.model';
+import { provideActiveLanguage } from '../../../../testing/test-translations';
 import { ServiceTileList } from './service-tile-list';
 
 const serviceWithOpenCounter: ActiveService = {
@@ -77,5 +78,23 @@ describe('ServiceTileList', () => {
     renderWithServices([serviceWithOpenCounter, serviceWithoutOpenCounter], true);
 
     expect(tileButtons().map((tileButton) => tileButton.disabled)).toEqual([true, true]);
+  });
+});
+
+describe('ServiceTileList when the language is Arabic', () => {
+  it('shows the Arabic name of a known service and keeps the name of an unknown service', () => {
+    TestBed.configureTestingModule({ providers: [provideActiveLanguage('ar')] });
+    const fixture = TestBed.createComponent(ServiceTileList);
+    fixture.componentRef.setInput('services', [
+      serviceWithOpenCounter,
+      { ...serviceWithOpenCounter, id: 3, name: 'Library loans' },
+    ]);
+    fixture.detectChanges();
+
+    const shownNames = Array.from(
+      (fixture.nativeElement as HTMLElement).querySelectorAll('.service-name'),
+    ).map((nameElement) => nameElement.textContent?.trim());
+
+    expect(shownNames).toEqual(['التسجيل', 'Library loans']);
   });
 });
