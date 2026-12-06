@@ -9,6 +9,7 @@ import { HOME_PATH_BY_ROLE } from '../../../core/role-routes';
 import { LoginResponse, RegisterRequest, Role } from '../../../core/models/auth.model';
 import { AuthService } from '../../../core/services/auth.service';
 import { PageHeader } from '../../../shared/page-header/page-header';
+import { maxUtf8BytesValidator } from './max-utf8-bytes-validator';
 import { registrationErrorMessageKey } from './registration-error-message';
 
 @Component({
@@ -28,7 +29,7 @@ export class Register {
   protected readonly registerForm = this.formBuilder.nonNullable.group({
     fullName: ['', [Validators.required, Validators.maxLength(100)]],
     email: ['', [Validators.required, Validators.email, Validators.maxLength(150)]],
-    password: ['', [Validators.required, Validators.minLength(8), Validators.maxLength(72)]],
+    password: ['', [Validators.required, Validators.minLength(8), maxUtf8BytesValidator(72)]],
   });
 
   protected submit(): void {
