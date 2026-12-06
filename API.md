@@ -48,6 +48,8 @@ A validation failure returns `400` and names the invalid fields:
 
 A body that is not valid JSON returns `400` with the message `The request body is not valid JSON.`
 
+The `message` is always English text. The Arabic screens show it as it is for some failures. The plan is that the backend sends an error code and the screens translate it.
+
 ## Ticket statuses
 
 `WAITING`, `CALLED`, `DONE`, `NO_SHOW`, `CANCELLED`.
@@ -310,6 +312,14 @@ The server does not start when a property is not valid.
 `turnIsNear` is decided by the server: it is `true` when `peopleAhead` is not more than `alertAtPeopleAhead`.
 
 `alertAtPeopleAhead` is the limit of the `distance` times the number of open counters of the service. The limits are `NEAR` 1, `MEDIUM` 3 and `FAR` 6 people ahead. They can be changed with the `dor.turn-alert.*` properties. A limit of 0 stays 0 for any number of counters.
+
+| Property | Default | Meaning |
+|---|---|---|
+| `dor.turn-alert.near-people-ahead` | `1` | Limit for `NEAR`. Not negative. |
+| `dor.turn-alert.medium-people-ahead` | `3` | Limit for `MEDIUM`. Not less than the `NEAR` limit. |
+| `dor.turn-alert.far-people-ahead` | `6` | Limit for `FAR`. Not less than the `MEDIUM` limit. |
+
+The server does not start when a limit is not valid.
 
 `alertAtPeopleAhead` is `null` when no counter is open or the ticket is called.
 
@@ -824,6 +834,10 @@ Errors:
 
 The statistics do not refresh by themselves. No live update event is sent for them.
 
+## Cross-origin requests
+
+The browser may call `/api/**` only from the origins in the property `dor.cors.allowed-origins`. The default is `http://localhost:4200`. Allowed methods are `GET`, `POST`, `PUT`, `PATCH`, `DELETE` and `OPTIONS`. Allowed request headers are `Authorization` and `Content-Type`.
+
 ## Live updates
 
 The server can tell a screen when the queue changes, so the screen does not need to ask again and again. It uses server-sent events: one long GET request that stays open and receives small events. The polling endpoints above still work and are not changed.
@@ -884,7 +898,7 @@ An event is sent only after the change is saved in the database. This is also tr
 
 ### How long a stream stays open
 
-The server closes each stream after 10 minutes. The screen must open a new stream, with a valid token for the protected streams, and ask for the data again after `ready`. The server also closes all streams when it stops.
+The server closes each stream after 10 minutes. The time is the property `dor.streams.lifetime-millis` (default `600000`). The screen must open a new stream, with a valid token for the protected streams, and ask for the data again after `ready`. The server also closes all streams when it stops.
 
 ### How many streams can be open
 

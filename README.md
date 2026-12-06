@@ -2,7 +2,7 @@
 
 Dor is a digital queue for a university Student Affairs office. Paper queue numbers give students no information about their place in line and no way to leave the office while they wait. With Dor, a student takes a ticket on their phone, sees how many people are ahead, and is called to a counter by staff. A public screen in the waiting room shows who is being served.
 
-## Features of Release 1
+## Features
 
 **Student**
 
@@ -48,9 +48,9 @@ Dor is a digital queue for a university Student Affairs office. Paper queue numb
 
 The student ticket screen, the waiting screen, the staff desk (current student and waiting list) and the admin lists refresh when the server sends a live update. While the live connection is not open, they ask the server every 5 seconds instead. The login and register screens do not refresh by themselves.
 
-Every screen with a header (login, register, student, staff and admin) has a light/dark switch. The first time, Dor follows the device setting. After a choice, the choice is saved in the browser and used on the next visit. The waiting screen has no switch and follows the saved choice or the device setting.
+Every screen with a header (login, register, student, staff and admin) has a theme button. Each press goes to the next choice: light, dark, device. The first time, Dor follows the device setting. After a choice, the choice is saved in the browser and used on the next visit. The waiting screen has no button and follows the saved choice or the device setting.
 
-**Planned for Release 2:** early alerts.
+Dor is available in English and Arabic. Arabic is shown right to left. Every screen with a header has a language button. English is used the first time. After a choice, the choice is saved in the browser and used on the next visit. The waiting screen has no button and uses the saved language.
 
 ## Tech stack
 
@@ -105,6 +105,29 @@ To make a Base64 secret:
 openssl rand -base64 32
 ```
 
+The example file sets `dor.cors.allowed-origins=http://localhost:4200`. This is the address the browser may call the backend from. Change it if the frontend runs on another address.
+
+**Push alerts (optional).** The "Notify me when my turn is near" alerts need a VAPID key pair. Set these three environment variables before you start the backend:
+
+| Name                         | Meaning                                                              |
+| ---------------------------- | -------------------------------------------------------------------- |
+| `DOR_PUSH_VAPID_PUBLIC_KEY`  | Public key of the pair.                                              |
+| `DOR_PUSH_VAPID_PRIVATE_KEY` | Private key of the pair. Keep it secret.                             |
+| `DOR_PUSH_VAPID_SUBJECT`     | A `mailto:` or `https://` address of the person who runs the server. |
+
+Without the keys the server still starts. Push is off, and the student screen does not show the control to turn alerts on. If only some of the three are set, or a key is not valid, the server does not start.
+
+To make a key pair on macOS or Linux, first go to a folder outside the repository (for example `mkdir -p ~/dor-secrets && cd ~/dor-secrets`), so the key file is never created inside the repo. The second command prints the private key, the third prints the public key:
+
+```bash
+openssl ecparam -name prime256v1 -genkey -noout -out vapid-ec.pem
+openssl pkcs8 -topk8 -nocrypt -in vapid-ec.pem -outform DER | base64 | tr '+/' '-_' | tr -d '=\n'
+openssl ec -in vapid-ec.pem -pubout -outform DER | tail -c 65 | base64 | tr '+/' '-_' | tr -d '=\n'
+rm vapid-ec.pem
+```
+
+Never write the keys into a file in the repository. See "Turn-near alerts" in [API.md](API.md) for the details.
+
 Then start the server:
 
 ```bash
@@ -140,6 +163,8 @@ Set the same environment variables as in step 3, then run:
 cd backend
 ./mvnw test
 ```
+
+Run only one Maven test command at a time. The tests share one test database (`dor_test`).
 
 **Frontend.**
 
@@ -178,10 +203,16 @@ backend/src/main/java/com/sara/backend/
   dtos/             requests/ and responses/
   exceptions/       error responses
   security/         JWT creation and checking
+  streams/          live updates (server-sent events)
+  notifications/    turn-near alerts (push/ sends the Web Push messages)
+frontend/public/
+  push-worker.js    service worker that shows the turn-near alert
 frontend/src/app/
-  core/             guards, interceptors, models, services
+  core/             guards, interceptors, models, services,
+                    live-updates/, push/ and translations/ (English and Arabic)
   features/         auth, student, staff, admin, waiting-screen
-  shared/           parts used by several screens
+  shared/           icon, no-show-countdown, page-header (language and theme buttons), styles
+  testing/          fakes and helpers used by the frontend tests
 ```
 
 ## API overview
@@ -209,6 +240,7 @@ Protected endpoints need the header `Authorization: Bearer <token>`. See [API.md
 - Live updates work with one server only. The open streams are kept in the memory of that server, so a second server would not tell the screens connected to the first.
 - A live stream sends only a signal that something changed. The screen must ask the server for the data. Events that came while a screen was disconnected are not sent again.
 - If the heartbeat interval of the live streams is raised above about 50 seconds, the silence limit in `stream-live-update-watch.ts` must be raised too. Otherwise a healthy stream looks silent and reconnects every time the tab is shown.
+- Texts that come from the server, such as the reason a request failed, stay in English in the Arabic screens. The plan is that the backend sends error codes and the screens translate them.
 - Staff and admin accounts cannot be created directly. A new person registers as a student, and an admin then changes the role on the users screen. The seed creates the first admin and staff accounts.
 
 ## Screenshots
