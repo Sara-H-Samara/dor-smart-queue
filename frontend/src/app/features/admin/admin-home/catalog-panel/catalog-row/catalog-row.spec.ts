@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
+import { switchTestTranslationsToArabic } from '../../../../../testing/test-translations';
 import { CatalogRow } from './catalog-row';
 
 describe('CatalogRow', () => {
@@ -10,6 +11,7 @@ describe('CatalogRow', () => {
     fixture = TestBed.createComponent(CatalogRow);
     fixture.componentRef.setInput('item', { id: 1, name: 'Registration', code: 'R', active: true });
     fixture.componentRef.setInput('tileText', 'R');
+    fixture.componentRef.setInput('editLabel', 'Edit Registration');
     rowElement = fixture.nativeElement as HTMLElement;
   });
 
@@ -51,7 +53,7 @@ describe('CatalogRow', () => {
     expect(rowElement.querySelector('.notched-code-tile')?.textContent?.trim()).toBe('');
   });
 
-  it('labels the edit button with Edit and the item name', () => {
+  it('labels the edit button with the label it was given', () => {
     fixture.detectChanges();
 
     expect(rowElement.querySelector('.row-icon-button')?.getAttribute('aria-label')).toBe(
@@ -59,14 +61,21 @@ describe('CatalogRow', () => {
     );
   });
 
-  it('labels the edit button with Rename and the item name', () => {
-    fixture.componentRef.setInput('editVerb', 'Rename');
+  it('shows Active and the Arabic active text when the language is Arabic', () => {
+    switchTestTranslationsToArabic();
 
     fixture.detectChanges();
 
-    expect(rowElement.querySelector('.row-icon-button')?.getAttribute('aria-label')).toBe(
-      'Rename Registration',
-    );
+    expect(rowElement.querySelector('.toggle-state')?.textContent?.trim()).toBe('مفعّل');
+  });
+
+  it('shows the Arabic inactive text for an inactive item when the language is Arabic', () => {
+    switchTestTranslationsToArabic();
+    fixture.componentRef.setInput('item', { id: 1, name: 'Registration', active: false });
+
+    fixture.detectChanges();
+
+    expect(rowElement.querySelector('.toggle-state')?.textContent?.trim()).toBe('معطّل');
   });
 
   it('shows Inactive and an unchecked switch for an inactive item', () => {

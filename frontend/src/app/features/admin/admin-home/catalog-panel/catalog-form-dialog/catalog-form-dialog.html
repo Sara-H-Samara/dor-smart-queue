@@ -7,17 +7,18 @@
   <form (submit)="$event.preventDefault(); validateAndEmit()" novalidate>
     <h3 [id]="idPrefix() + '-title'">{{ heading() }}</h3>
 
-    @if (errorMessage(); as message) {
-      <p class="alert" role="alert">{{ message }}</p>
+    @if (errorMessage(); as failure) {
+      <p class="alert" role="alert">{{ failure.serverText ?? (failure.key | transloco) }}</p>
     }
 
     <div class="dialog-fields">
       <div class="field field-name">
-        <label [for]="idPrefix() + '-name'">Name</label>
+        <label [for]="idPrefix() + '-name'">{{ 'admin.catalog.form.name' | transloco }}</label>
         <input
           #nameInput
           [id]="idPrefix() + '-name'"
           type="text"
+          dir="auto"
           maxlength="100"
           autocomplete="off"
           [formControl]="nameControl"
@@ -28,17 +29,18 @@
         />
         @if (nameControl.touched && nameControl.invalid) {
           <p class="field-error" role="alert" [id]="idPrefix() + '-name-error'">
-            Name is required.
+            {{ 'admin.catalog.form.nameRequired' | transloco }}
           </p>
         }
       </div>
       @if (showCodeField()) {
         <div class="field field-code">
-          <label [for]="idPrefix() + '-code'">Code</label>
+          <label [for]="idPrefix() + '-code'">{{ 'admin.catalog.form.code' | transloco }}</label>
           <input
             [id]="idPrefix() + '-code'"
             class="code-input"
             type="text"
+            dir="ltr"
             maxlength="2"
             autocomplete="off"
             autocapitalize="characters"
@@ -52,7 +54,7 @@
           />
           @if (shouldShowCodeError) {
             <p class="field-error" role="alert" [id]="idPrefix() + '-code-error'">
-              Enter 1 or 2 English letters.
+              {{ 'admin.catalog.form.codeInvalid' | transloco }}
             </p>
           } @else if (codeConflictMessage(); as message) {
             <p class="field-error" role="alert" [id]="idPrefix() + '-code-error'">{{ message }}</p>
@@ -61,23 +63,32 @@
       }
       @if (showServiceField()) {
         <div class="field field-service">
-          <label [for]="idPrefix() + '-service'">Service</label>
+          <label [for]="idPrefix() + '-service'">{{
+            'admin.catalog.form.service' | transloco
+          }}</label>
           <select
             [id]="idPrefix() + '-service'"
             [formControl]="serviceControl"
             [attr.aria-invalid]="shouldShowServiceError"
             [attr.aria-describedby]="shouldShowServiceError ? idPrefix() + '-service-error' : null"
           >
-            <option [ngValue]="null" disabled>Choose a service</option>
+            <option [ngValue]="null" disabled>
+              {{ 'admin.catalog.form.chooseService' | transloco }}
+            </option>
             @for (service of serviceOptions(); track service.id) {
               <option [ngValue]="service.id">
-                {{ service.active ? service.name : service.name + ' (inactive)' }}
+                {{
+                  service.active
+                    ? service.name
+                    : ('admin.catalog.form.inactiveService'
+                      | transloco: { name: service.name | isolateText })
+                }}
               </option>
             }
           </select>
           @if (shouldShowServiceError) {
             <p class="field-error" role="alert" [id]="idPrefix() + '-service-error'">
-              Choose a service.
+              {{ 'admin.catalog.form.serviceRequired' | transloco }}
             </p>
           }
         </div>
@@ -85,7 +96,9 @@
     </div>
 
     <div class="dialog-actions">
-      <button class="btn btn-quiet btn-sm" type="button" (click)="closeAndReset()">Cancel</button>
+      <button class="btn btn-quiet btn-sm" type="button" (click)="closeAndReset()">
+        {{ 'common.actions.cancel' | transloco }}
+      </button>
       <button class="btn btn-sm" type="submit" [disabled]="isSaving()">{{ submitLabel() }}</button>
     </div>
   </form>

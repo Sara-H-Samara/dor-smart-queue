@@ -8,10 +8,11 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
 import { environment } from '../../../../environments/environment';
-import { NO_CONNECTION_MESSAGE } from '../../../core/api-failure';
 import { UserPage, UserRole, UserRow } from '../../../core/models/user-role.model';
+import { isolateText } from '../../../core/translations/isolate-text';
 import { AuthService } from '../../../core/services/auth.service';
 import { installDialogSupport } from '../../../testing/dialog-support';
+import { switchTestTranslationsToArabic } from '../../../testing/test-translations';
 import { UserRolesPage } from './user-roles-page';
 
 const USERS_URL = `${environment.apiUrl}/api/admin/users`;
@@ -121,7 +122,8 @@ describe('UserRolesPage', () => {
 
   function selectOf(user: UserRow): HTMLSelectElement {
     const select = roleSelects().find(
-      (roleSelect) => roleSelect.getAttribute('aria-label') === `Change role for ${user.fullName}`,
+      (roleSelect) =>
+        roleSelect.getAttribute('aria-label') === `Change role for ${isolateText(user.fullName)}`,
     );
     return select!;
   }
@@ -230,7 +232,7 @@ describe('UserRolesPage', () => {
     expectListRequest().flush(pageOf([], 0, 0));
     fixture.detectChanges();
 
-    expect(textOf('.empty-state-title')).toBe('No users match "zzz"');
+    expect(textOf('.empty-state-title')).toBe(`No users match "${isolateText('zzz')}"`);
   });
 
   it('shows the loaded search text in the empty state, not the text still being typed', () => {
@@ -243,7 +245,7 @@ describe('UserRolesPage', () => {
     typeSearch('zzzy');
     fixture.detectChanges();
 
-    expect(textOf('.empty-state-title')).toBe('No users match "zzz"');
+    expect(textOf('.empty-state-title')).toBe(`No users match "${isolateText('zzz')}"`);
     waitForSearchDelay();
     expectListRequest().flush(pageOf([], 0, 0));
   });
@@ -393,7 +395,7 @@ describe('UserRolesPage', () => {
     chooseRole(ann, 'ADMIN');
 
     expect(confirmationIsOpen()).toBe(true);
-    expect(textOf('dialog h3')).toBe('Make Ann Lee an admin?');
+    expect(textOf('dialog h3')).toBe(`Make ${isolateText('Ann Lee')} an admin?`);
     expectNoRoleRequest();
 
     confirmationButton('Make admin').click();
@@ -410,7 +412,7 @@ describe('UserRolesPage', () => {
     chooseRole(bob, 'STAFF');
 
     expect(confirmationIsOpen()).toBe(true);
-    expect(textOf('dialog h3')).toBe('Remove admin rights from Bob Stone?');
+    expect(textOf('dialog h3')).toBe(`Remove admin rights from ${isolateText('Bob Stone')}?`);
     expectNoRoleRequest();
     confirmationButton('Cancel').click();
     fixture.detectChanges();
@@ -523,7 +525,9 @@ describe('UserRolesPage', () => {
     expectRoleRequest(ann).flush({ ...ann, role: 'STAFF' });
     fixture.detectChanges();
 
-    expect(textOf('.success-message')).toBe('Ann Lee is now Staff. Ann Lee must sign in again.');
+    expect(textOf('.success-message')).toBe(
+      `${isolateText('Ann Lee')} is now Staff. ${isolateText('Ann Lee')} must sign in again.`,
+    );
   });
 
   it('shows the server message and keeps the old role on a conflict', () => {
@@ -604,7 +608,9 @@ describe('UserRolesPage', () => {
     expectRoleRequest(ann).error(new ProgressEvent('error'));
     fixture.detectChanges();
 
-    expect(textOf('.change-error')).toBe(NO_CONNECTION_MESSAGE);
+    expect(textOf('.change-error')).toBe(
+      'Could not reach the server. Check your connection and try again.',
+    );
   });
 
   it('leaves an expired session to the session handler without an error message', () => {
@@ -641,5 +647,199 @@ describe('UserRolesPage', () => {
     chooseRole(carl, 'STUDENT');
 
     expect(httpTesting.match((request) => request.url.endsWith('/role')).length).toBe(1);
+  });
+
+  it('sets automatic direction on the search field', () => {
+    loadFirstPage([ann]);
+
+    expect(pageElement.querySelector('#user-search')?.getAttribute('dir')).toBe('auto');
+  });
+});
+
+describe('UserRolesPage in Arabic', () => {
+  let fixture: ComponentFixture<UserRolesPage>;
+  let pageElement: HTMLElement;
+  let httpTesting: HttpTestingController;
+
+  beforeAll(() => installDialogSupport());
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    TestBed.configureTestingModule({
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideRouter([]),
+        { provide: AuthService, useValue: { logout: vi.fn() } },
+      ],
+    });
+    switchTestTranslationsToArabic();
+    httpTesting = TestBed.inject(HttpTestingController);
+    fixture = TestBed.createComponent(UserRolesPage);
+    pageElement = fixture.nativeElement as HTMLElement;
+    fixture.detectChanges();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    try {
+      httpTesting.verify();
+    } finally {
+      TestBed.resetTestingModule();
+    }
+  });
+
+  function listRequest(): TestRequest {
+    return httpTesting.expectOne(
+      (request) => request.url === USERS_URL && request.method === 'GET',
+    );
+  }
+
+  function textOf(selector: string): string | undefined {
+    return pageElement.querySelector(selector)?.textContent?.trim();
+  }
+
+  it('shows the Arabic title, column headings, role names and own row note', () => {
+    listRequest().flush(pageOf([officeAdmin, ann, carl], 0, 2, 45));
+    fixture.detectChanges();
+
+    expect(textOf('h1')).toBe('المستخدمون');
+    expect(textOf('label[for="user-search"]')).toBe('ابحث بالاسم أو البريد الإلكتروني');
+    const headings = Array.from(pageElement.querySelectorAll('.column-headings span')).map((span) =>
+      span.textContent?.trim(),
+    );
+    expect(headings).toEqual(['المستخدم', 'الدور', 'تغيير الدور']);
+    const chips = Array.from(pageElement.querySelectorAll('.role-chip')).map((chip) =>
+      chip.textContent?.trim(),
+    );
+    expect(chips).toEqual(['مدير', 'طالب', 'موظف']);
+    expect(textOf('.own-row-note')).toContain('أنت');
+  });
+
+  it('shows the Arabic name of the admin page in the back link', () => {
+    listRequest().flush(pageOf([ann]));
+    fixture.detectChanges();
+
+    expect(textOf('a.back-link')).toBe('← الإدارة');
+  });
+
+  it('shows the Arabic user count and page number, with the arrows hidden from screen readers', () => {
+    listRequest().flush(pageOf([ann, carl], 0, 3, 45));
+    fixture.detectChanges();
+
+    expect(textOf('.list-group-footer')).toBe('45 مستخدمًا');
+    expect(textOf('.page-number')).toBe('صفحة 1 من 3');
+    expect(textOf('.previous-page')).toBe('‹ السابق');
+    expect(textOf('.next-page')).toBe('التالي ›');
+    expect(pageElement.querySelectorAll('.paging-controls [aria-hidden="true"]').length).toBe(2);
+  });
+
+  it.each([
+    [1, 'مستخدم واحد'],
+    [2, 'مستخدمان'],
+    [5, '5 مستخدمين'],
+    [100, '100 مستخدم'],
+  ])('shows the Arabic plural form for %i users', (totalUsers, expectedText) => {
+    listRequest().flush(pageOf([ann], 0, 1, totalUsers));
+    fixture.detectChanges();
+
+    expect(textOf('.list-group-footer')).toBe(expectedText);
+  });
+
+  it('shows the Arabic message with the isolated search text when no user matches', () => {
+    listRequest().flush(pageOf([ann]));
+    fixture.detectChanges();
+    const searchInput = pageElement.querySelector<HTMLInputElement>('#user-search')!;
+    searchInput.value = 'zzz';
+    searchInput.dispatchEvent(new Event('input'));
+    vi.advanceTimersByTime(300);
+
+    listRequest().flush(pageOf([]));
+    fixture.detectChanges();
+
+    expect(textOf('.empty-state-title')).toBe(`لا يوجد مستخدمون يطابقون "${isolateText('zzz')}"`);
+    expect(textOf('.clear-search')).toBe('مسح البحث');
+  });
+
+  it('shows the Arabic empty state when there are no users', () => {
+    listRequest().flush(pageOf([]));
+    fixture.detectChanges();
+
+    expect(textOf('.empty-state-title')).toBe('لا يوجد مستخدمون بعد');
+  });
+
+  it('shows the Arabic success message after a role change', () => {
+    listRequest().flush(pageOf([ann]));
+    fixture.detectChanges();
+    const roleSelect = pageElement.querySelector<HTMLSelectElement>('app-user-role-row select')!;
+    roleSelect.value = 'STAFF';
+    roleSelect.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+
+    httpTesting.expectOne(`${USERS_URL}/${ann.id}/role`).flush({ ...ann, role: 'STAFF' });
+    fixture.detectChanges();
+
+    expect(textOf('.success-message')).toBe(
+      `تم تغيير دور ${isolateText('Ann Lee')} إلى موظف. على ${isolateText('Ann Lee')} تسجيل الدخول من جديد.`,
+    );
+  });
+
+  it('shows the Arabic confirmation for removing admin rights', () => {
+    listRequest().flush(pageOf([{ ...ann, role: 'ADMIN' }]));
+    fixture.detectChanges();
+    const roleSelect = pageElement.querySelector<HTMLSelectElement>('app-user-role-row select')!;
+    roleSelect.value = 'STAFF';
+    roleSelect.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+
+    expect(textOf('dialog h3')).toBe(`هل تريد إزالة صلاحيات المدير من ${isolateText('Ann Lee')}؟`);
+    expect(textOf('#role-change-explanation')).toBe(
+      `سيتغير دور ${isolateText('Ann Lee')} إلى موظف، ولن يتمكن من استخدام صفحات الإدارة.`,
+    );
+    const buttons = Array.from(pageElement.querySelectorAll('dialog button')).map((button) =>
+      button.textContent?.trim(),
+    );
+    expect(buttons).toEqual(['إلغاء', 'إزالة صلاحيات المدير']);
+  });
+
+  it('shows the Arabic load failure with an Arabic Try again button', () => {
+    listRequest().flush({}, { status: 500, statusText: 'Server Error' });
+    fixture.detectChanges();
+
+    expect(textOf('.load-error .alert')).toBe('تعذّر تحميل المستخدمين.');
+    expect(textOf('.retry-button')).toBe('أعد المحاولة');
+  });
+
+  it('shows the English server text and keeps the old role on a conflict', () => {
+    listRequest().flush(pageOf([ann]));
+    fixture.detectChanges();
+    const roleSelect = pageElement.querySelector<HTMLSelectElement>('app-user-role-row select')!;
+    roleSelect.value = 'STAFF';
+    roleSelect.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+
+    httpTesting
+      .expectOne(`${USERS_URL}/${ann.id}/role`)
+      .flush({ message: 'Finish the ticket first.' }, { status: 409, statusText: 'Conflict' });
+    fixture.detectChanges();
+
+    expect(textOf('.change-error')).toBe('Finish the ticket first.');
+  });
+
+  it('shows the Arabic user not found message and loads the list again on a 404', () => {
+    listRequest().flush(pageOf([ann]));
+    fixture.detectChanges();
+    const roleSelect = pageElement.querySelector<HTMLSelectElement>('app-user-role-row select')!;
+    roleSelect.value = 'STAFF';
+    roleSelect.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+
+    httpTesting
+      .expectOne(`${USERS_URL}/${ann.id}/role`)
+      .flush({}, { status: 404, statusText: 'Not Found' });
+    listRequest().flush(pageOf([]));
+    fixture.detectChanges();
+
+    expect(textOf('.change-error')).toBe('هذا المستخدم لم يعد موجودًا. تم تحديث القائمة.');
   });
 });

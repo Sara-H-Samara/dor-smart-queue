@@ -8,11 +8,11 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
 import { environment } from '../../../../environments/environment';
-import { ACCESS_DENIED_MESSAGE, NO_CONNECTION_MESSAGE } from '../../../core/api-failure';
 import { DailyStatistics } from '../../../core/models/daily-statistics.model';
 import { AuthService } from '../../../core/services/auth.service';
+import { isolateText } from '../../../core/translations/isolate-text';
+import { switchTestTranslationsToArabic } from '../../../testing/test-translations';
 import { DailyStatisticsPage } from './daily-statistics-page';
-import { STATISTICS_LOAD_FAILED_MESSAGE } from './statistics-load-errors';
 
 const DAILY_STATISTICS_URL = `${environment.apiUrl}/api/admin/statistics/daily`;
 const SERVER_TODAY = '2026-11-29';
@@ -180,7 +180,9 @@ describe('DailyStatisticsPage', () => {
   it('shows the empty state with the date when the day has no tickets', () => {
     loadToday(emptyDay(SERVER_TODAY));
 
-    expect(textOf('.empty-state-title')).toBe('No tickets on Sunday 29 November 2026.');
+    expect(textOf('.empty-state-title')).toBe(
+      `No tickets on ${isolateText('Sunday 29 November 2026')}.`,
+    );
     expect(pageElement.querySelector('.statistic-tiles')).toBeNull();
   });
 
@@ -286,7 +288,7 @@ describe('DailyStatisticsPage', () => {
   it('shows an error with a try again button when loading fails', () => {
     failRequest(expectStatisticsRequest(), 500);
 
-    expect(textOf('[role="alert"]')).toBe(STATISTICS_LOAD_FAILED_MESSAGE);
+    expect(textOf('[role="alert"]')).toBe('Could not load the statistics.');
     expect(textOf('.retry-button')).toBe('Try again');
   });
 
@@ -307,18 +309,137 @@ describe('DailyStatisticsPage', () => {
     expectStatisticsRequest().error(new ProgressEvent('error'));
     fixture.detectChanges();
 
-    expect(textOf('[role="alert"]')).toBe(NO_CONNECTION_MESSAGE);
+    expect(textOf('[role="alert"]')).toBe(
+      'Could not reach the server. Check your connection and try again.',
+    );
   });
 
   it('shows a message when access is forbidden', () => {
     failRequest(expectStatisticsRequest(), 403);
 
-    expect(textOf('[role="alert"]')).toBe(ACCESS_DENIED_MESSAGE);
+    expect(textOf('[role="alert"]')).toBe(
+      'You do not have access to this page. Please sign in again.',
+    );
   });
 
   it('leaves an expired session to the session handler without an error message', () => {
     failRequest(expectStatisticsRequest(), 401);
 
     expect(pageElement.querySelector('[role="alert"]')).toBeNull();
+  });
+});
+
+describe('DailyStatisticsPage in Arabic', () => {
+  let fixture: ComponentFixture<DailyStatisticsPage>;
+  let pageElement: HTMLElement;
+  let httpTesting: HttpTestingController;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideRouter([]),
+        { provide: AuthService, useValue: { logout: vi.fn() } },
+      ],
+    });
+    switchTestTranslationsToArabic();
+    httpTesting = TestBed.inject(HttpTestingController);
+    fixture = TestBed.createComponent(DailyStatisticsPage);
+    pageElement = fixture.nativeElement as HTMLElement;
+    fixture.detectChanges();
+  });
+
+  afterEach(() => {
+    try {
+      httpTesting.verify();
+    } finally {
+      TestBed.resetTestingModule();
+    }
+  });
+
+  function answer(statistics: DailyStatistics): void {
+    httpTesting.expectOne((request) => request.url === DAILY_STATISTICS_URL).flush(statistics);
+    fixture.detectChanges();
+  }
+
+  function textOf(selector: string): string | undefined {
+    return pageElement.querySelector(selector)?.textContent?.trim();
+  }
+
+  it('shows the Arabic title, labels and loading notice', () => {
+    expect(textOf('h1')).toBe('الإحصائيات اليومية');
+    expect(textOf('label[for="statistics-date"]')).toBe('التاريخ');
+    expect(textOf('.today-button')).toBe('اليوم');
+    expect(textOf('.notice')).toBe('جارٍ تحميل الإحصائيات…');
+    expect(textOf('.back-link')).toContain('الإدارة');
+    answer(busyDay);
+  });
+
+  it('shows the Arabic tile names and the average wait with the Arabic minute unit', () => {
+    answer(busyDay);
+
+    expect(textOf('.served-tile dt')).toBe('تمت الخدمة');
+    expect(textOf('.no-show-tile dt')).toBe('لم يحضر');
+    expect(textOf('.cancelled-tile dt')).toBe('ملغاة');
+    expect(textOf('.average-wait-tile dt')).toBe('متوسط الانتظار');
+    expect(textOf('.average-wait-tile dd')).toBe('12 د');
+    expect(textOf('.served-tile dd')).toBe('42');
+  });
+
+  it.each([
+    [45, '45 ث'],
+    [3600, '1 س'],
+    [5400, '1 س 30 د'],
+  ])('shows %i seconds as the Arabic text %s', (averageWaitSeconds, expectedText) => {
+    answer({ ...busyDay, averageWaitSeconds });
+
+    expect(textOf('.average-wait-tile dd')).toBe(expectedText);
+  });
+
+  it('shows the Arabic no data label on the dash when the average wait is null', () => {
+    answer({ ...busyDay, averageWaitSeconds: null });
+
+    const noDataMark = pageElement.querySelector('.average-wait-tile dd [role="img"]');
+    expect(noDataMark?.textContent?.trim()).toBe('—');
+    expect(noDataMark?.getAttribute('aria-label')).toBe('لا توجد بيانات');
+  });
+
+  it('shows the Arabic empty state with the English date isolated', () => {
+    answer(emptyDay(SERVER_TODAY));
+
+    expect(textOf('.empty-state-title')).toBe(
+      `لا توجد تذاكر في ${isolateText('Sunday 29 November 2026')}.`,
+    );
+  });
+
+  it('shows the Arabic load failure with an Arabic Try again button', () => {
+    httpTesting
+      .expectOne((request) => request.url === DAILY_STATISTICS_URL)
+      .flush(null, { status: 500, statusText: 'Error' });
+    fixture.detectChanges();
+
+    expect(textOf('[role="alert"]')).toBe('تعذّر تحميل الإحصائيات.');
+    expect(textOf('.retry-button')).toBe('أعد المحاولة');
+  });
+
+  it('shows the English server text when the server rejects the date', () => {
+    httpTesting
+      .expectOne((request) => request.url === DAILY_STATISTICS_URL)
+      .flush({ message: 'The date is not valid.' }, { status: 400, statusText: 'Bad Request' });
+    fixture.detectChanges();
+
+    expect(textOf('[role="alert"]')).toBe('The date is not valid.');
+  });
+
+  it('shows the Arabic message when access is forbidden', () => {
+    httpTesting
+      .expectOne((request) => request.url === DAILY_STATISTICS_URL)
+      .flush(null, { status: 403, statusText: 'Forbidden' });
+    fixture.detectChanges();
+
+    expect(textOf('[role="alert"]')).toBe(
+      'ليس لديك صلاحية الوصول إلى هذه الصفحة. سجّل الدخول من جديد.',
+    );
   });
 });

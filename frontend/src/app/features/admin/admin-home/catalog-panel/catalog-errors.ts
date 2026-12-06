@@ -1,33 +1,36 @@
 import { HttpErrorResponse } from '@angular/common/http';
 
-export const noActiveServiceMessage =
-  'Add or activate a service first. Every counter belongs to one service.';
+import { FailureMessage, failureMessageForKey } from '../../../../core/failure-message';
+
+export const NO_ACTIVE_SERVICE_FAILURE = failureMessageForKey(
+  'admin.catalog.errors.noActiveService',
+);
 
 export function httpStatusOf(err: unknown): number {
   return err instanceof HttpErrorResponse ? err.status : 0;
 }
 
-export function counterErrorMessageForStatus(err: unknown): string {
+export function counterFailureMessageOf(err: unknown): FailureMessage {
   switch (httpStatusOf(err)) {
     case 404:
-      return 'This counter or its service was not found. It may have been removed; the list is refreshed.';
+      return failureMessageForKey('admin.catalog.errors.counterNotFound');
     case 400:
-      return 'Choose an active service and a name of 1 to 100 characters.';
+      return failureMessageForKey('admin.catalog.errors.counterInvalid');
     default:
-      return errorMessageForStatus(err);
+      return catalogFailureMessageOf(err);
   }
 }
 
-export function errorMessageForStatus(err: unknown): string {
+export function catalogFailureMessageOf(err: unknown): FailureMessage {
   switch (httpStatusOf(err)) {
     case 409:
-      return 'This name already exists. Please choose a different name.';
+      return failureMessageForKey('admin.catalog.errors.duplicateName');
     case 404:
-      return 'This item was not found. It may have been removed; the list is refreshed.';
+      return failureMessageForKey('admin.catalog.errors.notFound');
     case 400:
-      return 'The name is not valid. Please enter a name of 1 to 100 characters.';
+      return failureMessageForKey('admin.catalog.errors.invalidName');
     default:
-      return 'Something went wrong. Please try again.';
+      return failureMessageForKey('common.errors.generic');
   }
 }
 

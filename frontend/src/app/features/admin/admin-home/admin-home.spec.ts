@@ -8,6 +8,7 @@ import { LiveUpdateService } from '../../../core/live-updates/live-update.servic
 import { AuthService } from '../../../core/services/auth.service';
 import { installDialogSupport } from '../../../testing/dialog-support';
 import { FakeLiveUpdateService } from '../../../testing/fake-live-update-service';
+import { switchTestTranslationsToArabic } from '../../../testing/test-translations';
 import { AdminHome } from './admin-home';
 
 const servicesUrl = `${environment.apiUrl}/api/admin/services`;
@@ -83,5 +84,46 @@ describe('AdminHome', () => {
   it('sends no request when no refresh is requested', () => {
     httpTesting.expectNone(servicesUrl);
     httpTesting.expectNone(countersUrl);
+  });
+});
+
+describe('AdminHome in Arabic', () => {
+  let pageElement: HTMLElement;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: LiveUpdateService, useValue: new FakeLiveUpdateService() },
+        { provide: AuthService, useValue: {} },
+        provideRouter([]),
+      ],
+    });
+    switchTestTranslationsToArabic();
+    const fixture = TestBed.createComponent(AdminHome);
+    fixture.detectChanges();
+    pageElement = fixture.nativeElement as HTMLElement;
+  });
+
+  it('shows the Arabic title and links', () => {
+    expect(pageElement.querySelector('h1')?.textContent?.trim()).toBe('الإدارة');
+    expect(pageElement.querySelector('a.users-link')?.textContent?.trim()).toBe(
+      'إدارة المستخدمين →',
+    );
+    expect(pageElement.querySelector('a.statistics-link')?.textContent?.trim()).toBe(
+      'الإحصائيات اليومية →',
+    );
+  });
+
+  it('shows the Arabic section group label and section names', () => {
+    const sectionLabels = Array.from(pageElement.querySelectorAll('.segmented-control-label')).map(
+      (label) => label.textContent?.trim(),
+    );
+
+    expect(pageElement.querySelector('[role="radiogroup"]')?.getAttribute('aria-label')).toBe(
+      'القسم',
+    );
+    expect(sectionLabels).toEqual(['الخدمات', 'الشبابيك']);
   });
 });

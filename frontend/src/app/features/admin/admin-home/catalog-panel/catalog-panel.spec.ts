@@ -4,9 +4,10 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { environment } from '../../../../../environments/environment';
 import { CatalogItem } from '../../../../core/models/catalog.model';
+import { isolateText } from '../../../../core/translations/isolate-text';
 import { installDialogSupport } from '../../../../testing/dialog-support';
 import { FakeLiveUpdateWatch } from '../../../../testing/fake-live-update-watch';
-import { noActiveServiceMessage } from './catalog-errors';
+import { switchTestTranslationsToArabic } from '../../../../testing/test-translations';
 import { CatalogPanel } from './catalog-panel';
 
 const countersUrl = `${environment.apiUrl}/api/admin/counters`;
@@ -48,12 +49,6 @@ describe('CatalogPanel with counters', () => {
     fixture.componentRef.setInput('catalogResource', 'counters');
     fixture.componentRef.setInput('firstLoadRequest', liveUpdateWatch.firstLoadRequest);
     fixture.componentRef.setInput('refreshRequests', liveUpdateWatch.refreshRequests);
-    fixture.componentRef.setInput('heading', 'Counters');
-    fixture.componentRef.setInput('itemLabel', 'Counter');
-    fixture.componentRef.setInput(
-      'emptyText',
-      'Add a counter so staff can start serving students.',
-    );
     panelElement = fixture.nativeElement as HTMLElement;
     fixture.detectChanges();
     liveUpdateWatch.requestFirstLoad();
@@ -97,7 +92,7 @@ describe('CatalogPanel with counters', () => {
 
   it('labels the pencil button with Edit and the counter name', () => {
     expect(panelElement.querySelector('.row-icon-button')?.getAttribute('aria-label')).toBe(
-      'Edit Counter 1',
+      `Edit ${isolateText('Counter 1')}`,
     );
   });
 
@@ -105,7 +100,9 @@ describe('CatalogPanel with counters', () => {
     clickAddCounter();
     flushNextServicesRequest([inactiveRegistration]);
 
-    expect(panelElement.querySelector('.alert')?.textContent?.trim()).toBe(noActiveServiceMessage);
+    expect(panelElement.querySelector('.alert')?.textContent?.trim()).toBe(
+      'Add or activate a service first. Every counter belongs to one service.',
+    );
     expect(showModalSpy).not.toHaveBeenCalled();
   });
 
@@ -142,11 +139,13 @@ describe('CatalogPanel with counters', () => {
 
     expect(dialogOptionTexts()).toEqual([
       'Choose a service',
-      'Registration (inactive)',
+      `${isolateText('Registration')} (inactive)`,
       'Documents',
     ]);
     const select = panelElement.querySelector<HTMLSelectElement>('dialog select');
-    expect(select?.selectedOptions[0]?.textContent?.trim()).toBe('Registration (inactive)');
+    expect(select?.selectedOptions[0]?.textContent?.trim()).toBe(
+      `${isolateText('Registration')} (inactive)`,
+    );
   });
 
   it('leaves out other inactive services when editing a counter', () => {
@@ -236,12 +235,6 @@ describe('CatalogPanel with services', () => {
     fixture.componentRef.setInput('catalogResource', 'services');
     fixture.componentRef.setInput('firstLoadRequest', liveUpdateWatch.firstLoadRequest);
     fixture.componentRef.setInput('refreshRequests', liveUpdateWatch.refreshRequests);
-    fixture.componentRef.setInput('heading', 'Services');
-    fixture.componentRef.setInput('itemLabel', 'Service');
-    fixture.componentRef.setInput(
-      'emptyText',
-      'Add a service so students can start taking tickets.',
-    );
     panelElement = fixture.nativeElement as HTMLElement;
     fixture.detectChanges();
     liveUpdateWatch.requestFirstLoad();
@@ -253,7 +246,7 @@ describe('CatalogPanel with services', () => {
 
   it('labels the pencil button with Rename and the service name', () => {
     expect(panelElement.querySelector('.row-icon-button')?.getAttribute('aria-label')).toBe(
-      'Rename Registration',
+      `Rename ${isolateText('Registration')}`,
     );
   });
 
@@ -284,12 +277,6 @@ describe('CatalogPanel live refresh', () => {
     fixture.componentRef.setInput('catalogResource', 'services');
     fixture.componentRef.setInput('firstLoadRequest', refreshWatch.firstLoadRequest);
     fixture.componentRef.setInput('refreshRequests', refreshWatch.refreshRequests);
-    fixture.componentRef.setInput('heading', 'Services');
-    fixture.componentRef.setInput('itemLabel', 'Service');
-    fixture.componentRef.setInput(
-      'emptyText',
-      'Add a service so students can start taking tickets.',
-    );
     panelElement = fixture.nativeElement as HTMLElement;
     fixture.detectChanges();
     refreshWatch.requestFirstLoad();
@@ -538,12 +525,6 @@ describe('CatalogPanel first load', () => {
     fixture.componentRef.setInput('catalogResource', 'services');
     fixture.componentRef.setInput('firstLoadRequest', liveUpdateWatch.firstLoadRequest);
     fixture.componentRef.setInput('refreshRequests', liveUpdateWatch.refreshRequests);
-    fixture.componentRef.setInput('heading', 'Services');
-    fixture.componentRef.setInput('itemLabel', 'Service');
-    fixture.componentRef.setInput(
-      'emptyText',
-      'Add a service so students can start taking tickets.',
-    );
     fixture.detectChanges();
   });
 
@@ -564,5 +545,139 @@ describe('CatalogPanel first load', () => {
         .querySelector('.list-group-footer')
         ?.textContent?.trim(),
     ).toBe('1 service');
+  });
+});
+
+describe('CatalogPanel in Arabic', () => {
+  let fixture: ComponentFixture<CatalogPanel>;
+  let panelElement: HTMLElement;
+  let httpTesting: HttpTestingController;
+  let liveUpdateWatch: FakeLiveUpdateWatch;
+
+  beforeAll(() => installDialogSupport());
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    });
+    switchTestTranslationsToArabic();
+    httpTesting = TestBed.inject(HttpTestingController);
+    liveUpdateWatch = new FakeLiveUpdateWatch();
+    fixture = TestBed.createComponent(CatalogPanel);
+    fixture.componentRef.setInput('catalogResource', 'services');
+    fixture.componentRef.setInput('firstLoadRequest', liveUpdateWatch.firstLoadRequest);
+    fixture.componentRef.setInput('refreshRequests', liveUpdateWatch.refreshRequests);
+    panelElement = fixture.nativeElement as HTMLElement;
+    fixture.detectChanges();
+    liveUpdateWatch.requestFirstLoad();
+  });
+
+  afterEach(() => httpTesting.verify());
+
+  function loadList(items: CatalogItem[]): void {
+    httpTesting.expectOne(servicesUrl).flush(items);
+    fixture.detectChanges();
+  }
+
+  function submitNewService(): void {
+    panelElement.querySelector<HTMLButtonElement>('.list-add-row')?.click();
+    fixture.detectChanges();
+    const nameInput = panelElement.querySelector<HTMLInputElement>('#services-name')!;
+    const codeInput = panelElement.querySelector<HTMLInputElement>('#services-code')!;
+    nameInput.value = 'Registration';
+    nameInput.dispatchEvent(new Event('input'));
+    codeInput.value = 'R';
+    codeInput.dispatchEvent(new Event('input'));
+    submitFormOf(fixture);
+  }
+
+  it('shows the Arabic heading, item count, row texts and add button', () => {
+    loadList([activeRegistration, { ...activeDocuments, active: false }]);
+
+    expect(panelElement.querySelector('h2')?.textContent?.trim()).toBe('الخدمات');
+    expect(panelElement.querySelector('.list-group-footer')?.textContent?.trim()).toBe('خدمتان');
+    expect(panelElement.querySelector('.list-add-row')?.textContent?.trim()).toBe('إضافة خدمة');
+    const stateTexts = Array.from(panelElement.querySelectorAll('.toggle-state')).map((state) =>
+      state.textContent?.trim(),
+    );
+    expect(stateTexts).toEqual(['مفعّل', 'معطّل']);
+    expect(panelElement.querySelector('.list-row-detail')?.textContent?.trim()).toBe(
+      `الرمز ${isolateText('R')}`,
+    );
+    expect(panelElement.querySelector('.row-icon-button')?.getAttribute('aria-label')).toBe(
+      `إعادة تسمية ${isolateText('Registration')}`,
+    );
+  });
+
+  it('shows the Arabic empty state when there are no services', () => {
+    loadList([]);
+
+    expect(panelElement.querySelector('.empty-state-title')?.textContent?.trim()).toBe(
+      'لا توجد خدمات بعد',
+    );
+    expect(panelElement.querySelector('.empty-state-text')?.textContent?.trim()).toBe(
+      'أضف خدمة ليتمكن الطلاب من أخذ التذاكر.',
+    );
+  });
+
+  it('shows the Arabic dialog title and submit button when adding a service', () => {
+    loadList([activeRegistration]);
+
+    panelElement.querySelector<HTMLButtonElement>('.list-add-row')?.click();
+    fixture.detectChanges();
+
+    expect(panelElement.querySelector('dialog h3')?.textContent?.trim()).toBe('إضافة خدمة');
+    expect(panelElement.querySelector('dialog button[type="submit"]')?.textContent?.trim()).toBe(
+      'إضافة',
+    );
+  });
+
+  it('shows the Arabic duplicate name message when the server answers with a conflict', () => {
+    loadList([activeRegistration]);
+
+    submitNewService();
+    httpTesting
+      .expectOne({ url: servicesUrl, method: 'POST' })
+      .flush(
+        { message: 'A service with this name already exists.' },
+        { status: 409, statusText: 'Conflict' },
+      );
+    fixture.detectChanges();
+
+    expect(panelElement.querySelector('dialog .alert')?.textContent?.trim()).toBe(
+      'هذا الاسم موجود بالفعل. اختر اسمًا آخر.',
+    );
+  });
+
+  it('shows the English server text under the code field when the code is already used', () => {
+    loadList([activeRegistration]);
+
+    submitNewService();
+    httpTesting
+      .expectOne({ url: servicesUrl, method: 'POST' })
+      .flush(
+        { message: 'This code is already used by another service.' },
+        { status: 409, statusText: 'Conflict' },
+      );
+    fixture.detectChanges();
+
+    expect(panelElement.querySelector('dialog .field-error')?.textContent?.trim()).toBe(
+      'This code is already used by another service.',
+    );
+  });
+
+  it('shows the Arabic not found message and loads the list again when the server answers 404', () => {
+    loadList([activeRegistration]);
+
+    submitNewService();
+    httpTesting
+      .expectOne({ url: servicesUrl, method: 'POST' })
+      .flush({}, { status: 404, statusText: 'Not Found' });
+    httpTesting.expectOne({ url: servicesUrl, method: 'GET' }).flush([activeRegistration]);
+    fixture.detectChanges();
+
+    expect(panelElement.querySelector('dialog .alert')?.textContent?.trim()).toBe(
+      'لم يتم العثور على هذا العنصر. ربما حُذف، وتم تحديث القائمة.',
+    );
   });
 });

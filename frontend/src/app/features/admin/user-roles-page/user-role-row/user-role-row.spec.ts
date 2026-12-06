@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { UserRole, UserRow } from '../../../../core/models/user-role.model';
+import { isolateText } from '../../../../core/translations/isolate-text';
 import { UserRoleRow } from './user-role-row';
 
 const student: UserRow = {
@@ -56,7 +57,9 @@ describe('UserRoleRow', () => {
   it('labels the role control with the name of the user', () => {
     fixture.detectChanges();
 
-    expect(roleSelect()?.getAttribute('aria-label')).toBe('Change role for Ann Lee');
+    expect(roleSelect()?.getAttribute('aria-label')).toBe(
+      `Change role for ${isolateText('Ann Lee')}`,
+    );
     expect(roleSelect()?.value).toBe('STUDENT');
   });
 

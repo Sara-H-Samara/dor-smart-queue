@@ -147,6 +147,143 @@
       "counterGone": "Your counter is no longer available. Choose another one."
     }
   },
+  "admin": {
+    "home": {
+      "title": "Admin",
+      "lede": "Manage the services your office offers and the counters that serve them.",
+      "usersLink": "Manage users",
+      "statisticsLink": "Daily statistics",
+      "sectionLabel": "Section",
+      "sections": {
+        "services": "Services",
+        "counters": "Counters"
+      }
+    },
+    "catalog": {
+      "services": {
+        "heading": "Services",
+        "empty": {
+          "title": "No services yet",
+          "text": "Add a service so students can start taking tickets."
+        },
+        "add": "Add service",
+        "dialog": {
+          "addTitle": "Add service",
+          "editTitle": "Rename service"
+        },
+        "editLabel": "Rename {name}",
+        "itemCount": "{count, plural, one {{count} service} other {{count} services}}"
+      },
+      "counters": {
+        "heading": "Counters",
+        "empty": {
+          "title": "No counters yet",
+          "text": "Add a counter so staff can start serving students."
+        },
+        "add": "Add counter",
+        "dialog": {
+          "addTitle": "Add counter",
+          "editTitle": "Edit counter"
+        },
+        "editLabel": "Edit {name}",
+        "itemCount": "{count, plural, one {{count} counter} other {{count} counters}}"
+      },
+      "row": {
+        "active": "Active",
+        "inactive": "Inactive",
+        "code": "Code {code}"
+      },
+      "form": {
+        "name": "Name",
+        "code": "Code",
+        "service": "Service",
+        "chooseService": "Choose a service",
+        "inactiveService": "{name} (inactive)",
+        "nameRequired": "Name is required.",
+        "codeInvalid": "Enter 1 or 2 English letters.",
+        "serviceRequired": "Choose a service.",
+        "save": "Save",
+        "add": "Add"
+      },
+      "errors": {
+        "noActiveService": "Add or activate a service first. Every counter belongs to one service.",
+        "duplicateName": "This name already exists. Please choose a different name.",
+        "notFound": "This item was not found. It may have been removed; the list is refreshed.",
+        "invalidName": "The name is not valid. Please enter a name of 1 to 100 characters.",
+        "counterNotFound": "This counter or its service was not found. It may have been removed; the list is refreshed.",
+        "counterInvalid": "Choose an active service and a name of 1 to 100 characters."
+      }
+    },
+    "roles": {
+      "student": "Student",
+      "staff": "Staff",
+      "admin": "Admin"
+    },
+    "users": {
+      "title": "Users",
+      "lede": "See every account and change its role.",
+      "searchLabel": "Search by name or email",
+      "loading": "Loading users…",
+      "noMatch": "No users match \"{search}\"",
+      "clearSearch": "Clear search",
+      "noUsers": "No users yet",
+      "columns": {
+        "user": "User",
+        "role": "Role",
+        "changeRole": "Change role"
+      },
+      "previous": "Previous",
+      "next": "Next",
+      "pageNumber": "Page {page} of {total}",
+      "userCount": "{count, plural, one {{count} user} other {{count} users}}",
+      "you": "You",
+      "cannotChangeOwnRole": "You cannot change your own role.",
+      "changeRoleFor": "Change role for {name}",
+      "roleChanged": "{name} is now {role}. {name} must sign in again.",
+      "errors": {
+        "invalidRole": "This role is not valid. Choose Student, Staff or Admin.",
+        "notFound": "This user no longer exists. The list is refreshed.",
+        "conflictFallback": "This role cannot be changed right now.",
+        "listFailed": "Could not load the users."
+      }
+    },
+    "roleChange": {
+      "makeAdmin": {
+        "heading": "Make {name} an admin?",
+        "explanation": "Admins can change services, counters and the roles of all users, including other admins.",
+        "signInNote": "{name} must sign in again to get admin rights.",
+        "confirm": "Make admin"
+      },
+      "removeAdmin": {
+        "heading": "Remove admin rights from {name}?",
+        "explanation": "{name} will be {role} and can no longer use the admin pages.",
+        "signInNote": "{name} must sign in again.",
+        "confirm": "Remove admin rights"
+      }
+    },
+    "statistics": {
+      "title": "Daily statistics",
+      "lede": "How the queue went on one day.",
+      "dateLabel": "Date",
+      "today": "Today",
+      "updating": "Updating…",
+      "loading": "Loading statistics…",
+      "noTickets": "No tickets on {date}.",
+      "cancelled": "Cancelled",
+      "averageWait": "Average wait",
+      "noData": "No data",
+      "duration": {
+        "seconds": "{value} s",
+        "minutes": "{value} min",
+        "hours": "{value} h",
+        "hoursAndMinutes": "{hours} h {minutes} min"
+      },
+      "errors": {
+        "invalidDate": "This date cannot be shown. Choose another date.",
+        "loadFailed": "Could not load the statistics."
+      }
+    }
+  },
   "header": {
     "signOut": "Sign out",
     "theme": {

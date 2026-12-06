@@ -1,35 +1,36 @@
-import { ACCESS_DENIED_MESSAGE, NO_CONNECTION_MESSAGE } from '../../../core/api-failure';
 import {
   httpErrorResponseWithMessage,
   httpErrorResponseWithStatus,
 } from '../../../testing/http-failure';
-import {
-  INVALID_DATE_FALLBACK_MESSAGE,
-  STATISTICS_LOAD_FAILED_MESSAGE,
-  statisticsLoadErrorMessage,
-} from './statistics-load-errors';
+import { statisticsLoadFailureMessageOf } from './statistics-load-errors';
 
-describe('statisticsLoadErrorMessage', () => {
-  it('returns the server message when the date is not valid', () => {
+describe('statisticsLoadFailureMessageOf', () => {
+  it('returns the invalid date key with the server text when the date is not valid', () => {
     const badDate = httpErrorResponseWithMessage(400, 'The date cannot be in the future.');
 
-    expect(statisticsLoadErrorMessage(badDate)).toBe('The date cannot be in the future.');
+    expect(statisticsLoadFailureMessageOf(badDate)).toEqual({
+      key: 'admin.statistics.errors.invalidDate',
+      serverText: 'The date cannot be in the future.',
+    });
   });
 
-  it('returns the fallback message for a bad request without a message', () => {
-    expect(statisticsLoadErrorMessage(httpErrorResponseWithStatus(400))).toBe(
-      INVALID_DATE_FALLBACK_MESSAGE,
+  it('returns the invalid date key without a server text for a bad request without a message', () => {
+    expect(statisticsLoadFailureMessageOf(httpErrorResponseWithStatus(400))).toEqual({
+      key: 'admin.statistics.errors.invalidDate',
+      serverText: null,
+    });
+  });
+
+  it('returns the access denied key when access is forbidden', () => {
+    expect(statisticsLoadFailureMessageOf(httpErrorResponseWithStatus(403)).key).toBe(
+      'common.errors.accessDenied',
     );
   });
 
-  it('returns the access message when access is forbidden', () => {
-    expect(statisticsLoadErrorMessage(httpErrorResponseWithStatus(403))).toBe(
-      ACCESS_DENIED_MESSAGE,
+  it('returns the no connection key when the server cannot be reached', () => {
+    expect(statisticsLoadFailureMessageOf(httpErrorResponseWithStatus(0)).key).toBe(
+      'common.errors.noConnection',
     );
-  });
-
-  it('returns the connection message when the server cannot be reached', () => {
-    expect(statisticsLoadErrorMessage(httpErrorResponseWithStatus(0))).toBe(NO_CONNECTION_MESSAGE);
   });
 
   it('does not use the server message for a status other than bad request', () => {
@@ -38,10 +39,15 @@ describe('statisticsLoadErrorMessage', () => {
       'Something went wrong. Please try again.',
     );
 
-    expect(statisticsLoadErrorMessage(serverError)).toBe(STATISTICS_LOAD_FAILED_MESSAGE);
+    expect(statisticsLoadFailureMessageOf(serverError)).toEqual({
+      key: 'admin.statistics.errors.loadFailed',
+      serverText: null,
+    });
   });
 
-  it('returns the load failure message for an error that is not an HTTP error', () => {
-    expect(statisticsLoadErrorMessage(new Error('boom'))).toBe(STATISTICS_LOAD_FAILED_MESSAGE);
+  it('returns the load failed key for an error that is not an HTTP error', () => {
+    expect(statisticsLoadFailureMessageOf(new Error('boom')).key).toBe(
+      'admin.statistics.errors.loadFailed',
+    );
   });
 });

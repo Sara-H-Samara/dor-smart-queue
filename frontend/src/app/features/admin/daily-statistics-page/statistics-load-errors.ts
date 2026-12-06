@@ -1,26 +1,25 @@
 import { HttpErrorResponse } from '@angular/common/http';
 
 import {
-  ACCESS_DENIED_MESSAGE,
-  NO_CONNECTION_MESSAGE,
-  serverMessageOf,
-} from '../../../core/api-failure';
+  FailureMessage,
+  failureMessageForKey,
+  failureMessageOf,
+} from '../../../core/failure-message';
 
-export const INVALID_DATE_FALLBACK_MESSAGE = 'This date cannot be shown. Choose another date.';
-export const STATISTICS_LOAD_FAILED_MESSAGE = 'Could not load the statistics.';
+const LOAD_FAILED_KEY = 'admin.statistics.errors.loadFailed';
 
-export function statisticsLoadErrorMessage(error: unknown): string {
+export function statisticsLoadFailureMessageOf(error: unknown): FailureMessage {
   if (!(error instanceof HttpErrorResponse)) {
-    return STATISTICS_LOAD_FAILED_MESSAGE;
+    return failureMessageForKey(LOAD_FAILED_KEY);
   }
   switch (error.status) {
     case 0:
-      return NO_CONNECTION_MESSAGE;
+      return failureMessageForKey('common.errors.noConnection');
     case 400:
-      return serverMessageOf(error, INVALID_DATE_FALLBACK_MESSAGE);
+      return failureMessageOf(error, 'admin.statistics.errors.invalidDate');
     case 403:
-      return ACCESS_DENIED_MESSAGE;
+      return failureMessageForKey('common.errors.accessDenied');
     default:
-      return STATISTICS_LOAD_FAILED_MESSAGE;
+      return failureMessageForKey(LOAD_FAILED_KEY);
   }
 }

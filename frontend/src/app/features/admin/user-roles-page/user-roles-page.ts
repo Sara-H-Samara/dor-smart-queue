@@ -12,6 +12,7 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
+import { TranslocoPipe } from '@jsverse/transloco';
 import {
   EMPTY,
   Subject,
@@ -25,17 +26,19 @@ import {
 } from 'rxjs';
 
 import { NOT_FOUND_STATUS, UNAUTHORIZED_STATUS, isHttpStatus } from '../../../core/api-failure';
+import { FailureMessage } from '../../../core/failure-message';
 import { UserPage, UserRole, UserRow } from '../../../core/models/user-role.model';
 import { AuthService } from '../../../core/services/auth.service';
 import { UserRoleService } from '../../../core/services/user-role.service';
+import { isolateText } from '../../../core/translations/isolate-text';
 import { PageHeader } from '../../../shared/page-header/page-header';
 import {
   PendingRoleChange,
   RoleChangeConfirmation,
 } from './role-change-confirmation/role-change-confirmation';
 import { isFocusLost } from './lost-focus';
-import { roleChangeErrorMessage, userListErrorMessage } from './role-change-errors';
-import { ROLE_LABELS, needsConfirmation } from './role-labels';
+import { roleChangeFailureMessageOf, userListFailureMessageOf } from './role-change-errors';
+import { ROLE_LABEL_KEYS, needsConfirmation } from './role-labels';
 import { UserRoleRow } from './user-role-row/user-role-row';
 
 const PAGE_SIZE = 20;
@@ -51,9 +54,21 @@ interface RoleChangeTarget {
   newRole: UserRole;
 }
 
+interface RoleChangedNotice {
+  isolatedName: string;
+  roleKey: string;
+}
+
 @Component({
   selector: 'app-user-roles-page',
-  imports: [PageHeader, ReactiveFormsModule, RoleChangeConfirmation, RouterLink, UserRoleRow],
+  imports: [
+    PageHeader,
+    ReactiveFormsModule,
+    RoleChangeConfirmation,
+    RouterLink,
+    TranslocoPipe,
+    UserRoleRow,
+  ],
   templateUrl: './user-roles-page.html',
   styleUrl: './user-roles-page.scss',
 })
@@ -77,9 +92,9 @@ export class UserRolesPage {
   protected readonly loadedSearch = signal('');
   protected readonly hasLoaded = signal(false);
   protected readonly isLoading = signal(false);
-  protected readonly loadErrorMessage = signal<string | null>(null);
-  protected readonly changeErrorMessage = signal<string | null>(null);
-  protected readonly successMessage = signal<string | null>(null);
+  protected readonly loadErrorMessage = signal<FailureMessage | null>(null);
+  protected readonly changeErrorMessage = signal<FailureMessage | null>(null);
+  protected readonly roleChangedNotice = signal<RoleChangedNotice | null>(null);
   protected readonly savingUserId = signal<number | null>(null);
 
   protected readonly pendingRoleChange = computed<PendingRoleChange | null>(() => {
@@ -95,9 +110,7 @@ export class UserRolesPage {
 
   protected readonly isFirstPage = computed(() => this.currentPage() === 0);
   protected readonly isLastPage = computed(() => this.currentPage() + 1 >= this.totalPages());
-  protected readonly userCountText = computed(() =>
-    this.totalUsers() === 1 ? '1 user' : `${this.totalUsers()} users`,
-  );
+  protected readonly isolatedLoadedSearch = computed(() => isolateText(this.loadedSearch()));
 
   constructor() {
     this.loadUsersOnRequest();
@@ -213,7 +226,7 @@ export class UserRolesPage {
   private showLoadError(error: unknown): void {
     this.isLoading.set(false);
     if (!isHttpStatus(error, UNAUTHORIZED_STATUS)) {
-      this.loadErrorMessage.set(userListErrorMessage(error));
+      this.loadErrorMessage.set(userListFailureMessageOf(error));
     }
   }
 
@@ -226,10 +239,10 @@ export class UserRolesPage {
         next: (updatedUser) => {
           this.savingUserId.set(null);
           this.replaceRow(updatedUser);
-          const roleLabel = ROLE_LABELS[updatedUser.role];
-          this.successMessage.set(
-            `${updatedUser.fullName} is now ${roleLabel}. ${updatedUser.fullName} must sign in again.`,
-          );
+          this.roleChangedNotice.set({
+            isolatedName: isolateText(updatedUser.fullName),
+            roleKey: ROLE_LABEL_KEYS[updatedUser.role],
+          });
         },
         error: (error: unknown) => {
           this.savingUserId.set(null);
@@ -242,7 +255,7 @@ export class UserRolesPage {
     if (isHttpStatus(error, UNAUTHORIZED_STATUS)) {
       return;
     }
-    this.changeErrorMessage.set(roleChangeErrorMessage(error));
+    this.changeErrorMessage.set(roleChangeFailureMessageOf(error));
     if (isHttpStatus(error, NOT_FOUND_STATUS)) {
       this.requestLoad(this.currentPage());
     }
@@ -272,6 +285,6 @@ export class UserRolesPage {
   private clearMessages(): void {
     this.loadErrorMessage.set(null);
     this.changeErrorMessage.set(null);
-    this.successMessage.set(null);
+    this.roleChangedNotice.set(null);
   }
 }

@@ -7,12 +7,27 @@
   (close)="onConfirmationClosed()"
   (click)="onConfirmationClicked($event)"
 >
-  <h3 id="role-change-heading">{{ heading() }}</h3>
-  <p id="role-change-explanation">{{ explanation() }}</p>
-  <p>{{ signInNote() }}</p>
+  <h3 id="role-change-heading">
+    @if (pendingChange()) {
+      {{ keyPrefix() + '.heading' | transloco: { name: isolatedName() } }}
+    }
+  </h3>
+  <p id="role-change-explanation">
+    @if (pendingChange()) {
+      {{
+        keyPrefix() + '.explanation'
+          | transloco: { name: isolatedName(), role: newRoleKey() | transloco }
+      }}
+    }
+  </p>
+  <p>
+    @if (pendingChange()) {
+      {{ keyPrefix() + '.signInNote' | transloco: { name: isolatedName() } }}
+    }
+  </p>
   <div class="confirmation-actions">
     <button #cancelButton class="btn btn-quiet btn-sm" type="button" (click)="cancel()">
-      Cancel
+      {{ 'common.actions.cancel' | transloco }}
     </button>
     <button
       class="btn btn-sm confirm-button"
@@ -21,7 +36,7 @@
       type="button"
       (click)="confirm()"
     >
-      {{ confirmLabel() }}
+      {{ keyPrefix() + '.confirm' | transloco }}
     </button>
   </div>
 </dialog>

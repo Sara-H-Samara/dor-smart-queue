@@ -1,36 +1,34 @@
 import { HttpErrorResponse } from '@angular/common/http';
 
+import { isHttpStatus } from '../../../core/api-failure';
 import {
-  ACCESS_DENIED_MESSAGE,
-  NO_CONNECTION_MESSAGE,
-  isHttpStatus,
-  serverMessageOf,
-} from '../../../core/api-failure';
+  FailureMessage,
+  failureMessageForKey,
+  failureMessageOf,
+} from '../../../core/failure-message';
 
-export const CONFLICT_FALLBACK_MESSAGE = 'This role cannot be changed right now.';
-export const GENERIC_ROLE_CHANGE_MESSAGE = 'Something went wrong. Please try again.';
-export const USER_LIST_FAILED_MESSAGE = 'Could not load the users.';
-
-export function userListErrorMessage(error: unknown): string {
-  return isHttpStatus(error, 0) ? NO_CONNECTION_MESSAGE : USER_LIST_FAILED_MESSAGE;
+export function userListFailureMessageOf(error: unknown): FailureMessage {
+  return failureMessageForKey(
+    isHttpStatus(error, 0) ? 'common.errors.noConnection' : 'admin.users.errors.listFailed',
+  );
 }
 
-export function roleChangeErrorMessage(error: unknown): string {
+export function roleChangeFailureMessageOf(error: unknown): FailureMessage {
   if (!(error instanceof HttpErrorResponse)) {
-    return GENERIC_ROLE_CHANGE_MESSAGE;
+    return failureMessageForKey('common.errors.generic');
   }
   switch (error.status) {
     case 0:
-      return NO_CONNECTION_MESSAGE;
+      return failureMessageForKey('common.errors.noConnection');
     case 400:
-      return 'This role is not valid. Choose Student, Staff or Admin.';
+      return failureMessageForKey('admin.users.errors.invalidRole');
     case 403:
-      return ACCESS_DENIED_MESSAGE;
+      return failureMessageForKey('common.errors.accessDenied');
     case 404:
-      return 'This user no longer exists. The list is refreshed.';
+      return failureMessageForKey('admin.users.errors.notFound');
     case 409:
-      return serverMessageOf(error, CONFLICT_FALLBACK_MESSAGE);
+      return failureMessageOf(error, 'admin.users.errors.conflictFallback');
     default:
-      return GENERIC_ROLE_CHANGE_MESSAGE;
+      return failureMessageForKey('common.errors.generic');
   }
 }

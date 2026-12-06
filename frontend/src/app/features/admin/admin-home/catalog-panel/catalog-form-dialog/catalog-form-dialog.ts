@@ -1,7 +1,10 @@
 import { Component, ElementRef, input, output, signal, viewChild } from '@angular/core';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
+import { TranslocoPipe } from '@jsverse/transloco';
 
+import { FailureMessage } from '../../../../../core/failure-message';
 import { CatalogItem } from '../../../../../core/models/catalog.model';
+import { IsolateTextPipe } from '../../../../../core/translations/isolate-text.pipe';
 
 export interface CatalogFormValue {
   name: string;
@@ -11,7 +14,7 @@ export interface CatalogFormValue {
 
 @Component({
   selector: 'app-catalog-form-dialog',
-  imports: [ReactiveFormsModule],
+  imports: [IsolateTextPipe, ReactiveFormsModule, TranslocoPipe],
   templateUrl: './catalog-form-dialog.html',
   styleUrl: './catalog-form-dialog.scss',
 })
@@ -24,7 +27,7 @@ export class CatalogFormDialog {
   readonly showServiceField = input(false);
   readonly serviceOptions = input<CatalogItem[]>([]);
   readonly isSaving = input(false);
-  readonly errorMessage = input<string | null>(null);
+  readonly errorMessage = input<FailureMessage | null>(null);
   readonly codeConflictMessage = input<string | null>(null);
 
   readonly submitted = output<CatalogFormValue>();

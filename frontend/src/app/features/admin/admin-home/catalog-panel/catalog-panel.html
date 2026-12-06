@@ -1,16 +1,16 @@
 <section class="panel" [attr.aria-labelledby]="catalogResource() + '-heading'">
-  <h2 [id]="catalogResource() + '-heading'">{{ heading() }}</h2>
+  <h2 [id]="catalogResource() + '-heading'">{{ keyPrefix() + '.heading' | transloco }}</h2>
 
-  @if (dialogOpen() ? null : error(); as message) {
-    <p class="alert" role="alert">{{ message }}</p>
+  @if (dialogOpen() ? null : error(); as failure) {
+    <p class="alert" role="alert">{{ failure.serverText ?? (failure.key | transloco) }}</p>
   }
 
   @if (isLoadingList() && items().length === 0) {
-    <p class="notice" role="status">Loading…</p>
+    <p class="notice" role="status">{{ 'common.loading' | transloco }}</p>
   } @else if (items().length === 0) {
     <div class="empty-state">
-      <p class="empty-state-title">No {{ heading().toLowerCase() }} yet</p>
-      <p class="empty-state-text">{{ emptyText() }}</p>
+      <p class="empty-state-title">{{ keyPrefix() + '.empty.title' | transloco }}</p>
+      <p class="empty-state-text">{{ keyPrefix() + '.empty.text' | transloco }}</p>
     </div>
   } @else {
     <div class="list-group">
@@ -18,29 +18,41 @@
         <app-catalog-row
           [item]="item"
           [tileText]="tileTextFor(item)"
-          [detailText]="detailTextFor(item)"
+          [detailText]="
+            supportsService()
+              ? (item.serviceName ?? null)
+              : supportsCode() && item.code
+                ? ('admin.catalog.row.code' | transloco: { code: item.code | isolateText })
+                : null
+          "
           [isBusy]="isSaving()"
-          [editVerb]="editVerb()"
+          [editLabel]="keyPrefix() + '.editLabel' | transloco: { name: item.name | isolateText }"
           (activeChanged)="toggleItemActive(item)"
           (editRequested)="openEdit(item)"
         />
       }
     </div>
-    <p class="list-group-footer">{{ itemCountText() }}</p>
+    <p class="list-group-footer">
+      {{ keyPrefix() + '.itemCount' | transloco: { count: items().length } }}
+    </p>
   }
 
   <button class="list-add-row" type="button" (click)="openAdd()">
     <app-icon iconName="plus" />
-    Add {{ itemLabel().toLowerCase() }}
+    {{ keyPrefix() + '.add' | transloco }}
   </button>
 
   <app-catalog-form-dialog
     [idPrefix]="catalogResource()"
-    [heading]="(dialogMode() === 'edit' ? editVerb() : 'Add') + ' ' + itemLabel().toLowerCase()"
+    [heading]="
+      keyPrefix() + (dialogMode() === 'edit' ? '.dialog.editTitle' : '.dialog.addTitle') | transloco
+    "
     [showCodeField]="supportsCode() && dialogMode() === 'add'"
     [showServiceField]="supportsService()"
     [serviceOptions]="serviceOptions()"
-    [submitLabel]="dialogMode() === 'edit' ? 'Save' : 'Add'"
+    [submitLabel]="
+      (dialogMode() === 'edit' ? 'admin.catalog.form.save' : 'admin.catalog.form.add') | transloco
+    "
     [isSaving]="isSaving()"
     [errorMessage]="error()"
     [codeConflictMessage]="codeConflictMessage()"

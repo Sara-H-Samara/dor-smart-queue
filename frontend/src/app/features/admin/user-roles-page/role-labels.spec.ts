@@ -1,4 +1,4 @@
-import { ROLE_LABELS, needsConfirmation } from './role-labels';
+import { ROLE_LABEL_KEYS, needsConfirmation } from './role-labels';
 
 describe('needsConfirmation', () => {
   it('needs a confirmation when the new role is admin', () => {
@@ -17,8 +17,12 @@ describe('needsConfirmation', () => {
   });
 });
 
-describe('ROLE_LABELS', () => {
-  it('names each role in plain English', () => {
-    expect(ROLE_LABELS).toEqual({ STUDENT: 'Student', STAFF: 'Staff', ADMIN: 'Admin' });
+describe('ROLE_LABEL_KEYS', () => {
+  it('names the translation key of each role', () => {
+    expect(ROLE_LABEL_KEYS).toEqual({
+      STUDENT: 'admin.roles.student',
+      STAFF: 'admin.roles.staff',
+      ADMIN: 'admin.roles.admin',
+    });
   });
 });

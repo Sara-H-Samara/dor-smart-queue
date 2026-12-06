@@ -2,19 +2,21 @@
   <app-page-header [showSignOut]="true" (signOutRequested)="signOut()" />
 
   <main class="admin-main">
-    <h1>Admin</h1>
-    <p class="lede">Manage the services your office offers and the counters that serve them.</p>
+    <h1>{{ 'admin.home.title' | transloco }}</h1>
+    <p class="lede">{{ 'admin.home.lede' | transloco }}</p>
     <a class="users-link" routerLink="/admin/users"
-      >Manage users <span class="text-arrow" aria-hidden="true">→</span></a
+      >{{ 'admin.home.usersLink' | transloco }}
+      <span class="text-arrow" aria-hidden="true">→</span></a
     >
     <a class="statistics-link" routerLink="/admin/statistics"
-      >Daily statistics <span class="text-arrow" aria-hidden="true">→</span></a
+      >{{ 'admin.home.statisticsLink' | transloco }}
+      <span class="text-arrow" aria-hidden="true">→</span></a
     >
 
     <app-section-switch
       [sections]="sectionOptions"
       groupName="admin-section"
-      groupLabel="Section"
+      [groupLabel]="'admin.home.sectionLabel' | transloco"
       [(selectedSection)]="selectedSection"
     />
 
@@ -24,18 +26,12 @@
         catalogResource="services"
         [firstLoadRequest]="firstLoadRequest"
         [refreshRequests]="refreshRequests"
-        heading="Services"
-        itemLabel="Service"
-        emptyText="Add a service so students can start taking tickets."
       />
       <app-catalog-panel
         [class.panel-hidden-on-phone]="selectedSection() !== 'counters'"
         catalogResource="counters"
         [firstLoadRequest]="firstLoadRequest"
         [refreshRequests]="refreshRequests"
-        heading="Counters"
-        itemLabel="Counter"
-        emptyText="Add a counter so staff can start serving students."
       />
     </div>
   </main>

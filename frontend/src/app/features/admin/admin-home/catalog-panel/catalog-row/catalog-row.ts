@@ -1,11 +1,12 @@
 import { Component, input, output } from '@angular/core';
+import { TranslocoPipe } from '@jsverse/transloco';
 
 import { AppIcon } from '../../../../../shared/icon/app-icon';
 import { CatalogItem } from '../../../../../core/models/catalog.model';
 
 @Component({
   selector: 'app-catalog-row',
-  imports: [AppIcon],
+  imports: [AppIcon, TranslocoPipe],
   templateUrl: './catalog-row.html',
   styleUrl: './catalog-row.scss',
 })
@@ -14,7 +15,7 @@ export class CatalogRow {
   readonly tileText = input.required<string | null>();
   readonly detailText = input<string | null>(null);
   readonly isBusy = input(false);
-  readonly editVerb = input('Edit');
+  readonly editLabel = input.required<string>();
 
   readonly activeChanged = output<void>();
   readonly editRequested = output<void>();

@@ -21,22 +21,26 @@ import {
   tap,
 } from 'rxjs';
 
+import { TranslocoPipe } from '@jsverse/transloco';
+
 import { AppIcon } from '../../../../shared/icon/app-icon';
+import { FailureMessage } from '../../../../core/failure-message';
 import { CatalogItem, CatalogResource } from '../../../../core/models/catalog.model';
 import { CatalogService } from '../../../../core/services/catalog.service';
+import { IsolateTextPipe } from '../../../../core/translations/isolate-text.pipe';
 import {
-  counterErrorMessageForStatus,
-  errorMessageForStatus,
+  NO_ACTIVE_SERVICE_FAILURE,
+  catalogFailureMessageOf,
+  counterFailureMessageOf,
   findDuplicateCodeMessage,
   httpStatusOf,
-  noActiveServiceMessage,
 } from './catalog-errors';
 import { CatalogFormDialog, CatalogFormValue } from './catalog-form-dialog/catalog-form-dialog';
 import { CatalogRow } from './catalog-row/catalog-row';
 
 @Component({
   selector: 'app-catalog-panel',
-  imports: [AppIcon, CatalogFormDialog, CatalogRow],
+  imports: [AppIcon, CatalogFormDialog, CatalogRow, IsolateTextPipe, TranslocoPipe],
   templateUrl: './catalog-panel.html',
   styleUrl: './catalog-panel.scss',
 })
@@ -50,14 +54,11 @@ export class CatalogPanel implements OnInit {
   readonly catalogResource = input.required<CatalogResource>();
   readonly firstLoadRequest = input.required<Observable<void>>();
   readonly refreshRequests = input.required<Observable<void>>();
-  readonly heading = input.required<string>();
-  readonly itemLabel = input.required<string>();
-  readonly emptyText = input.required<string>();
 
   protected readonly items = signal<CatalogItem[]>([]);
   protected readonly isLoadingList = signal(false);
   protected readonly isSaving = signal(false);
-  protected readonly error = signal<string | null>(null);
+  protected readonly error = signal<FailureMessage | null>(null);
   protected readonly dialogOpen = signal(false);
   protected readonly dialogMode = signal<'add' | 'edit'>('add');
   private readonly editingItem = signal<CatalogItem | null>(null);
@@ -69,19 +70,13 @@ export class CatalogPanel implements OnInit {
 
   protected readonly supportsCode = computed(() => this.catalogResource() === 'services');
   protected readonly supportsService = computed(() => this.catalogResource() === 'counters');
-  protected readonly editVerb = computed(() => (this.supportsService() ? 'Edit' : 'Rename'));
+  protected readonly keyPrefix = computed(() => `admin.catalog.${this.catalogResource()}`);
 
   protected readonly serviceOptions = computed(() => {
     const currentServiceId = this.editingItem()?.serviceId;
     return this.loadedServices().filter(
       (service) => service.active || service.id === currentServiceId,
     );
-  });
-
-  protected readonly itemCountText = computed(() => {
-    const count = this.items().length;
-    const label = count === 1 ? this.itemLabel() : this.heading();
-    return `${count} ${label.toLowerCase()}`;
   });
 
   ngOnInit(): void {
@@ -93,19 +88,12 @@ export class CatalogPanel implements OnInit {
     return this.supportsCode() ? (item.code ?? null) : null;
   }
 
-  protected detailTextFor(item: CatalogItem): string | null {
-    if (this.supportsService()) {
-      return item.serviceName ?? null;
-    }
-    return this.supportsCode() && item.code ? `Code ${item.code}` : null;
-  }
-
   protected openAdd(): void {
     this.error.set(null);
     this.loadServices(() => {
       const activeServices = this.loadedServices().filter((service) => service.active);
       if (this.supportsService() && activeServices.length === 0) {
-        this.error.set(noActiveServiceMessage);
+        this.error.set(NO_ACTIVE_SERVICE_FAILURE);
         return;
       }
       if (this.dialogOpen()) {
@@ -200,8 +188,8 @@ export class CatalogPanel implements OnInit {
     });
   }
 
-  private errorMessageFor(err: unknown): string {
-    return this.supportsService() ? counterErrorMessageForStatus(err) : errorMessageForStatus(err);
+  private errorMessageFor(err: unknown): FailureMessage {
+    return this.supportsService() ? counterFailureMessageOf(err) : catalogFailureMessageOf(err);
   }
 
   private refreshAfterRejection(err: unknown): void {
@@ -224,7 +212,7 @@ export class CatalogPanel implements OnInit {
         this.loadedServices.set(services);
         onLoaded?.();
       },
-      error: (err: unknown) => this.error.set(errorMessageForStatus(err)),
+      error: (err: unknown) => this.error.set(catalogFailureMessageOf(err)),
     });
   }
 
@@ -278,7 +266,7 @@ export class CatalogPanel implements OnInit {
       },
       error: (err: unknown) => {
         this.isLoadingList.set(false);
-        this.error.set(errorMessageForStatus(err));
+        this.error.set(catalogFailureMessageOf(err));
       },
     });
   }
