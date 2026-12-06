@@ -677,7 +677,7 @@ describe('CatalogPanel in Arabic', () => {
     fixture.detectChanges();
 
     expect(panelElement.querySelector('dialog .alert')?.textContent?.trim()).toBe(
-      'لم يتم العثور على هذا العنصر. ربما حُذف، وتم تحديث القائمة.',
+      'تعذّر العثور على هذا العنصر. ربما حُذف، وحُدّثت القائمة.',
     );
   });
 });

@@ -65,7 +65,7 @@ describe('CounterTile', () => {
 
     const tileElement = renderWithCounter(idleCounter);
 
-    expect(tileElement.querySelector('.not-serving')?.textContent?.trim()).toBe('لا يخدم الآن');
+    expect(tileElement.querySelector('.not-serving')?.textContent?.trim()).toBe('متوقف الآن');
   });
 
   it('does not mark the tile as called when no ticket is called', () => {
