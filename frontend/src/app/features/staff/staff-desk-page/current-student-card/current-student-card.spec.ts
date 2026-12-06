@@ -2,7 +2,10 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { CalledStudent } from '../../../../core/models/staff-desk.model';
 import { isolateText } from '../../../../core/translations/isolate-text';
-import { switchTestTranslationsToArabic } from '../../../../testing/test-translations';
+import {
+  provideActiveLanguage,
+  switchTestTranslationsToArabic,
+} from '../../../../testing/test-translations';
 import { CurrentStudentCard } from './current-student-card';
 
 const calledStudent: CalledStudent = {
@@ -264,5 +267,17 @@ describe('CurrentStudentCard', () => {
 
     expect(buttonWithText('Served')?.disabled).toBe(false);
     expect(buttonWithText('No-show')?.disabled).toBe(false);
+  });
+});
+
+describe('CurrentStudentCard when the language is Arabic', () => {
+  it('shows the isolated Arabic counter name in the called chip', () => {
+    TestBed.configureTestingModule({ providers: [provideActiveLanguage('ar')] });
+    switchTestTranslationsToArabic();
+    const fixture = TestBed.createComponent(CurrentStudentCard);
+    fixture.componentRef.setInput('student', calledStudent);
+    fixture.detectChanges();
+
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain(isolateText('شباك 2'));
   });
 });

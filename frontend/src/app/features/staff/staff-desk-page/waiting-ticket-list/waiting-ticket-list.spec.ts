@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { WaitingTicket } from '../../../../core/models/staff-desk.model';
+import { provideActiveLanguage } from '../../../../testing/test-translations';
 import { WaitingTicketList } from './waiting-ticket-list';
 
 const waitingTickets: WaitingTicket[] = [
@@ -64,5 +65,21 @@ describe('WaitingTicketList', () => {
 
     expect(listElement.querySelector('.waiting-heading')).toBeNull();
     expect(listElement.querySelector('.waiting-list')).toBeNull();
+  });
+});
+
+describe('WaitingTicketList when the language is Arabic', () => {
+  it('shows the Arabic service name in each row', () => {
+    TestBed.configureTestingModule({ providers: [provideActiveLanguage('ar')] });
+    const fixture = TestBed.createComponent(WaitingTicketList);
+    fixture.componentRef.setInput('serviceName', 'Course registration');
+    fixture.componentRef.setInput('tickets', waitingTickets);
+    fixture.detectChanges();
+
+    const shownNames = Array.from(
+      (fixture.nativeElement as HTMLElement).querySelectorAll('.list-row-name'),
+    ).map((nameElement) => nameElement.textContent?.trim());
+
+    expect(shownNames).toEqual(['تسجيل المقررات', 'تسجيل المقررات']);
   });
 });

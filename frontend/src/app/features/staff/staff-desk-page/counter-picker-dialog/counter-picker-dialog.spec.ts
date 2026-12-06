@@ -3,7 +3,10 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { failureMessageForKey } from '../../../../core/failure-message';
 import { AvailableCounter } from '../../../../core/models/staff-desk.model';
 import { installDialogSupport } from '../../../../testing/dialog-support';
-import { switchTestTranslationsToArabic } from '../../../../testing/test-translations';
+import {
+  provideActiveLanguage,
+  switchTestTranslationsToArabic,
+} from '../../../../testing/test-translations';
 import { CounterPickerDialog } from './counter-picker-dialog';
 
 const counterTwo: AvailableCounter = {
@@ -204,5 +207,28 @@ describe('CounterPickerDialog', () => {
     expect(isDialogOpen()).toBe(false);
     expect(closed).toHaveBeenCalledTimes(1);
     expect(counterChosen).not.toHaveBeenCalled();
+  });
+});
+
+describe('CounterPickerDialog when the language is Arabic', () => {
+  beforeAll(() => installDialogSupport());
+
+  it('shows the Arabic counter name and the Arabic service name in each option', () => {
+    TestBed.configureTestingModule({ providers: [provideActiveLanguage('ar')] });
+    switchTestTranslationsToArabic();
+    const fixture = TestBed.createComponent(CounterPickerDialog);
+    fixture.componentRef.setInput('counters', [counterTwo, counterThree]);
+    fixture.detectChanges();
+    const pickerElement = fixture.nativeElement as HTMLElement;
+
+    const shownNames = Array.from(pickerElement.querySelectorAll('.list-row-name')).map(
+      (nameElement) => nameElement.textContent?.trim(),
+    );
+    const shownServices = Array.from(pickerElement.querySelectorAll('.list-row-detail')).map(
+      (serviceElement) => serviceElement.textContent?.trim(),
+    );
+
+    expect(shownNames).toEqual(['شباك 2', 'شباك 3']);
+    expect(shownServices).toEqual(['تسجيل المقررات', 'طلبات الوثائق']);
   });
 });

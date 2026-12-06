@@ -78,6 +78,26 @@ describe('LanguageService', () => {
     expect(savedLanguages).toEqual(['en']);
   });
 
+  it('chooses Arabic directly and saves the choice', async () => {
+    const languageService = createService();
+
+    await languageService.chooseLanguage('ar');
+
+    expect(languageService.activeLanguage()).toBe('ar');
+    expect(savedLanguages).toEqual(['ar']);
+    expect(shownLanguageMarker()).toBe('marker-ar');
+  });
+
+  it('does not load or save anything when the chosen language is already active', async () => {
+    const languageService = createService('ar');
+    await languageService.loadActiveLanguage();
+
+    await languageService.chooseLanguage('ar');
+
+    expect(languageService.activeLanguage()).toBe('ar');
+    expect(savedLanguages).toEqual([]);
+  });
+
   it('puts lang and dir on the html element after switching', async () => {
     const languageService = createService();
     const htmlElement = document.documentElement;

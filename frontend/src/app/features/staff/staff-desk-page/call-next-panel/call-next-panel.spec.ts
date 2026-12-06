@@ -1,7 +1,10 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { isolateText } from '../../../../core/translations/isolate-text';
-import { switchTestTranslationsToArabic } from '../../../../testing/test-translations';
+import {
+  provideActiveLanguage,
+  switchTestTranslationsToArabic,
+} from '../../../../testing/test-translations';
 import { CallNextPanel } from './call-next-panel';
 
 describe('CallNextPanel', () => {
@@ -105,5 +108,21 @@ describe('CallNextPanel', () => {
     callNextButton().click();
 
     expect(callNextRequested).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('CallNextPanel when the language is Arabic', () => {
+  it('shows the isolated Arabic service name in the waiting count', () => {
+    TestBed.configureTestingModule({ providers: [provideActiveLanguage('ar')] });
+    switchTestTranslationsToArabic();
+    const fixture = TestBed.createComponent(CallNextPanel);
+    fixture.componentRef.setInput('canCallNext', true);
+    fixture.componentRef.setInput('waitingCount', 3);
+    fixture.componentRef.setInput('serviceName', 'Registration');
+    fixture.detectChanges();
+
+    expect(
+      (fixture.nativeElement as HTMLElement).querySelector('.waiting-count')?.textContent,
+    ).toContain(isolateText('التسجيل'));
   });
 });

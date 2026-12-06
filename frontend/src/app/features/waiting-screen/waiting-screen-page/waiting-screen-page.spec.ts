@@ -1,8 +1,10 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ActivatedRoute, convertToParamMap } from '@angular/router';
 import { Subject, of } from 'rxjs';
 
 import { LiveUpdateService } from '../../../core/live-updates/live-update.service';
 import { WaitingRoom } from '../../../core/models/waiting-room.model';
+import { LanguageService } from '../../../core/services/language.service';
 import { WaitingRoomService } from '../../../core/services/waiting-room.service';
 import { FakeLiveUpdateService } from '../../../testing/fake-live-update-service';
 import { failingRequestWithStatus } from '../../../testing/http-failure';
@@ -33,6 +35,10 @@ describe('WaitingScreenPage', () => {
       providers: [
         { provide: WaitingRoomService, useValue: { fetchWaitingRoom } },
         { provide: LiveUpdateService, useValue: fakeLiveUpdateService },
+        {
+          provide: ActivatedRoute,
+          useValue: { snapshot: { queryParamMap: convertToParamMap({}) } },
+        },
       ],
     });
   });
@@ -265,5 +271,55 @@ describe('WaitingScreenPage', () => {
 
       expect(fetchWaitingRoom).toHaveBeenCalledTimes(1);
     });
+  });
+});
+
+describe('WaitingScreenPage language from the web address', () => {
+  let chooseLanguage: ReturnType<typeof vi.fn>;
+
+  function createPageWithAddressQuery(query: Record<string, string>): void {
+    chooseLanguage = vi.fn();
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: WaitingRoomService, useValue: { fetchWaitingRoom: vi.fn() } },
+        { provide: LiveUpdateService, useValue: new FakeLiveUpdateService() },
+        { provide: LanguageService, useValue: { chooseLanguage } },
+        {
+          provide: ActivatedRoute,
+          useValue: { snapshot: { queryParamMap: convertToParamMap(query) } },
+        },
+      ],
+    });
+    TestBed.createComponent(WaitingScreenPage).detectChanges();
+  }
+
+  it('chooses Arabic when the address has lang=ar', () => {
+    createPageWithAddressQuery({ lang: 'ar' });
+
+    expect(chooseLanguage).toHaveBeenCalledExactlyOnceWith('ar');
+  });
+
+  it('chooses English when the address has lang=en', () => {
+    createPageWithAddressQuery({ lang: 'en' });
+
+    expect(chooseLanguage).toHaveBeenCalledExactlyOnceWith('en');
+  });
+
+  it('ignores a lang value that is not ar or en', () => {
+    createPageWithAddressQuery({ lang: 'fr' });
+
+    expect(chooseLanguage).not.toHaveBeenCalled();
+  });
+
+  it('ignores a lang value with different letter case', () => {
+    createPageWithAddressQuery({ lang: 'AR' });
+
+    expect(chooseLanguage).not.toHaveBeenCalled();
+  });
+
+  it('keeps the current language when the address has no lang', () => {
+    createPageWithAddressQuery({});
+
+    expect(chooseLanguage).not.toHaveBeenCalled();
   });
 });

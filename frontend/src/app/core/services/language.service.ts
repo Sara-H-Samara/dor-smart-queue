@@ -30,14 +30,20 @@ export class LanguageService {
   }
 
   async switchLanguage(): Promise<void> {
-    const nextLanguage = this.otherLanguage();
-    if (!(await this.loadTranslation(nextLanguage))) {
+    await this.chooseLanguage(this.otherLanguage());
+  }
+
+  async chooseLanguage(language: LanguageCode): Promise<void> {
+    if (language === this.chosenLanguage()) {
       return;
     }
-    this.translocoService.setActiveLang(nextLanguage);
-    this.chosenLanguage.set(nextLanguage);
-    this.languageChoiceStorage.save(nextLanguage);
-    this.applyLanguage(nextLanguage);
+    if (!(await this.loadTranslation(language))) {
+      return;
+    }
+    this.translocoService.setActiveLang(language);
+    this.chosenLanguage.set(language);
+    this.languageChoiceStorage.save(language);
+    this.applyLanguage(language);
   }
 
   private async loadTranslation(language: LanguageCode): Promise<boolean> {

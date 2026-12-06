@@ -1,6 +1,8 @@
-import { Component, computed, input, output } from '@angular/core';
+import { Component, computed, inject, input, output } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 
+import { LanguageService } from '../../../../core/services/language.service';
+import { catalogDisplayName } from '../../../../core/translations/catalog-display-name';
 import { isolateText } from '../../../../core/translations/isolate-text';
 
 @Component({
@@ -10,6 +12,8 @@ import { isolateText } from '../../../../core/translations/isolate-text';
   styleUrl: './call-next-panel.scss',
 })
 export class CallNextPanel {
+  private readonly languageService = inject(LanguageService);
+
   readonly canCallNext = input.required<boolean>();
   readonly isCalling = input(false);
   readonly waitingCount = input<number | null>(null);
@@ -18,6 +22,8 @@ export class CallNextPanel {
 
   protected readonly waitingCountParameters = computed(() => ({
     count: this.waitingCount() ?? 0,
-    serviceName: isolateText(this.serviceName()),
+    serviceName: isolateText(
+      catalogDisplayName(this.serviceName(), this.languageService.activeLanguage()),
+    ),
   }));
 }

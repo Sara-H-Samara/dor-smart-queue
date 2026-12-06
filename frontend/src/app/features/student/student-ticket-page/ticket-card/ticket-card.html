@@ -7,7 +7,7 @@
   >
     <div class="ticket-body">
       <div class="ticket-top">
-        <span class="service-name">{{ ticket().serviceName }}</span>
+        <span class="service-name">{{ ticket().serviceName | catalogDisplayName }}</span>
         <span class="state-chip">{{ stateLabelKey() | transloco }}</span>
       </div>
 

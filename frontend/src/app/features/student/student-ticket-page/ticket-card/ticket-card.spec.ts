@@ -2,6 +2,10 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { ActiveTicket } from '../../../../core/models/ticket.model';
 import { isolateText } from '../../../../core/translations/isolate-text';
+import {
+  provideActiveLanguage,
+  switchTestTranslationsToArabic,
+} from '../../../../testing/test-translations';
 import { TicketCard } from './ticket-card';
 
 describe('TicketCard', () => {
@@ -563,5 +567,41 @@ describe('TicketCard', () => {
         `Ticket ${isolateText('A-009')}`,
       );
     });
+  });
+});
+
+describe('TicketCard when the language is Arabic', () => {
+  const calledTicket: ActiveTicket = {
+    ticketCode: 'A-009',
+    serviceName: 'Registration',
+    status: 'CALLED',
+    position: null,
+    peopleAhead: null,
+    estimatedWaitMinutes: null,
+    counterName: 'Counter 2',
+    hasOpenCounter: true,
+    distance: 'NEAR',
+    turnIsNear: false,
+    alertAtPeopleAhead: null,
+    millisecondsUntilNoShow: null,
+    noShowTimeoutSeconds: null,
+    noShowDeadline: null,
+  };
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({ providers: [provideActiveLanguage('ar')] });
+    switchTestTranslationsToArabic();
+  });
+
+  it('shows the Arabic service name and the isolated Arabic counter name', () => {
+    const fixture = TestBed.createComponent(TicketCard);
+    fixture.componentRef.setInput('ticket', calledTicket);
+    fixture.detectChanges();
+    const cardElement = fixture.nativeElement as HTMLElement;
+
+    expect(cardElement.querySelector('.service-name')?.textContent?.trim()).toBe('التسجيل');
+    expect(cardElement.querySelector('.ticket-status b')?.textContent).toContain(
+      isolateText('شباك 2'),
+    );
   });
 });

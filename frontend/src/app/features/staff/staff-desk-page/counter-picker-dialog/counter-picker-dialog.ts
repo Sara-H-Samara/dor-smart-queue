@@ -3,10 +3,11 @@ import { TranslocoPipe } from '@jsverse/transloco';
 
 import { FailureMessage } from '../../../../core/failure-message';
 import { AvailableCounter } from '../../../../core/models/staff-desk.model';
+import { CatalogDisplayNamePipe } from '../../../../core/translations/catalog-display-name.pipe';
 
 @Component({
   selector: 'app-counter-picker-dialog',
-  imports: [TranslocoPipe],
+  imports: [CatalogDisplayNamePipe, TranslocoPipe],
   templateUrl: './counter-picker-dialog.html',
   styleUrl: './counter-picker-dialog.scss',
 })
