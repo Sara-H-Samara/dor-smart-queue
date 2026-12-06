@@ -882,6 +882,95 @@ describe('LiveUpdateService', () => {
     });
   });
 
+  describe('when the stream goes silent', () => {
+    it('opens a new stream after sixty seconds of silence on a visible page', async () => {
+      const openedStream = await connectAndReceiveReady();
+
+      await advanceTime(59699);
+      expect(server.openStream).toHaveBeenCalledTimes(1);
+      await advanceTime(1);
+
+      expect(openedStream.abortSignal.aborted).toBe(true);
+      expect(server.openStream).toHaveBeenCalledTimes(2);
+    });
+
+    it('refreshes once when the new stream is ready', async () => {
+      await connectAndReceiveReady();
+      await advanceTime(59700);
+
+      server.openedStreams[1].sendEvent('ready');
+      await advanceTime(300);
+
+      expect(refreshCount).toBe(1);
+    });
+
+    it('starts watching the new stream for silence after it is ready', async () => {
+      await connectAndReceiveReady();
+      await advanceTime(59700);
+      server.openedStreams[1].sendEvent('ready');
+      await advanceTime(0);
+
+      await advanceTime(60000);
+
+      expect(server.openedStreams[1].abortSignal.aborted).toBe(true);
+      expect(server.openStream).toHaveBeenCalledTimes(3);
+    });
+
+    it('keeps the same stream while heartbeats keep arriving', async () => {
+      const openedStream = await connectAndReceiveReady();
+
+      for (let heartbeatCount = 0; heartbeatCount < 10; heartbeatCount++) {
+        await advanceTime(25000);
+        openedStream.sendComment();
+        await advanceTime(0);
+      }
+
+      expect(server.openStream).toHaveBeenCalledTimes(1);
+    });
+
+    it('keeps the silent stream open while the page is hidden', async () => {
+      const openedStream = await connectAndReceiveReady();
+      await changePageVisibility(false);
+
+      await advanceTime(600000);
+
+      expect(openedStream.abortSignal.aborted).toBe(false);
+      expect(server.openStream).toHaveBeenCalledTimes(1);
+    });
+
+    it('does not start the silence timer again after it ends on a hidden page', async () => {
+      await connectAndReceiveReady();
+      await changePageVisibility(false);
+
+      await advanceTime(600000);
+
+      expect(vi.getTimerCount()).toBe(0);
+    });
+
+    it('does not skip the reconnect wait when the stream closes just before the silence limit', async () => {
+      const openedStream = await connectAndReceiveReady();
+      await advanceTime(59200);
+
+      openedStream.closeFromServer();
+      await advanceTime(999);
+      expect(server.openStream).toHaveBeenCalledTimes(1);
+      await advanceTime(1);
+
+      expect(server.openStream).toHaveBeenCalledTimes(2);
+    });
+
+    it('only backs off, without replacing again, when the network is down and the new stream fails', async () => {
+      await connectAndReceiveReady();
+      server.failNextOpenings(100, networkFailure);
+      await advanceTime(59700);
+      expect(server.openStream).toHaveBeenCalledTimes(2);
+
+      await advanceTime(121000);
+
+      expect(server.openStream).toHaveBeenCalledTimes(10);
+    });
+  });
+
   describe('when the screen is destroyed', () => {
     it('stops the stream request with the abort signal', async () => {
       const openedStream = await connectAndReceiveReady();

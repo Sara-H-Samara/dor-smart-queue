@@ -43,6 +43,7 @@ export class StreamLiveUpdateWatch implements LiveUpdateWatch {
   private reconnectTimerId: ReturnType<typeof setTimeout> | null = null;
   private stableConnectionTimerId: ReturnType<typeof setTimeout> | null = null;
   private fallbackPollTimerId: ReturnType<typeof setInterval> | null = null;
+  private silenceTimerId: ReturnType<typeof setTimeout> | null = null;
 
   constructor(
     private readonly liveStream: LiveStream,
@@ -126,6 +127,27 @@ export class StreamLiveUpdateWatch implements LiveUpdateWatch {
     this.openStreamWhenAllowed();
   }
 
+  private restartSilenceTimer(): void {
+    this.cancelSilenceTimer();
+    this.silenceTimerId = setTimeout(() => {
+      this.silenceTimerId = null;
+      this.replaceSilentConnectionIfPageIsVisible();
+    }, SILENT_CONNECTION_LIMIT_IN_MILLISECONDS);
+  }
+
+  private cancelSilenceTimer(): void {
+    if (this.silenceTimerId !== null) {
+      clearTimeout(this.silenceTimerId);
+      this.silenceTimerId = null;
+    }
+  }
+
+  private replaceSilentConnectionIfPageIsVisible(): void {
+    if (this.isPageVisible) {
+      this.replaceSilentConnection();
+    }
+  }
+
   private announceChangeWhenPageIsVisible(): void {
     if (this.isPageVisible) {
       this.changeSignals.next();
@@ -178,6 +200,7 @@ export class StreamLiveUpdateWatch implements LiveUpdateWatch {
 
   private handleEvent(event: ServerEvent): void {
     this.lastServerActivityInMilliseconds = Date.now();
+    this.restartSilenceTimer();
     if (event.name === READY_EVENT_NAME) {
       this.startStableConnectionTimer();
       this.setConnected(true);
@@ -260,6 +283,9 @@ export class StreamLiveUpdateWatch implements LiveUpdateWatch {
 
   private setConnected(isConnected: boolean): void {
     this.connected.set(isConnected);
+    if (!isConnected) {
+      this.cancelSilenceTimer();
+    }
     this.updateFallbackPolling();
   }
 
