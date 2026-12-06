@@ -1,12 +1,14 @@
 import { Component, input, model } from '@angular/core';
+import { TranslocoPipe } from '@jsverse/transloco';
 
 export interface SectionOption {
   value: string;
-  label: string;
+  labelKey: string;
 }
 
 @Component({
   selector: 'app-section-switch',
+  imports: [TranslocoPipe],
   templateUrl: './section-switch.html',
   styleUrl: './section-switch.scss',
 })

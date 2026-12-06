@@ -1,28 +1,35 @@
 import { httpErrorResponseWithStatus } from '../../../../testing/http-failure';
-import { counterErrorMessageForStatus } from './catalog-errors';
+import { catalogFailureMessageOf, counterFailureMessageOf } from './catalog-errors';
 
-describe('counterErrorMessageForStatus', () => {
-  it('says the counter or its service was not found for status 404', () => {
-    expect(counterErrorMessageForStatus(httpErrorResponseWithStatus(404))).toBe(
-      'This counter or its service was not found. It may have been removed; the list is refreshed.',
-    );
+describe('counterFailureMessageOf', () => {
+  it.each([
+    [404, 'admin.catalog.errors.counterNotFound'],
+    [400, 'admin.catalog.errors.counterInvalid'],
+    [409, 'admin.catalog.errors.duplicateName'],
+    [500, 'common.errors.generic'],
+  ])('returns the message key for status %i', (status, expectedKey) => {
+    expect(counterFailureMessageOf(httpErrorResponseWithStatus(status))).toEqual({
+      key: expectedKey,
+      serverText: null,
+    });
+  });
+});
+
+describe('catalogFailureMessageOf', () => {
+  it.each([
+    [409, 'admin.catalog.errors.duplicateName'],
+    [404, 'admin.catalog.errors.notFound'],
+    [400, 'admin.catalog.errors.invalidName'],
+    [500, 'common.errors.generic'],
+    [0, 'common.errors.generic'],
+  ])('returns the message key for status %i', (status, expectedKey) => {
+    expect(catalogFailureMessageOf(httpErrorResponseWithStatus(status))).toEqual({
+      key: expectedKey,
+      serverText: null,
+    });
   });
 
-  it('asks for an active service and a valid name for status 400', () => {
-    expect(counterErrorMessageForStatus(httpErrorResponseWithStatus(400))).toBe(
-      'Choose an active service and a name of 1 to 100 characters.',
-    );
-  });
-
-  it('returns the duplicate-name message for status 409', () => {
-    expect(counterErrorMessageForStatus(httpErrorResponseWithStatus(409))).toBe(
-      'This name already exists. Please choose a different name.',
-    );
-  });
-
-  it('returns the generic message for status 500', () => {
-    expect(counterErrorMessageForStatus(httpErrorResponseWithStatus(500))).toBe(
-      'Something went wrong. Please try again.',
-    );
+  it('returns the generic key for an error that is not an HTTP error', () => {
+    expect(catalogFailureMessageOf(new Error('boom')).key).toBe('common.errors.generic');
   });
 });

@@ -9,8 +9,8 @@ describe('SectionSwitch', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(SectionSwitch);
     fixture.componentRef.setInput('sections', [
-      { value: 'services', label: 'Services' },
-      { value: 'counters', label: 'Counters' },
+      { value: 'services', labelKey: 'admin.home.sections.services' },
+      { value: 'counters', labelKey: 'admin.home.sections.counters' },
     ]);
     fixture.componentRef.setInput('groupName', 'admin-section');
     fixture.componentRef.setInput('groupLabel', 'Section');

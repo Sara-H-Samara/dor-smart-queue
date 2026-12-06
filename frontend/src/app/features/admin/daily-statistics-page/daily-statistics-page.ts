@@ -3,20 +3,23 @@ import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
+import { TranslocoPipe } from '@jsverse/transloco';
 import { EMPTY, Subject, catchError, filter, map, switchMap } from 'rxjs';
 
 import { UNAUTHORIZED_STATUS, isHttpStatus } from '../../../core/api-failure';
+import { FailureMessage } from '../../../core/failure-message';
 import { DailyStatistics } from '../../../core/models/daily-statistics.model';
 import { AuthService } from '../../../core/services/auth.service';
 import { DailyStatisticsService } from '../../../core/services/daily-statistics.service';
+import { IsolateTextPipe } from '../../../core/translations/isolate-text.pipe';
 import { PageHeader } from '../../../shared/page-header/page-header';
-import { NO_DURATION_TEXT, formatDurationText } from './duration-text';
+import { NO_DURATION_TEXT, durationTextOf } from './duration-text';
 import { isLoadableDate } from './loadable-date';
-import { statisticsLoadErrorMessage } from './statistics-load-errors';
+import { statisticsLoadFailureMessageOf } from './statistics-load-errors';
 
 @Component({
   selector: 'app-daily-statistics-page',
-  imports: [DatePipe, PageHeader, ReactiveFormsModule, RouterLink],
+  imports: [DatePipe, IsolateTextPipe, PageHeader, ReactiveFormsModule, RouterLink, TranslocoPipe],
   templateUrl: './daily-statistics-page.html',
   styleUrl: './daily-statistics-page.scss',
 })
@@ -32,13 +35,13 @@ export class DailyStatisticsPage {
   protected readonly statistics = signal<DailyStatistics | null>(null);
   protected readonly serverToday = signal<string | null>(null);
   protected readonly isLoading = signal(false);
-  protected readonly loadErrorMessage = signal<string | null>(null);
+  protected readonly loadErrorMessage = signal<FailureMessage | null>(null);
+  protected readonly noDurationText = NO_DURATION_TEXT;
 
-  protected readonly averageWaitText = computed(() =>
-    formatDurationText(this.statistics()?.averageWaitSeconds ?? null),
+  protected readonly averageWait = computed(() =>
+    durationTextOf(this.statistics()?.averageWaitSeconds ?? null),
   );
   protected readonly isUpdating = computed(() => this.isLoading() && this.statistics() !== null);
-  protected readonly hasAverageWait = computed(() => this.averageWaitText() !== NO_DURATION_TEXT);
   protected readonly dayHasNoTickets = computed(() => {
     const statistics = this.statistics();
     return (
@@ -116,7 +119,7 @@ export class DailyStatisticsPage {
   private showLoadError(error: unknown): void {
     this.isLoading.set(false);
     if (!isHttpStatus(error, UNAUTHORIZED_STATUS)) {
-      this.loadErrorMessage.set(statisticsLoadErrorMessage(error));
+      this.loadErrorMessage.set(statisticsLoadFailureMessageOf(error));
     }
   }
 }

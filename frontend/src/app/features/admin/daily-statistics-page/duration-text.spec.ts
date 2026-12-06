@@ -1,26 +1,47 @@
-import { NO_DURATION_TEXT, formatDurationText } from './duration-text';
+import { NO_DURATION_TEXT, durationTextOf } from './duration-text';
 
-describe('formatDurationText', () => {
-  it('shows seconds under one minute', () => {
-    expect(formatDurationText(0)).toBe('0 s');
-    expect(formatDurationText(59)).toBe('59 s');
+describe('durationTextOf', () => {
+  it.each([0, 59])('uses the seconds key under one minute: %i', (seconds) => {
+    expect(durationTextOf(seconds)).toEqual({
+      key: 'admin.statistics.duration.seconds',
+      parameters: { value: seconds },
+    });
   });
 
-  it('rounds to whole minutes under one hour', () => {
-    expect(formatDurationText(60)).toBe('1 min');
-    expect(formatDurationText(89)).toBe('1 min');
-    expect(formatDurationText(90)).toBe('2 min');
-    expect(formatDurationText(3569)).toBe('59 min');
+  it.each([
+    [60, 1],
+    [89, 1],
+    [90, 2],
+    [3569, 59],
+  ])('rounds %i seconds to %i whole minutes under one hour', (seconds, minutes) => {
+    expect(durationTextOf(seconds)).toEqual({
+      key: 'admin.statistics.duration.minutes',
+      parameters: { value: minutes },
+    });
   });
 
-  it('shows hours and minutes from one hour', () => {
-    expect(formatDurationText(3570)).toBe('1 h');
-    expect(formatDurationText(3600)).toBe('1 h');
-    expect(formatDurationText(5400)).toBe('1 h 30 min');
+  it.each([
+    [3570, 1],
+    [3600, 1],
+  ])('uses the hours key when %i seconds make whole hours: %i', (seconds, hours) => {
+    expect(durationTextOf(seconds)).toEqual({
+      key: 'admin.statistics.duration.hours',
+      parameters: { value: hours },
+    });
   });
 
-  it('returns a dash for null', () => {
-    expect(formatDurationText(null)).toBe(NO_DURATION_TEXT);
+  it('uses the hours and minutes key from one hour with minutes left', () => {
+    expect(durationTextOf(5400)).toEqual({
+      key: 'admin.statistics.duration.hoursAndMinutes',
+      parameters: { hours: 1, minutes: 30 },
+    });
+  });
+
+  it('returns null for null', () => {
+    expect(durationTextOf(null)).toBeNull();
+  });
+
+  it('keeps a dash as the text for no duration', () => {
     expect(NO_DURATION_TEXT).toBe('—');
   });
 });

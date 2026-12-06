@@ -3,14 +3,14 @@
 
   <main class="admin-main">
     <a class="back-link" routerLink="/admin"
-      ><span class="text-arrow" aria-hidden="true">←</span> Admin</a
+      ><span class="text-arrow" aria-hidden="true">←</span> {{ 'admin.home.title' | transloco }}</a
     >
-    <h1>Daily statistics</h1>
-    <p class="lede">How the queue went on one day.</p>
+    <h1>{{ 'admin.statistics.title' | transloco }}</h1>
+    <p class="lede">{{ 'admin.statistics.lede' | transloco }}</p>
 
     <div class="date-row">
       <div class="field date-field">
-        <label for="statistics-date">Date</label>
+        <label for="statistics-date">{{ 'admin.statistics.dateLabel' | transloco }}</label>
         <input
           id="statistics-date"
           type="date"
@@ -19,53 +19,61 @@
         />
       </div>
       <button class="btn btn-quiet btn-sm today-button" type="button" (click)="showToday()">
-        Today
+        {{ 'admin.statistics.today' | transloco }}
       </button>
-      <p class="updating-status" role="status">{{ isUpdating() ? 'Updating…' : '' }}</p>
+      <p class="updating-status" role="status">
+        {{ isUpdating() ? ('admin.statistics.updating' | transloco) : '' }}
+      </p>
     </div>
 
-    @if (loadErrorMessage(); as message) {
+    @if (loadErrorMessage(); as failure) {
       <div class="load-error">
-        <p class="alert" role="alert">{{ message }}</p>
+        <p class="alert" role="alert">{{ failure.serverText ?? (failure.key | transloco) }}</p>
         <button class="btn btn-quiet btn-sm retry-button" type="button" (click)="retryLoading()">
-          Try again
+          {{ 'common.tryAgain' | transloco }}
         </button>
       </div>
     } @else if (statistics(); as dayStatistics) {
       @if (dayHasNoTickets()) {
         <div class="empty-state">
           <p class="empty-state-title">
-            No tickets on {{ dayStatistics.date | date: 'EEEE d MMMM y' }}.
+            {{
+              'admin.statistics.noTickets'
+                | transloco
+                  : { date: ((dayStatistics.date | date: 'EEEE d MMMM y') ?? '' | isolateText) }
+            }}
           </p>
         </div>
       } @else {
         <dl class="statistic-tiles" [attr.aria-busy]="isLoading()">
           <div class="statistic-tile served-tile">
-            <dt>Served</dt>
+            <dt>{{ 'common.outcomes.served' | transloco }}</dt>
             <dd>{{ dayStatistics.servedCount }}</dd>
           </div>
           <div class="statistic-tile no-show-tile">
-            <dt>No-show</dt>
+            <dt>{{ 'common.outcomes.noShow' | transloco }}</dt>
             <dd>{{ dayStatistics.noShowCount }}</dd>
           </div>
           <div class="statistic-tile cancelled-tile">
-            <dt>Cancelled</dt>
+            <dt>{{ 'admin.statistics.cancelled' | transloco }}</dt>
             <dd>{{ dayStatistics.cancelledCount }}</dd>
           </div>
           <div class="statistic-tile average-wait-tile">
-            <dt>Average wait</dt>
-            @if (hasAverageWait()) {
-              <dd>{{ averageWaitText() }}</dd>
+            <dt>{{ 'admin.statistics.averageWait' | transloco }}</dt>
+            @if (averageWait(); as wait) {
+              <dd>{{ wait.key | transloco: wait.parameters }}</dd>
             } @else {
               <dd>
-                <span role="img" aria-label="No data">{{ averageWaitText() }}</span>
+                <span role="img" [attr.aria-label]="'admin.statistics.noData' | transloco">{{
+                  noDurationText
+                }}</span>
               </dd>
             }
           </div>
         </dl>
       }
     } @else {
-      <p class="notice" role="status">Loading statistics…</p>
+      <p class="notice" role="status">{{ 'admin.statistics.loading' | transloco }}</p>
     }
   </main>
 </div>

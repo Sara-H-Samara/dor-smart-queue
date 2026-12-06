@@ -1,68 +1,65 @@
-import { NO_CONNECTION_MESSAGE } from '../../../core/api-failure';
 import {
   httpErrorResponseWithMessage,
   httpErrorResponseWithStatus,
 } from '../../../testing/http-failure';
-import {
-  CONFLICT_FALLBACK_MESSAGE,
-  GENERIC_ROLE_CHANGE_MESSAGE,
-  USER_LIST_FAILED_MESSAGE,
-  roleChangeErrorMessage,
-  userListErrorMessage,
-} from './role-change-errors';
+import { roleChangeFailureMessageOf, userListFailureMessageOf } from './role-change-errors';
 
-describe('userListErrorMessage', () => {
-  it('returns the connection message when the server cannot be reached', () => {
-    expect(userListErrorMessage(httpErrorResponseWithStatus(0))).toBe(NO_CONNECTION_MESSAGE);
+describe('userListFailureMessageOf', () => {
+  it('returns the no connection key when the server cannot be reached', () => {
+    expect(userListFailureMessageOf(httpErrorResponseWithStatus(0))).toEqual({
+      key: 'common.errors.noConnection',
+      serverText: null,
+    });
   });
 
-  it('returns the load failure message for any other error', () => {
-    expect(userListErrorMessage(httpErrorResponseWithStatus(500))).toBe(USER_LIST_FAILED_MESSAGE);
-    expect(userListErrorMessage(new Error('boom'))).toBe(USER_LIST_FAILED_MESSAGE);
+  it('returns the load failure key for any other error', () => {
+    expect(userListFailureMessageOf(httpErrorResponseWithStatus(500)).key).toBe(
+      'admin.users.errors.listFailed',
+    );
+    expect(userListFailureMessageOf(new Error('boom')).key).toBe('admin.users.errors.listFailed');
   });
 });
 
-describe('roleChangeErrorMessage', () => {
-  it('returns the server message for a conflict', () => {
+describe('roleChangeFailureMessageOf', () => {
+  it('returns the conflict key with the server text for a conflict', () => {
     const conflict = httpErrorResponseWithMessage(
       409,
       "Cancel or finish this student's ticket first.",
     );
 
-    expect(roleChangeErrorMessage(conflict)).toBe("Cancel or finish this student's ticket first.");
+    expect(roleChangeFailureMessageOf(conflict)).toEqual({
+      key: 'admin.users.errors.conflictFallback',
+      serverText: "Cancel or finish this student's ticket first.",
+    });
   });
 
-  it('returns the fallback message for a conflict without a message', () => {
-    expect(roleChangeErrorMessage(httpErrorResponseWithStatus(409))).toBe(
-      CONFLICT_FALLBACK_MESSAGE,
-    );
+  it('returns the conflict key without a server text for a conflict without a message', () => {
+    expect(roleChangeFailureMessageOf(httpErrorResponseWithStatus(409))).toEqual({
+      key: 'admin.users.errors.conflictFallback',
+      serverText: null,
+    });
   });
 
-  it('returns the fixed message for each other status', () => {
-    expect(roleChangeErrorMessage(httpErrorResponseWithStatus(400))).toBe(
-      'This role is not valid. Choose Student, Staff or Admin.',
-    );
-    expect(roleChangeErrorMessage(httpErrorResponseWithStatus(403))).toBe(
-      'You do not have access to this page. Please sign in again.',
-    );
-    expect(roleChangeErrorMessage(httpErrorResponseWithStatus(404))).toBe(
-      'This user no longer exists. The list is refreshed.',
-    );
-    expect(roleChangeErrorMessage(httpErrorResponseWithStatus(0))).toBe(NO_CONNECTION_MESSAGE);
-    expect(roleChangeErrorMessage(httpErrorResponseWithStatus(500))).toBe(
-      GENERIC_ROLE_CHANGE_MESSAGE,
-    );
+  it.each([
+    [400, 'admin.users.errors.invalidRole'],
+    [403, 'common.errors.accessDenied'],
+    [404, 'admin.users.errors.notFound'],
+    [0, 'common.errors.noConnection'],
+    [500, 'common.errors.generic'],
+  ])('returns the fixed key for status %i', (status, expectedKey) => {
+    expect(roleChangeFailureMessageOf(httpErrorResponseWithStatus(status))).toEqual({
+      key: expectedKey,
+      serverText: null,
+    });
   });
 
   it('does not use the server message for a status other than conflict', () => {
     const notFound = httpErrorResponseWithMessage(404, 'User not found.');
 
-    expect(roleChangeErrorMessage(notFound)).toBe(
-      'This user no longer exists. The list is refreshed.',
-    );
+    expect(roleChangeFailureMessageOf(notFound).serverText).toBeNull();
   });
 
-  it('returns the generic message for an error that is not an HTTP error', () => {
-    expect(roleChangeErrorMessage(new Error('boom'))).toBe(GENERIC_ROLE_CHANGE_MESSAGE);
+  it('returns the generic key for an error that is not an HTTP error', () => {
+    expect(roleChangeFailureMessageOf(new Error('boom')).key).toBe('common.errors.generic');
   });
 });

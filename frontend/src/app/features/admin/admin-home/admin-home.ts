@@ -1,5 +1,6 @@
 import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
+import { TranslocoPipe } from '@jsverse/transloco';
 
 import { LiveUpdateService } from '../../../core/live-updates/live-update.service';
 import { AuthService } from '../../../core/services/auth.service';
@@ -9,7 +10,7 @@ import { SectionOption, SectionSwitch } from './section-switch/section-switch';
 
 @Component({
   selector: 'app-admin-home',
-  imports: [CatalogPanel, PageHeader, RouterLink, SectionSwitch],
+  imports: [CatalogPanel, PageHeader, RouterLink, SectionSwitch, TranslocoPipe],
   templateUrl: './admin-home.html',
   styleUrl: './admin-home.scss',
 })
@@ -24,8 +25,8 @@ export class AdminHome {
   protected readonly firstLoadRequest = this.liveUpdateWatch.firstLoadRequest;
   protected readonly refreshRequests = this.liveUpdateWatch.refreshRequests;
   protected readonly sectionOptions: SectionOption[] = [
-    { value: 'services', label: 'Services' },
-    { value: 'counters', label: 'Counters' },
+    { value: 'services', labelKey: 'admin.home.sections.services' },
+    { value: 'counters', labelKey: 'admin.home.sections.counters' },
   ];
   protected readonly selectedSection = signal('services');
 

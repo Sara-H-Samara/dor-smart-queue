@@ -1,10 +1,13 @@
 import { Component, ElementRef, input, output, viewChild } from '@angular/core';
+import { TranslocoPipe } from '@jsverse/transloco';
 
 import { UserRole, UserRow } from '../../../../core/models/user-role.model';
-import { ROLE_LABELS } from '../role-labels';
+import { IsolateTextPipe } from '../../../../core/translations/isolate-text.pipe';
+import { ROLE_LABEL_KEYS } from '../role-labels';
 
 @Component({
   selector: 'app-user-role-row',
+  imports: [IsolateTextPipe, TranslocoPipe],
   templateUrl: './user-role-row.html',
   styleUrl: './user-role-row.scss',
 })
@@ -14,8 +17,8 @@ export class UserRoleRow {
 
   readonly roleChangeRequested = output<UserRole>();
 
-  protected readonly roleLabels = ROLE_LABELS;
-  protected readonly roles = Object.keys(ROLE_LABELS) as UserRole[];
+  protected readonly roleLabelKeys = ROLE_LABEL_KEYS;
+  protected readonly roles = Object.keys(ROLE_LABEL_KEYS) as UserRole[];
 
   private readonly roleSelect = viewChild<ElementRef<HTMLSelectElement>>('roleSelect');
 

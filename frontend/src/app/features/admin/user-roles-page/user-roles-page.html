@@ -3,56 +3,66 @@
 
   <main class="admin-main">
     <a class="back-link" routerLink="/admin"
-      ><span class="text-arrow" aria-hidden="true">←</span> Admin</a
+      ><span class="text-arrow" aria-hidden="true">←</span> {{ 'admin.home.title' | transloco }}</a
     >
-    <h1>Users</h1>
-    <p class="lede">See every account and change its role.</p>
+    <h1>{{ 'admin.users.title' | transloco }}</h1>
+    <p class="lede">{{ 'admin.users.lede' | transloco }}</p>
 
     <div class="field search-field">
-      <label for="user-search">Search by name or email</label>
+      <label for="user-search">{{ 'admin.users.searchLabel' | transloco }}</label>
       <input
         #searchInput
         id="user-search"
         type="search"
+        dir="auto"
         maxlength="100"
         autocomplete="off"
         [formControl]="searchControl"
       />
     </div>
 
-    @if (successMessage(); as message) {
-      <p class="notice success-message" role="status">{{ message }}</p>
+    @if (roleChangedNotice(); as notice) {
+      <p class="notice success-message" role="status">
+        {{
+          'admin.users.roleChanged'
+            | transloco: { name: notice.isolatedName, role: (notice.roleKey | transloco) }
+        }}
+      </p>
     }
-    @if (changeErrorMessage(); as message) {
-      <p class="alert change-error" role="alert">{{ message }}</p>
+    @if (changeErrorMessage(); as failure) {
+      <p class="alert change-error" role="alert">
+        {{ failure.serverText ?? (failure.key | transloco) }}
+      </p>
     }
 
-    @if (loadErrorMessage(); as message) {
+    @if (loadErrorMessage(); as failure) {
       <div class="load-error">
-        <p class="alert" role="alert">{{ message }}</p>
+        <p class="alert" role="alert">{{ failure.serverText ?? (failure.key | transloco) }}</p>
         <button class="btn btn-quiet btn-sm retry-button" type="button" (click)="retryLoading()">
-          Try again
+          {{ 'common.tryAgain' | transloco }}
         </button>
       </div>
     } @else if (!hasLoaded()) {
-      <p class="notice" role="status">Loading users…</p>
+      <p class="notice" role="status">{{ 'admin.users.loading' | transloco }}</p>
     } @else if (users().length === 0) {
       <div class="empty-state">
         @if (loadedSearch()) {
-          <p class="empty-state-title">No users match "{{ loadedSearch() }}"</p>
+          <p class="empty-state-title">
+            {{ 'admin.users.noMatch' | transloco: { search: isolatedLoadedSearch() } }}
+          </p>
           <button class="btn btn-quiet btn-sm clear-search" type="button" (click)="clearSearch()">
-            Clear search
+            {{ 'admin.users.clearSearch' | transloco }}
           </button>
         } @else {
-          <p class="empty-state-title">No users yet</p>
+          <p class="empty-state-title">{{ 'admin.users.noUsers' | transloco }}</p>
         }
       </div>
     } @else {
       <div class="list-group">
         <div class="list-row column-headings" aria-hidden="true">
-          <span class="list-row-meta">User</span>
-          <span class="column-role">Role</span>
-          <span class="column-action">Change role</span>
+          <span class="list-row-meta">{{ 'admin.users.columns.user' | transloco }}</span>
+          <span class="column-role">{{ 'admin.users.columns.role' | transloco }}</span>
+          <span class="column-action">{{ 'admin.users.columns.changeRole' | transloco }}</span>
         </div>
         @for (user of users(); track user.id) {
           <app-user-role-row
@@ -63,7 +73,9 @@
         }
       </div>
       <div class="paging">
-        <p class="list-group-footer">{{ userCountText() }}</p>
+        <p class="list-group-footer">
+          {{ 'admin.users.userCount' | transloco: { count: totalUsers() } }}
+        </p>
         <div class="paging-controls">
           <button
             class="btn btn-quiet btn-sm previous-page"
@@ -71,16 +83,18 @@
             [disabled]="isFirstPage() || isLoading()"
             (click)="goToPreviousPage()"
           >
-            ‹ Previous
+            <span><span aria-hidden="true">‹</span> {{ 'admin.users.previous' | transloco }}</span>
           </button>
-          <span class="page-number">Page {{ currentPage() + 1 }} of {{ totalPages() }}</span>
+          <span class="page-number">{{
+            'admin.users.pageNumber' | transloco: { page: currentPage() + 1, total: totalPages() }
+          }}</span>
           <button
             class="btn btn-quiet btn-sm next-page"
             type="button"
             [disabled]="isLastPage() || isLoading()"
             (click)="goToNextPage()"
           >
-            Next ›
+            <span>{{ 'admin.users.next' | transloco }} <span aria-hidden="true">›</span></span>
           </button>
         </div>
       </div>

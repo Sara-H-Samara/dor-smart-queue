@@ -1,9 +1,9 @@
 import { UserRole } from '../../../core/models/user-role.model';
 
-export const ROLE_LABELS: Readonly<Record<UserRole, string>> = {
-  STUDENT: 'Student',
-  STAFF: 'Staff',
-  ADMIN: 'Admin',
+export const ROLE_LABEL_KEYS: Readonly<Record<UserRole, string>> = {
+  STUDENT: 'admin.roles.student',
+  STAFF: 'admin.roles.staff',
+  ADMIN: 'admin.roles.admin',
 };
 
 export function needsConfirmation(oldRole: UserRole, newRole: UserRole): boolean {

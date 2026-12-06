@@ -30,6 +30,18 @@ describe('serverTextOf', () => {
   it('returns null for an error that is not an HTTP error', () => {
     expect(serverTextOf(new Error('boom'))).toBeNull();
   });
+
+  it('returns null when the body is plain text', () => {
+    const plainTextError = new HttpErrorResponse({ status: 500, error: 'plain text' });
+
+    expect(serverTextOf(plainTextError)).toBeNull();
+  });
+
+  it('returns null when the message is not a string', () => {
+    const numberMessageError = new HttpErrorResponse({ status: 400, error: { message: 42 } });
+
+    expect(serverTextOf(numberMessageError)).toBeNull();
+  });
 });
 
 describe('failureMessageForKey', () => {

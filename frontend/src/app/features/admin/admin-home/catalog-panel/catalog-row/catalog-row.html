@@ -21,14 +21,16 @@
       [attr.aria-label]="item().name"
       (change)="onSwitchChanged($event)"
     />
-    <span class="toggle-state">{{ item().active ? 'Active' : 'Inactive' }}</span>
+    <span class="toggle-state">{{
+      (item().active ? 'admin.catalog.row.active' : 'admin.catalog.row.inactive') | transloco
+    }}</span>
     <span class="toggle-track"></span>
   </label>
   <button
     class="row-icon-button"
     type="button"
     [disabled]="isBusy()"
-    [attr.aria-label]="editVerb() + ' ' + item().name"
+    [attr.aria-label]="editLabel()"
     (click)="editRequested.emit()"
   >
     <app-icon iconName="pencil" />

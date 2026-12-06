@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
+import { isolateText } from '../../../../core/translations/isolate-text';
 import { installDialogSupport } from '../../../../testing/dialog-support';
 import { PendingRoleChange, RoleChangeConfirmation } from './role-change-confirmation';
 
@@ -60,27 +61,37 @@ describe('RoleChangeConfirmation', () => {
     openWith(makeAnnAdmin);
 
     expect(confirmationElement().hasAttribute('open')).toBe(true);
-    expect(textOf('h3')).toBe('Make Ann Lee an admin?');
+    expect(textOf('h3')).toBe(`Make ${isolateText('Ann Lee')} an admin?`);
     const paragraphs = Array.from(hostElement.querySelectorAll('p')).map((paragraph) =>
       paragraph.textContent?.trim(),
     );
     expect(paragraphs).toEqual([
       'Admins can change services, counters and the roles of all users, including other admins.',
-      'Ann Lee must sign in again to get admin rights.',
+      `${isolateText('Ann Lee')} must sign in again to get admin rights.`,
     ]);
     expect(buttons().map((button) => button.textContent?.trim())).toEqual(['Cancel', 'Make admin']);
+  });
+
+  it('keeps the heading and the paragraphs empty while no change is pending', () => {
+    fixture.detectChanges();
+
+    expect(textOf('h3')).toBe('');
+    const paragraphs = Array.from(hostElement.querySelectorAll('p')).map((paragraph) =>
+      paragraph.textContent?.trim(),
+    );
+    expect(paragraphs).toEqual(['', '']);
   });
 
   it('shows the remove admin text when the old role is admin', () => {
     openWith(removeBobAdmin);
 
-    expect(textOf('h3')).toBe('Remove admin rights from Bob Stone?');
+    expect(textOf('h3')).toBe(`Remove admin rights from ${isolateText('Bob Stone')}?`);
     const paragraphs = Array.from(hostElement.querySelectorAll('p')).map((paragraph) =>
       paragraph.textContent?.trim(),
     );
     expect(paragraphs).toEqual([
-      'Bob Stone will be Staff and can no longer use the admin pages.',
-      'Bob Stone must sign in again.',
+      `${isolateText('Bob Stone')} will be Staff and can no longer use the admin pages.`,
+      `${isolateText('Bob Stone')} must sign in again.`,
     ]);
     expect(buttons()[1].textContent?.trim()).toBe('Remove admin rights');
   });

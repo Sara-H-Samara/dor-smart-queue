@@ -10,7 +10,7 @@
       (change)="selectedSection.set(section.value)"
     />
     <label class="segmented-control-label" [for]="groupName() + '-' + section.value">{{
-      section.label
+      section.labelKey | transloco
     }}</label>
   }
 </div>

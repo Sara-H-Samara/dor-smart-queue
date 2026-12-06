@@ -147,6 +147,143 @@
       "counterGone": "شباكك لم يعد متاحًا. اختر شباكًا آخر."
     }
   },
+  "admin": {
+    "home": {
+      "title": "الإدارة",
+      "lede": "أدر الخدمات التي يقدمها مكتبك والشبابيك التي تخدمها.",
+      "usersLink": "إدارة المستخدمين",
+      "statisticsLink": "الإحصائيات اليومية",
+      "sectionLabel": "القسم",
+      "sections": {
+        "services": "الخدمات",
+        "counters": "الشبابيك"
+      }
+    },
+    "catalog": {
+      "services": {
+        "heading": "الخدمات",
+        "empty": {
+          "title": "لا توجد خدمات بعد",
+          "text": "أضف خدمة ليتمكن الطلاب من أخذ التذاكر."
+        },
+        "add": "إضافة خدمة",
+        "dialog": {
+          "addTitle": "إضافة خدمة",
+          "editTitle": "إعادة تسمية الخدمة"
+        },
+        "editLabel": "إعادة تسمية {name}",
+        "itemCount": "{count, plural, one {خدمة واحدة} two {خدمتان} few {{count} خدمات} many {{count} خدمة} other {{count} خدمة}}"
+      },
+      "counters": {
+        "heading": "الشبابيك",
+        "empty": {
+          "title": "لا توجد شبابيك بعد",
+          "text": "أضف شباكًا ليتمكن الموظفون من خدمة الطلاب."
+        },
+        "add": "إضافة شباك",
+        "dialog": {
+          "addTitle": "إضافة شباك",
+          "editTitle": "تعديل الشباك"
+        },
+        "editLabel": "تعديل {name}",
+        "itemCount": "{count, plural, one {شباك واحد} two {شباكان} few {{count} شبابيك} many {{count} شباكًا} other {{count} شباك}}"
+      },
+      "row": {
+        "active": "مفعّل",
+        "inactive": "معطّل",
+        "code": "الرمز {code}"
+      },
+      "form": {
+        "name": "الاسم",
+        "code": "الرمز",
+        "service": "الخدمة",
+        "chooseService": "اختر خدمة",
+        "inactiveService": "{name} (معطّل)",
+        "nameRequired": "الاسم مطلوب.",
+        "codeInvalid": "أدخل حرفًا أو حرفين من الأحرف الإنجليزية.",
+        "serviceRequired": "اختر خدمة.",
+        "save": "حفظ",
+        "add": "إضافة"
+      },
+      "errors": {
+        "noActiveService": "أضف خدمة أو فعّلها أولًا. كل شباك يتبع خدمة واحدة.",
+        "duplicateName": "هذا الاسم موجود بالفعل. اختر اسمًا آخر.",
+        "notFound": "لم يتم العثور على هذا العنصر. ربما حُذف، وتم تحديث القائمة.",
+        "invalidName": "الاسم غير صالح. أدخل اسمًا من 1 إلى 100 حرف.",
+        "counterNotFound": "لم يتم العثور على هذا الشباك أو خدمته. ربما حُذف، وتم تحديث القائمة.",
+        "counterInvalid": "اختر خدمة مفعّلة واسمًا من 1 إلى 100 حرف."
+      }
+    },
+    "roles": {
+      "student": "طالب",
+      "staff": "موظف",
+      "admin": "مدير"
+    },
+    "users": {
+      "title": "المستخدمون",
+      "lede": "اطّلع على كل الحسابات وغيّر دور أي منها.",
+      "searchLabel": "ابحث بالاسم أو البريد الإلكتروني",
+      "loading": "جارٍ تحميل المستخدمين…",
+      "noMatch": "لا يوجد مستخدمون يطابقون \"{search}\"",
+      "clearSearch": "مسح البحث",
+      "noUsers": "لا يوجد مستخدمون بعد",
+      "columns": {
+        "user": "المستخدم",
+        "role": "الدور",
+        "changeRole": "تغيير الدور"
+      },
+      "previous": "السابق",
+      "next": "التالي",
+      "pageNumber": "صفحة {page} من {total}",
+      "userCount": "{count, plural, one {مستخدم واحد} two {مستخدمان} few {{count} مستخدمين} many {{count} مستخدمًا} other {{count} مستخدم}}",
+      "you": "أنت",
+      "cannotChangeOwnRole": "لا يمكنك تغيير دورك.",
+      "changeRoleFor": "تغيير دور {name}",
+      "roleChanged": "تم تغيير دور {name} إلى {role}. على {name} تسجيل الدخول من جديد.",
+      "errors": {
+        "invalidRole": "هذا الدور غير صالح. اختر طالب أو موظف أو مدير.",
+        "notFound": "هذا المستخدم لم يعد موجودًا. تم تحديث القائمة.",
+        "conflictFallback": "لا يمكن تغيير هذا الدور الآن.",
+        "listFailed": "تعذّر تحميل المستخدمين."
+      }
+    },
+    "roleChange": {
+      "makeAdmin": {
+        "heading": "هل تريد جعل {name} مديرًا؟",
+        "explanation": "يستطيع المديرون تغيير الخدمات والشبابيك وأدوار جميع المستخدمين، بمن فيهم المديرون الآخرون.",
+        "signInNote": "على {name} تسجيل الدخول من جديد للحصول على صلاحيات المدير.",
+        "confirm": "جعله مديرًا"
+      },
+      "removeAdmin": {
+        "heading": "هل تريد إزالة صلاحيات المدير من {name}؟",
+        "explanation": "سيتغير دور {name} إلى {role}، ولن يتمكن من استخدام صفحات الإدارة.",
+        "signInNote": "على {name} تسجيل الدخول من جديد.",
+        "confirm": "إزالة صلاحيات المدير"
+      }
+    },
+    "statistics": {
+      "title": "الإحصائيات اليومية",
+      "lede": "كيف سار الطابور في يوم واحد.",
+      "dateLabel": "التاريخ",
+      "today": "اليوم",
+      "updating": "جارٍ التحديث…",
+      "loading": "جارٍ تحميل الإحصائيات…",
+      "noTickets": "لا توجد تذاكر في {date}.",
+      "cancelled": "ملغاة",
+      "averageWait": "متوسط الانتظار",
+      "noData": "لا توجد بيانات",
+      "duration": {
+        "seconds": "{value} ث",
+        "minutes": "{value} د",
+        "hours": "{value} س",
+        "hoursAndMinutes": "{hours} س {minutes} د"
+      },
+      "errors": {
+        "invalidDate": "لا يمكن عرض هذا التاريخ. اختر تاريخًا آخر.",
+        "loadFailed": "تعذّر تحميل الإحصائيات."
+      }
+    }
+  },
   "header": {
     "signOut": "خروج",
     "theme": {
